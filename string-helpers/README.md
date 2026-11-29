@@ -2,8 +2,8 @@
 
 `dev.phantom.string-helpers` · [한국어](./KOR.md)
 
-Checks for strings that are code in disguise. Works offline and only in Java projects that have Spring scheduling or
-Quartz on the classpath; nothing runs at startup.
+Checks for strings that are code in disguise. Works offline; nothing runs at startup. The cron checks work only in Java
+projects that have Spring scheduling or Quartz on the classpath.
 
 ## Cron expressions
 
@@ -25,3 +25,10 @@ A clock icon in the gutter of a valid expression lists the next five runs when h
 accounted for.
 
 Java only; constants and concatenated strings are not followed.
+
+## Regular expressions
+
+Alt+Enter on the regex argument of `Pattern.compile`, `Pattern.matches`, `String.matches`, `replaceAll`,
+`replaceFirst` or `split` offers **Test regular expression**. It opens a popup where you type sample text and see, as
+you type, whether the whole text matches and up to 20 parts `find()` returns, or the syntax error and its index. The
+expression runs with `java.util.regex` and no flags; a run that backtracks for more than 500 ms is stopped.

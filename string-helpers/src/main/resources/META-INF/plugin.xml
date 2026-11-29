@@ -8,7 +8,8 @@
   <code>CronExpression</code> and <code>CronTrigger</code>, and Quartz's <code>CronScheduleBuilder</code>,
   <code>CronExpression</code> and <code>CronTriggerFactoryBean</code> are validated as Spring or Quartz would parse them,
   and a gutter icon on a valid one lists its next five runs. Java only. Works offline and only in projects with Spring
-  scheduling or Quartz.
+  scheduling or Quartz. Alt+Enter on a regex argument of <code>Pattern</code> or <code>String</code> methods opens a tester
+  popup that runs it against sample text.
   ]]></description>
 
   <dependencies>
@@ -31,5 +32,11 @@
                      groupBundle="messages.StringHelpersBundle" groupKey="group.name"
                      implementationClass="dev.phantom.stringhelpers.cron.CronInspection"/>
     <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.stringhelpers.cron.CronLineMarkerProvider"/>
+    <intentionAction>
+      <language>JAVA</language>
+      <className>dev.phantom.stringhelpers.regex.TestRegexIntention</className>
+      <bundleName>messages.StringHelpersBundle</bundleName>
+      <categoryKey>regex.category</categoryKey>
+    </intentionAction>
   </extensions>
 </idea-plugin>
