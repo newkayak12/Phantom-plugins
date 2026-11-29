@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.2.0 (2026-11-29)
+
+- YAML의 Spring Cloud Gateway 라우트에서 predicate·filter 이름을 자동완성하고, 없는 이름을 오류로 알린다. (#213)
+
 ## 0.1.1 (2026-11-28)
 
 - 표시 이름을 바꿨다: Phantom for Spring Cloud → Support for Spring Cloud. 플러그인 id와 기능은 그대로다. (#202)

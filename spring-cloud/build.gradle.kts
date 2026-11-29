@@ -4,11 +4,12 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.1.1"
+version = "0.2.0"
 
 dependencies {
   intellijPlatform {
     bundledPlugin("com.intellij.java")
+    bundledPlugin("org.jetbrains.plugins.yaml")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }
 }

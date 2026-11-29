@@ -9,6 +9,7 @@
   <resource-bundle>messages.PhantomSpringSecurityBundle</resource-bundle>
   <extensions defaultExtensionNs="com.intellij">
     <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.springsecurity.core.FilterChainLineMarkerProvider"/>
+    <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.springsecurity.core.EndpointRuleLineMarkerProvider"/>
     <localInspection language="JAVA" enabledByDefault="true" level="ERROR" shortName="PhantomRuleAfterAnyRequest"
                      bundle="messages.PhantomSpringSecurityBundle" key="after.any.display.name"
                      groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
@@ -17,5 +18,12 @@
                      bundle="messages.PhantomSpringSecurityBundle" key="shadowed.display.name"
                      groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
                      implementationClass="dev.phantom.springsecurity.core.ShadowedFilterChainInspection"/>
+    <localInspection language="JAVA" enabledByDefault="true" level="WARNING" shortName="PhantomUnknownSecurityFunction"
+                     bundle="messages.PhantomSpringSecurityBundle" key="spel.unknown.display.name"
+                     groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
+                     implementationClass="dev.phantom.springsecurity.core.UnknownSecurityFunctionInspection"/>
+    <toolWindow id="Spring Security" anchor="right" secondary="false" icon="AllIcons.Diff.Lock" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.springsecurity.core.FilterChainsToolWindowFactory"/>
+    <psi.referenceContributor language="JAVA" implementation="dev.phantom.springsecurity.core.SecurityExpressionReferenceContributor"/>
   </extensions>
 </idea-plugin>

@@ -1,0 +1,13 @@
+<idea-plugin package="dev.phantom.springcloud.yaml">
+  <dependencies>
+    <plugin id="org.jetbrains.plugins.yaml"/>
+  </dependencies>
+  <resource-bundle>messages.SpringCloudBundle</resource-bundle>
+  <extensions defaultExtensionNs="com.intellij">
+    <completion.contributor language="yaml" implementationClass="dev.phantom.springcloud.yaml.GatewayYamlCompletionContributor"/>
+    <localInspection language="yaml" enabledByDefault="true" level="ERROR" shortName="PhantomGatewayUnknownFactory"
+                     bundle="messages.SpringCloudBundle" key="gateway.unknown.display.name"
+                     groupBundle="messages.SpringCloudBundle" groupKey="group.name"
+                     implementationClass="dev.phantom.springcloud.yaml.GatewayUnknownFactoryInspection"/>
+  </extensions>
+</idea-plugin>
