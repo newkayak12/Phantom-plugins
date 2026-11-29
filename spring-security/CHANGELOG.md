@@ -4,9 +4,9 @@
 
 ## 0.2.0 (2026-11-29)
 
-- 컨트롤러 메서드 거터에 그 요청을 받는 필터 체인과 적용되는 `authorizeHttpRequests` 규칙을 보여 준다. (#PR)
-- Spring Security 도구 창이 프로젝트의 필터 체인을 Spring Security가 시도하는 순서대로 보여 준다. (#PR)
-- `@PreAuthorize`·`@PostAuthorize`·`@PreFilter`·`@PostFilter` 식에서 Spring Security에 없는 함수를 경고하고, `#이름`에서 메서드 매개변수로 이동한다. (#PR)
+- 컨트롤러 메서드 거터에 그 요청을 받는 필터 체인과 적용되는 `authorizeHttpRequests` 규칙을 보여 준다. (#213)
+- Spring Security 도구 창이 프로젝트의 필터 체인을 Spring Security가 시도하는 순서대로 보여 준다. (#213)
+- `@PreAuthorize`·`@PostAuthorize`·`@PreFilter`·`@PostFilter` 식에서 Spring Security에 없는 함수를 경고하고, `#이름`에서 메서드 매개변수로 이동한다. (#213)
 
 ## 0.1.1 (2026-11-28)
 

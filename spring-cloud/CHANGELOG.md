@@ -4,7 +4,7 @@
 
 ## 0.2.0 (2026-11-29)
 
-- YAML의 Spring Cloud Gateway 라우트에서 predicate·filter 이름을 자동완성하고, 없는 이름을 오류로 알린다. (#PR)
+- YAML의 Spring Cloud Gateway 라우트에서 predicate·filter 이름을 자동완성하고, 없는 이름을 오류로 알린다. (#213)
 
 ## 0.1.1 (2026-11-28)
 
