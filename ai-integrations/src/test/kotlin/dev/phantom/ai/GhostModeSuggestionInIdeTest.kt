@@ -32,6 +32,13 @@ class GhostModeSuggestionInIdeTest : BasePlatformTestCase() {
     Registry.get(GhostModeSuggestion.KEY).setValue(false, testRootDisposable)
   }
 
+  fun testBalloonIconFallsBackToBundledGhost() {
+    // The IntelliJ test platform has no dev.phantom.ide.icons.PhantomIcons, so the bundled ghost is used.
+    val icon = GhostModeSuggestion.icon
+    assertEquals(16, icon.iconWidth)
+    assertTrue(icon.toString(), icon.toString().contains("ghost.svg"))
+  }
+
   fun testNotOfferedWithoutPhantomKey() {
     assertFalse(GhostModeSuggestion.shouldOffer())
   }

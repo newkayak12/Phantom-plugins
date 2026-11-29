@@ -21,7 +21,7 @@ import javax.swing.JComponent
 /** ▶ on the first token of each request line and of each `run` line. */
 class HttpRunLineMarkerContributor : RunLineMarkerContributor() {
   override fun getInfo(element: PsiElement): Info? {
-    if (element.firstChild != null) return null
+    if (GhostMode.enabled || element.firstChild != null) return null
     val line = element.parent?.let { if (it is HttpRequestLine || it is HttpRun) it else it.parent as? HttpRequestLine } ?: return null
     if (PsiTreeUtil.getDeepestFirst(line) != element) return null
     val manager = ActionManager.getInstance()

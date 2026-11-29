@@ -54,4 +54,4 @@ Parts of the code (the remote pairing address classification, worktree and branc
 
 ## Ghost Mode suggestion
 
-When an agent session starts and Phantom's Ghost Mode is off, a balloon offers to turn it on, once per IDE run. "Don't Ask Again" stops it. An IDE without the `phantom.ghost` registry key never shows it.
+When an agent session starts and Phantom's Ghost Mode is off, a balloon offers to turn it on, once per IDE run, with Phantom's ghost icon. "Don't Ask Again" stops it. An IDE without the `phantom.ghost` registry key never shows it.

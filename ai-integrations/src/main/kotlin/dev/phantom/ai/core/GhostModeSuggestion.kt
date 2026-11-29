@@ -5,10 +5,12 @@ import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.IconLoader
 import com.intellij.openapi.util.registry.Registry
 import com.intellij.openapi.util.registry.RegistryValue
 import java.util.MissingResourceException
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.swing.Icon
 
 /**
  * Suggests Phantom's Ghost Mode once per IDE run when an agent session starts and the mode is off. Phantom owns the
@@ -25,6 +27,22 @@ object GhostModeSuggestion {
     null
   }
 
+  /**
+   * Phantom's own ghost icon (`dev.phantom.ide.icons.PhantomIcons.GhostOn`, Phantom 26.11.28.1 and later), read reflectively so
+   * the plugin still loads on an older Phantom; there the bundled copy stands in.
+   */
+  internal val icon: Icon by lazy {
+    try {
+      val icons = Class.forName("dev.phantom.ide.icons.PhantomIcons")
+      val holder = runCatching { icons.getField("INSTANCE").get(null) }.getOrNull()
+      (runCatching { icons.getField("GhostOn").get(holder) }.getOrNull() ?: icons.getMethod("getGhostOn").invoke(holder)) as Icon
+    } catch (_: ReflectiveOperationException) {
+      IconLoader.getIcon("/icons/phantom/ghost.svg", GhostModeSuggestion::class.java)
+    } catch (_: ClassCastException) {
+      IconLoader.getIcon("/icons/phantom/ghost.svg", GhostModeSuggestion::class.java)
+    }
+  }
+
   internal fun shouldOffer(): Boolean =
     !offered.get() && !AiState.getInstance().state.ghostModeDeclined && ghostKey()?.asBoolean() == false
 
@@ -33,6 +51,7 @@ object GhostModeSuggestion {
     bestEffort {
       NotificationGroupManager.getInstance().getNotificationGroup(AiNotify.GROUP)
         .createNotification(PhantomAiBundle.message("ghost.suggest.text"), NotificationType.INFORMATION)
+        .setIcon(icon)
         .addAction(NotificationAction.createSimpleExpiring(PhantomAiBundle.message("ghost.suggest.turn.on")) { turnOn() })
         .addAction(NotificationAction.createSimpleExpiring(PhantomAiBundle.message("ghost.suggest.never")) { decline() })
         .notify(project)

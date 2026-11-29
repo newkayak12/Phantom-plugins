@@ -15,4 +15,4 @@ Not yet: auth configurations, gRPC and WebSocket requests.
 
 ## Ghost Mode
 
-When Phantom's Ghost Mode is on (registry key `phantom.ghost`), the `.http` file and auth configuration inspections are off. Coloring, completion and the run icons on requests stay.
+When Phantom's Ghost Mode is on (registry key `phantom.ghost`), the `.http` file and auth configuration inspections are off. The run icons on requests are hidden too. Coloring and completion stay.
