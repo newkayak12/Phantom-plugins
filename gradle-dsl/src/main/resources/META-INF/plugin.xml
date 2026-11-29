@@ -15,7 +15,7 @@
     <![CDATA[
     Technical plugin: an API that reads and edits Gradle build files (Groovy, Kotlin script and version catalog TOML)
     as a model, for plugins that change dependencies, plugins and repositories in build scripts.
-    Based on the IntelliJ Community Gradle DSL API plugin (Apache 2.0).
+    Based on the upstream platform's Gradle DSL API plugin (Apache 2.0).
     ]]>
   </description>
 

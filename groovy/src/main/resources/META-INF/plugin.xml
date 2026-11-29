@@ -15,7 +15,7 @@
      <li>Support for the <a href="https://docs.groovy-lang.org/latest/html/documentation/grape.html">Grape</a> dependency manager and
      <a href="https://gant.github.io/">Gant</a> for scripting Ant tasks using Groovy</li>
    </ul>
-   Based on the IntelliJ Community Groovy plugin (Apache 2.0).
+   Based on the upstream platform's Groovy plugin (Apache 2.0).
   ]]></description>
 
   <!-- The layout is IntelliJ's: groovy-psi, structuralsearch-groovy and the main module in the plugin jar, the JPS builder and

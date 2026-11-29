@@ -10,7 +10,7 @@
   <description><![CDATA[
     Provides Image file type preview, SVG file type contents language.
     <br/>
-    Based on the IntelliJ Community Images plugin (Apache 2.0).
+    Based on the upstream platform's Images plugin (Apache 2.0).
   ]]></description>
 
   <resource-bundle>messages.ImagesBundle</resource-bundle>

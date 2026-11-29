@@ -12,7 +12,7 @@
     transposed views, column statistics, and copy or export through extractors (CSV, TSV, HTML, XLSX and scripts).
     CSV and TSV files open as a table next to the text editor.
     <br/>
-    Based on the IntelliJ Community Grid Core plugin (Apache 2.0).
+    Based on the upstream platform's Grid Core plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

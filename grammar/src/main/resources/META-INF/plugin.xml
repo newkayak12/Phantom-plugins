@@ -29,7 +29,7 @@
       <li>Spellchecking with LanguageTool's English dictionaries and the IDE's own dictionaries, plus custom Hunspell dictionaries.</li>
     </ul>
     <p>Data privacy: all checking is performed locally, inside your IDE.</p>
-    <p>Based on the IntelliJ Community Natural Languages plugin (Apache 2.0), with JetBrains' closed-source Grazie
+    <p>Based on the upstream platform's Natural Languages plugin (Apache 2.0), with the vendor's closed-source Grazie
        libraries replaced by LanguageTool and code of its own.</p>
   ]]></description>
 

@@ -14,7 +14,7 @@
     <a href="https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/JSON">JSON</a> and
     <a href="https://json-schema.org/overview/what-is-jsonschema">JSON Schema</a> languages.
     <br/>
-    Based on the IntelliJ Community JSON plugin (Apache 2.0).
+    Based on the upstream platform's JSON plugin (Apache 2.0).
   ]]></description>
   <dependencies>
     <plugin id="com.intellij.modules.lang"/>

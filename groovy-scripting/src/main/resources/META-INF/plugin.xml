@@ -13,7 +13,7 @@
     Provides the Apache Groovy JSR223 scripting engine for the IDE Scripting Console, and the Groovy library other plugins
     build on.
     <br/>
-    Based on the IntelliJ Community Groovy Scripting plugin (Apache 2.0).
+    Based on the upstream platform's Groovy Scripting plugin (Apache 2.0).
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>

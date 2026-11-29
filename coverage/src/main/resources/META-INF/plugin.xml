@@ -31,7 +31,7 @@ Results are displayed in the <b>Coverage</b> tool window, in the <b>Project</b> 
 <p>
 To configure, open <b>Settings/Preferences | Build, Execution, Deployment | Coverage</b>.
 <p>
-Based on the IntelliJ Community Code Coverage for Java plugin (Apache 2.0).]]>
+Based on the upstream platform's Code Coverage for Java plugin (Apache 2.0).]]>
    </description>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
 

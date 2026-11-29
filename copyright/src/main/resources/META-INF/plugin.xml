@@ -15,7 +15,7 @@
 
     To configure, open the <b>Settings / Preferences</b> dialog and select <b>Editor | Copyright</b>.
     <br/>
-    Based on the IntelliJ Community Copyright plugin (Apache 2.0).
+    Based on the upstream platform's Copyright plugin (Apache 2.0).
     ]]></description>
 
   <dependencies>

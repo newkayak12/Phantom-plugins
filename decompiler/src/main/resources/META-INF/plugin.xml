@@ -9,7 +9,7 @@
   <description>
     <![CDATA[
       Extends the standard <code>.class</code> file viewer with the Fernflower Java decompiler.
-      Based on the IntelliJ Community Java Bytecode Decompiler (Apache 2.0).
+      Based on the upstream platform's Java Bytecode Decompiler (Apache 2.0).
     ]]>
   </description>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>

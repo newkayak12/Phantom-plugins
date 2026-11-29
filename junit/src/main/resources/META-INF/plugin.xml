@@ -15,7 +15,7 @@
         <li>Running tests.</li>
         <li>Viewing test results in the dedicated Test Runner tab of the Run tool window.</li>
         </ul>
-        <p>Based on the IntelliJ Community JUnit plugin (Apache 2.0).</p>
+        <p>Based on the upstream platform's JUnit plugin (Apache 2.0).</p>
       ]]>
    </description>
   <category>Test Tools</category>

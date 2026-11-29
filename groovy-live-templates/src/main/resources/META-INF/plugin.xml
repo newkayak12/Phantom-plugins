@@ -10,7 +10,7 @@
     Adds support for Groovy in IDE live templates: the groovyScript() macro evaluates a Groovy script to compute a
     template variable.
     <br/>
-    Based on the IntelliJ Community Groovy Live Templates plugin (Apache 2.0).
+    Based on the upstream platform's Groovy Live Templates plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

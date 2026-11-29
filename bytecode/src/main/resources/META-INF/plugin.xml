@@ -7,7 +7,7 @@
   Shows the bytecode of a compiled Java or Kotlin class in the ASM format: select a <code>.java</code>, <code>.kt</code> or
   <code>.class</code> file, or put the caret in a class, and open <b>View | Show Bytecode</b>. The Bytecode tool window
   follows the editor's caret and selection to the matching instructions, and can hide debug information.
-  Compile first for source files. Ported from the IntelliJ Community Bytecode Viewer (Apache 2.0) so it updates without
+  Compile first for source files. Ported from the upstream platform's Bytecode Viewer (Apache 2.0) so it updates without
   a new Phantom build; turn the bundled Bytecode Viewer off if your Phantom still bundles it.
   ]]></description>
 

@@ -45,7 +45,7 @@
   <li>Refactoring actions (lombok and delombok)</li>
 </ul>
 <br/>
-Based on the IntelliJ Community Lombok plugin (Apache 2.0).
+Based on the upstream platform's Lombok plugin (Apache 2.0).
 ]]></description>
   <category>JVM Frameworks</category>
 
