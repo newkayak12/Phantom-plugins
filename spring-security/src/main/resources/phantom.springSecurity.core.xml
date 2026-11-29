@@ -9,6 +9,7 @@
   <resource-bundle>messages.PhantomSpringSecurityBundle</resource-bundle>
   <extensions defaultExtensionNs="com.intellij">
     <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.springsecurity.core.FilterChainLineMarkerProvider"/>
+    <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.springsecurity.core.EndpointRuleLineMarkerProvider"/>
     <localInspection language="JAVA" enabledByDefault="true" level="ERROR" shortName="PhantomRuleAfterAnyRequest"
                      bundle="messages.PhantomSpringSecurityBundle" key="after.any.display.name"
                      groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
