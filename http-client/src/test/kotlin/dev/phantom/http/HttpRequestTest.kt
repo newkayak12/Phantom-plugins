@@ -3,6 +3,8 @@ package dev.phantom.http
 
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.util.registry.Registry
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -156,6 +158,19 @@ class HttpRequestTest : BasePlatformTestCase() {
     val gutters = myFixture.findGuttersAtCaret()
     assertEquals(1, gutters.size)
     assertEquals(2, myFixture.findAllGutters().size)
+  }
+
+  fun testGhostModeHidesRunGutter() {
+    ghostModeOn()
+    file("### a\nGET http://localhost/a\n")
+    assertEmpty(myFixture.findAllGutters())
+  }
+
+  // Phantom registers phantom.ghost; the IntelliJ test platform does not, so a system property makes the key resolvable.
+  private fun ghostModeOn() {
+    System.setProperty(GhostMode.KEY, "false")
+    Disposer.register(testRootDisposable) { System.clearProperty(GhostMode.KEY) }
+    Registry.get(GhostMode.KEY).setValue(true, testRootDisposable)
   }
 
   fun testSendsToServer() {
