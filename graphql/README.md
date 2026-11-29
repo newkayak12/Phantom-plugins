@@ -13,7 +13,11 @@ GraphQL schemas and queries in `.graphql`, `.graphqls` and `.gql` files.
   back. Fields of `Query`, `Mutation` and `Subscription` without a handler are reported. This part does nothing when
   Spring GraphQL is not on the classpath.
 
-Everything works offline; the plugin makes no network requests.
+- **Running queries:** Run GraphQL Query in the editor's context menu sends the selection, or the whole file, as a
+  POST to an endpoint URL you enter (remembered per project) and opens the response in an editor tab. Variables are
+  not sent yet.
 
-Not yet: running a query against an endpoint, completion, schema validation, root types renamed with `schema { ... }`,
+The plugin makes no network requests except when you run Run GraphQL Query, and then only to the endpoint you entered.
+
+Not yet: query variables, completion, schema validation, root types renamed with `schema { ... }`,
 gutter icons on Kotlin handlers. Incompatible with the JetBrains GraphQL plugin, which registers the same file type.
