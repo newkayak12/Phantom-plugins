@@ -6,12 +6,14 @@
   <description><![CDATA[
   Editing support for Protocol Buffers (.proto) files used by gRPC: highlighting, syntax errors, a structure view of
   messages, enums, services and rpcs, Go to Declaration, Find Usages and rename for message and enum types, and Go to
-  Declaration on import paths. Works offline; nothing runs until a .proto file is opened.
+  Declaration on import paths. With Java, gutter icons link services and rpcs to the generated grpc-java / grpc-kotlin
+  stubs and their implementations, and a banner warns when generated code is older than the .proto. Works offline; nothing runs until a .proto file is opened.
   ]]></description>
 
   <dependencies>
     <plugin id="com.intellij.modules.lang"/>
   </dependencies>
+  <depends optional="true" config-file="grpc-java.xml">com.intellij.java</depends>
 
   <!-- Both plugins register the .proto file type. -->
   <incompatible-with>idea.plugin.protoeditor</incompatible-with>

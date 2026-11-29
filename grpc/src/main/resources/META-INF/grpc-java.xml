@@ -1,0 +1,7 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <codeInsight.lineMarkerProvider language="PhantomProto" implementationClass="dev.phantom.grpc.ProtoGrpcLineMarkerProvider"/>
+    <codeInsight.lineMarkerProvider language="JAVA" implementationClass="dev.phantom.grpc.JavaGrpcLineMarkerProvider"/>
+    <editorNotificationProvider implementation="dev.phantom.grpc.GrpcStaleNotificationProvider"/>
+  </extensions>
+</idea-plugin>
