@@ -24,7 +24,7 @@ Terraform 설정 파일(`.tf`)과 변수 정의 파일(`.tfvars`) 편집을 지�
 provider나 registry 다운로드도 없으며 `terraform`을 실행하지 않습니다.
 
 아직 없는 것: 전체 provider 스키마에 따른 자동 완성, provider만 계산하는 속성(`id` 등), registry나 git source 모듈,
-`.tf.json` 파일, heredoc 안의 식. JetBrains Terraform and HCL 플러그인과 함께 설치할 수 없습니다. 두 플러그인 모두 `.tf`
+`.tf.json` 파일, heredoc 안의 식. 타사 Terraform and HCL 플러그인과 함께 설치할 수 없습니다. 두 플러그인 모두 `.tf`
 파일 타입을 등록합니다.
 
 Terraform은 HashiCorp의 상표이며, 이 플러그인은 HashiCorp와 관계가 없고 보증받지 않았습니다.
