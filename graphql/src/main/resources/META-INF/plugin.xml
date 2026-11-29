@@ -7,7 +7,8 @@
   GraphQL for Phantom: highlighting, brace matching, commenting, navigation, find usages and rename for types and
   fragments in .graphql, .graphqls and .gql files. With Spring GraphQL on the classpath, schema fields and their
   @QueryMapping, @MutationMapping, @SubscriptionMapping, @SchemaMapping and @BatchMapping handlers link to each other
-  in the gutter, and Query, Mutation and Subscription fields without a handler are reported. Works offline.
+  in the gutter, and Query, Mutation and Subscription fields without a handler are reported. Run GraphQL Query in the
+  editor menu sends the query to an endpoint you enter; nothing else uses the network.
   ]]></description>
 
   <dependencies>
@@ -35,4 +36,10 @@
     <localInspection language="GraphQL" shortName="GraphQLUnmappedField" implementationClass="dev.phantom.graphql.spring.GraphQLUnmappedFieldInspection"
                      key="inspection.unmapped.field.name" groupKey="inspection.group" enabledByDefault="true" level="WARNING"/>
   </extensions>
+
+  <actions>
+    <action id="GraphQL.RunQuery" class="dev.phantom.graphql.run.RunGraphQLQueryAction">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+    </action>
+  </actions>
 </idea-plugin>
