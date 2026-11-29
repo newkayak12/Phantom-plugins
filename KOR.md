@@ -40,7 +40,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for Reactive Streams | [reactive-streams](./reactive-streams/KOR.md) · [English](./reactive-streams/README.md) | 구독하지 않은 `Mono`/`Flux`, 연산자 안의 블로킹 호출 (Reactor, RxJava) |
 | Support for Ktor | [ktor](./ktor/KOR.md) · [English](./ktor/README.md) | Ktor 라우트를 Endpoints 툴 윈도우에 표시 (`Route` 확장 함수 안의 라우트 포함) |
 | Support for Kubernetes | [kubernetes](./kubernetes/KOR.md) · [English](./kubernetes/README.md) | Helm 템플릿: `.Values` 자동완성, 이동, 없는 값 경고 |
-| Phantom Local Insights | [local-insights](./local-insights/KOR.md) · [English](./local-insights/README.md) | Inspect Code 실행의 느린 검사와 끄기 버튼, 플러그인별 인덱싱 시간. 메모리에만 두고 아무것도 보내지 않음 |
+| Phantom Local Insights | [local-insights](./local-insights/KOR.md) · [English](./local-insights/README.md) | Inspect Code 실행의 느린 검사와 끄기 버튼, 플러그인별 인덱싱 시간, 파일별 편집기 강조 시간. 메모리에만 두고 아무것도 보내지 않음 |
 | Phantom Profiler | [profiler](./profiler/KOR.md) · [English](./profiler/README.md) | JFR 프로파일링: Profile 실행, 실행 중인 JVM 녹화, 플레임 그래프·콜 트리 보기 |
 | Support for Bean Validation | [validation](./validation/KOR.md) · [English](./validation/README.md) | 모순된 범위, 맞지 않는 타입의 제약, Kotlin `@field:` 대상, 빠진 `@Valid` / `@Validated` |
 | Phantom Migrations | [migrations](./migrations/KOR.md) · [English](./migrations/README.md) | Flyway 파일 이름과 중복 버전, Liquibase 중복 changeset과 없는 include |
@@ -51,7 +51,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for gRPC | [grpc](./grpc/KOR.md) · [English](./grpc/README.md) | `.proto` 편집: 강조, 문법 오류, 구조 보기, 메시지·enum·import 이동, 사용처 찾기와 이름 바꾸기 |
 | Support for Terraform | [terraform](./terraform/KOR.md) · [English](./terraform/README.md) | `.tf`/`.tfvars` 편집: 강조, 문법 오류, 서식 정리, 구조 보기, 변수·local·모듈·리소스 이동, 사용처 찾기와 이름 바꾸기, 선언 없는 참조 경고, 블록과 자주 쓰는 리소스 인자 자동 완성 |
 | Support for Gradle Version Catalogs | [version-catalog](./version-catalog/KOR.md) · [English](./version-catalog/README.md) | `*.versions.toml` 라이브러리의 새 버전을 실행할 때만 Maven Central에서 확인하고 고른 버전으로 바꿈 |
-| Phantom String Helpers | [string-helpers](./string-helpers/KOR.md) · [English](./string-helpers/README.md) | Spring·Quartz cron 식: 검사와 거터의 다음 실행 시각 |
+| Phantom String Helpers | [string-helpers](./string-helpers/KOR.md) · [English](./string-helpers/README.md) | Spring·Quartz cron 식: 검사와 거터의 다음 실행 시각, 정규식 테스트 팝업 |
 | Phantom Icon Pack | [icons](./icons/KOR.md) · [English](./icons/README.md) | Material 파일·폴더 아이콘; Java 파일은 찻잔, Kotlin 파일은 로고, Java 클래스는 종류별 |
 | Phantom Tab Groups | [tabs](./tabs/KOR.md) · [English](./tabs/README.md) | 브라우저처럼 에디터 탭 그룹: 이름, 색, 첫 탭으로 접기, 끌어서 넣고 빼기, 분할마다 |
 | Phantom Workspaces | [workspaces](./workspaces/KOR.md) · [English](./workspaces/README.md) | 열린 프로젝트를 한 창의 탭처럼: Projects and Files에 저장소·worktree별 목록, 환영 창 대신 Home, 같은 크기·위치로 겹친 프로젝트 창 |

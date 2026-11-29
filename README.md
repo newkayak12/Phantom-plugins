@@ -40,7 +40,7 @@ Public repositories need no token.
 | Support for Reactive Streams | [reactive-streams](./reactive-streams/README.md) · [한국어](./reactive-streams/KOR.md) | Unsubscribed `Mono`/`Flux` and blocking calls inside operators (Reactor, RxJava) |
 | Support for Ktor | [ktor](./ktor/README.md) · [한국어](./ktor/KOR.md) | Ktor routes in the Endpoints tool window, including routes in `Route` extension functions |
 | Support for Kubernetes | [kubernetes](./kubernetes/README.md) · [한국어](./kubernetes/KOR.md) | Helm templates: `.Values` completion, navigation and missing-value warnings |
-| Phantom Local Insights | [local-insights](./local-insights/README.md) · [한국어](./local-insights/KOR.md) | Slowest inspections of Inspect Code runs with a disable button, indexing time per plugin; in memory only, nothing sent |
+| Phantom Local Insights | [local-insights](./local-insights/README.md) · [한국어](./local-insights/KOR.md) | Slowest inspections of Inspect Code runs with a disable button, indexing time per plugin, editor highlighting time per file; in memory only, nothing sent |
 | Phantom Profiler | [profiler](./profiler/README.md) · [한국어](./profiler/KOR.md) | JFR profiling: Profile run action, record running JVMs, flame graph and call tree viewer |
 | Support for Bean Validation | [validation](./validation/README.md) · [한국어](./validation/KOR.md) | Contradictory bounds, constraints on the wrong type, Kotlin `@field:` targets, missing `@Valid` / `@Validated` |
 | Phantom Migrations | [migrations](./migrations/README.md) · [한국어](./migrations/KOR.md) | Flyway file names and duplicate versions; Liquibase duplicate changesets and missing includes |
@@ -51,7 +51,7 @@ Public repositories need no token.
 | Support for gRPC | [grpc](./grpc/README.md) · [한국어](./grpc/KOR.md) | `.proto` editing: highlighting, syntax errors, structure view, message/enum and import navigation, Find Usages and rename |
 | Support for Terraform | [terraform](./terraform/README.md) · [한국어](./terraform/KOR.md) | `.tf`/`.tfvars` editing: highlighting, syntax errors, formatting, structure view, navigation, Find Usages and rename for variables, locals, modules and resources, unresolved reference warnings, completion of blocks and common resource arguments |
 | Support for Gradle Version Catalogs | [version-catalog](./version-catalog/README.md) · [한국어](./version-catalog/KOR.md) | Checks `*.versions.toml` libraries for newer versions on Maven Central, only when you run the action, and updates the chosen ones |
-| Phantom String Helpers | [string-helpers](./string-helpers/README.md) · [한국어](./string-helpers/KOR.md) | Spring and Quartz cron expressions: validation and the next runs in the gutter |
+| Phantom String Helpers | [string-helpers](./string-helpers/README.md) · [한국어](./string-helpers/KOR.md) | Spring and Quartz cron expressions: validation and the next runs in the gutter; regex tester popup |
 | Phantom Icon Pack | [icons](./icons/README.md) · [한국어](./icons/KOR.md) | Material file and folder icons; Java cup and Kotlin logo on their files, Java classes by kind |
 | Phantom Tab Groups | [tabs](./tabs/README.md) · [한국어](./tabs/KOR.md) | Editor tab groups as in a browser: name, color, collapse to the first tab, drag in and out, per split |
 | Phantom Workspaces | [workspaces](./workspaces/README.md) · [한국어](./workspaces/KOR.md) | All open projects as tabs of one window: Projects and Files lists them by repository with their worktrees, Home replaces the welcome window, project windows stacked at one size and position |

@@ -2,8 +2,8 @@
 
 `dev.phantom.string-helpers` · [English](./README.md)
 
-코드처럼 쓰이는 문자열을 검사합니다. 오프라인으로 동작하며, 클래스패스에 Spring 스케줄링이나 Quartz가 있는 Java 프로젝트에서만
-동작합니다. 시작할 때 아무것도 실행하지 않습니다.
+코드처럼 쓰이는 문자열을 검사합니다. 오프라인으로 동작하며 시작할 때 아무것도 실행하지 않습니다. cron 검사는 클래스패스에
+Spring 스케줄링이나 Quartz가 있는 Java 프로젝트에서만 동작합니다.
 
 ## cron 식
 
@@ -24,3 +24,10 @@ Spring이 켜져 있으면 `@Scheduled`의 필드 개수와 알 수 없는 매�
 리터럴이면 그것, 아니면 IDE의 시간대입니다. 실행 시각은 현지 시각이며 일광 절약 시간 전환은 반영하지 않습니다.
 
 Java만 지원하며, 상수나 이어 붙인 문자열은 따라가지 않습니다.
+
+## 정규식
+
+`Pattern.compile`, `Pattern.matches`, `String.matches`, `replaceAll`, `replaceFirst`, `split`의 정규식 인수에서
+Alt+Enter를 누르면 **Test regular expression**이 나옵니다. 팝업에 예시 텍스트를 입력하면 입력하는 대로 전체 일치 여부와
+`find()`가 찾은 부분(최대 20개), 또는 문법 오류와 그 위치를 보여 줍니다. 플래그 없이 `java.util.regex`로 실행하며,
+500ms 넘게 역추적하면 멈춥니다.

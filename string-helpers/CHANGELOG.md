@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.2.0 (2026-11-29)
+
+- `Pattern.compile`·`Pattern.matches`·`String.matches`·`replaceAll`·`replaceFirst`·`split`의 정규식 인수에서 Alt+Enter → **Test regular expression**: 입력한 예시 텍스트에 대해 전체 일치 여부와 찾은 부분을 바로 보여 준다. (#210)
+
 ## 0.1.0 (2026-11-28)
 
 - 첫 배포: `@Scheduled`, Spring `CronExpression`·`CronTrigger`, Quartz `CronScheduleBuilder`·`CronExpression`·`CronTriggerFactoryBean`의 cron 식 검사와 거터의 다음 실행 시각 5개. (#201)

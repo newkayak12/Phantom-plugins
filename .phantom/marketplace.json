@@ -456,9 +456,9 @@
     {
       "id": "dev.phantom.local-insights",
       "name": "Phantom Local Insights",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "local-insights",
-      "description": "Shows what makes the IDE slow, on this machine only: a Local Insights tool window lists the slowest inspections of Code | Inspect Code runs, with a button that turns one off in the project's inspection profile, and indexing time per plugin. The numbers stay in memory for the IDE session; nothing is written to disk and nothing is sent.",
+      "description": "Shows what makes the IDE slow, on this machine only: a Local Insights tool window lists the slowest inspections of Code | Inspect Code runs, with a button that turns one off in the project's inspection profile, indexing time per plugin, and the time the editor took to highlight each file. The numbers stay in memory for the IDE session; nothing is written to disk and nothing is sent.",
       "vendor": "Phantom",
       "since": "262",
       "until": "262.*",
@@ -466,7 +466,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "local-insights-0.1.0/local-insights-0.1.0.zip"
+      "download": "local-insights-0.2.0/local-insights-0.2.0.zip"
     },
     {
       "id": "dev.phantom.iconpack",
@@ -1507,9 +1507,9 @@
     {
       "id": "dev.phantom.string-helpers",
       "name": "Phantom String Helpers",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "string-helpers",
-      "description": "Checks for strings that are code in disguise: cron expressions in @Scheduled, Spring's CronExpression and CronTrigger, and Quartz's CronScheduleBuilder, CronExpression and CronTriggerFactoryBean are validated as Spring or Quartz parse them, and a gutter icon lists the next five runs. Java only. Works offline.",
+      "description": "Checks for strings that are code in disguise: cron expressions in @Scheduled, Spring's CronExpression and CronTrigger, and Quartz's CronScheduleBuilder, CronExpression and CronTriggerFactoryBean are validated as Spring or Quartz parse them, and a gutter icon lists the next five runs. A Test regular expression intention on Pattern and String regex arguments runs the expression against sample text. Java only. Works offline.",
       "vendor": "Phantom",
       "since": "262",
       "until": "262.*",
@@ -1517,7 +1517,7 @@
       "depends": [
         "com.intellij.modules.java"
       ],
-      "download": "string-helpers-0.1.0/string-helpers-0.1.0.zip",
+      "download": "string-helpers-0.2.0/string-helpers-0.2.0.zip",
       "detect": [
         "org.quartz-scheduler:quartz",
         "org.springframework:spring-context"

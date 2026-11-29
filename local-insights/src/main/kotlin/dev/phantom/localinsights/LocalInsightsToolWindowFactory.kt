@@ -37,11 +37,20 @@ class LocalInsightsPanel(private val project: Project) {
     column<IndexingTiming>("column.files") { it.files },
     column<IndexingTiming>("column.total") { it.totalNanos / NANOS_PER_MILLI },
   )
+  val highlightingModel = ListTableModel<HighlightingTiming>(
+    column<HighlightingTiming>("column.file") { it.path },
+    column<HighlightingTiming>("column.runs") { it.runs },
+    column<HighlightingTiming>("column.total") { it.totalMillis },
+    column<HighlightingTiming>("column.max") { it.maxMillis },
+  )
   private val inspectionTable = TableView(inspectionModel).apply {
     emptyText.text = LocalInsightsBundle.message("empty.inspections")
   }
   private val indexingTable = TableView(indexingModel).apply {
     emptyText.text = LocalInsightsBundle.message("empty.indexing")
+  }
+  private val highlightingTable = TableView(highlightingModel).apply {
+    emptyText.text = LocalInsightsBundle.message("empty.highlighting")
   }
   private val tabs = JBTabbedPane()
   private val disableButton = JButton(LocalInsightsBundle.message("action.disable.inspection")).apply { isEnabled = false }
@@ -50,6 +59,7 @@ class LocalInsightsPanel(private val project: Project) {
   init {
     tabs.addTab(LocalInsightsBundle.message("tab.inspections"), JBScrollPane(inspectionTable))
     tabs.addTab(LocalInsightsBundle.message("tab.indexing"), JBScrollPane(indexingTable))
+    tabs.addTab(LocalInsightsBundle.message("tab.highlighting"), JBScrollPane(highlightingTable))
     val buttons = JPanel(FlowLayout(FlowLayout.LEFT))
     buttons.add(JButton(LocalInsightsBundle.message("action.refresh")).apply { addActionListener { refresh() } })
     buttons.add(
@@ -79,6 +89,7 @@ class LocalInsightsPanel(private val project: Project) {
     val store = InsightsStore.getInstance()
     inspectionModel.items = store.slowestInspections()
     indexingModel.items = store.indexingByPlugin()
+    highlightingModel.items = store.slowestHighlighting()
   }
 
   private fun <T> column(key: String, value: (T) -> Any): ColumnInfo<T, Any> =
