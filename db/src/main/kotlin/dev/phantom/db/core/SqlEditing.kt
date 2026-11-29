@@ -173,7 +173,7 @@ class SqlCompletionContributor : CompletionContributor() {
       }
       is SqlTableRef -> {
         if (joins != null && schema != null && SqlJoinCompletion.isAfterJoin(position)) {
-          PsiTreeUtil.skipWhitespacesAndCommentsBackward(parent)?.let { joins.addJoinTables(parent, it.text, schema, result) }
+          SqlFlat.prev(parent)?.let { joins.addJoinTables(parent, it.text, schema, result) }
         }
         val schemaName = parent.schemaName
         val tables = if (schemaName == null || dataSource == null) schema
@@ -225,8 +225,8 @@ class SqlCompletionContributor : CompletionContributor() {
   private fun cteQuery(ref: SqlTableRef): SqlSubquery? = SqlScopes.ctes(ref).firstOrNull { SqlNames.same(it.name, ref.tableName) }?.let(::cteBody)
 
   private fun cteBody(cte: SqlCteName): SqlSubquery? {
-    var next = PsiTreeUtil.skipWhitespacesAndCommentsForward(cte)
-    if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = PsiTreeUtil.skipWhitespacesAndCommentsForward(next)
+    var next = SqlFlat.next(cte)
+    if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = SqlFlat.next(next)
     return next as? SqlSubquery
   }
 
@@ -235,8 +235,8 @@ class SqlCompletionContributor : CompletionContributor() {
     val from = SqlScopes.direct(query, SqlTableRef::class.java).firstOrNull()?.textRange?.startOffset ?: Int.MAX_VALUE
     val aliases = SqlScopes.direct(query, SqlColumnAlias::class.java).filter { it.textRange.startOffset < from }
     val plain = SqlScopes.direct(query, SqlColumnRef::class.java).filter { c ->
-      c.textRange.startOffset < from && c.columnName.isNotEmpty() && c.columnName != "*" && PsiTreeUtil.skipWhitespacesAndCommentsForward(c) !is SqlColumnAlias &&
-      PsiTreeUtil.skipWhitespacesAndCommentsForward(c)?.text?.equals("AS", ignoreCase = true) != true
+      c.textRange.startOffset < from && c.columnName.isNotEmpty() && c.columnName != "*" && SqlFlat.next(c) !is SqlColumnAlias &&
+      SqlFlat.next(c)?.text?.equals("AS", ignoreCase = true) != true
     }
     return (plain.sortedBy { it.textRange.startOffset }.map { it.columnName } + aliases.map { it.name }).distinct()
   }

@@ -115,6 +115,77 @@ object SqlElements {
   @JvmField val ALIAS: IElementType = IElementType("ALIAS", SqlLanguage)
   @JvmField val CTE_NAME: IElementType = IElementType("CTE_NAME", SqlLanguage)
   @JvmField val COLUMN_ALIAS: IElementType = IElementType("COLUMN_ALIAS", SqlLanguage)
+
+  // Statement grammars (SqlSelectParser): clauses and expressions above the names
+  @JvmField val SELECT_STATEMENT: IElementType = IElementType("SELECT_STATEMENT", SqlLanguage)
+  @JvmField val QUERY_EXPRESSION: IElementType = IElementType("QUERY_EXPRESSION", SqlLanguage)
+  @JvmField val QUERY_SPEC: IElementType = IElementType("QUERY_SPEC", SqlLanguage)
+  @JvmField val SELECT_CLAUSE: IElementType = IElementType("SELECT_CLAUSE", SqlLanguage)
+  @JvmField val SELECT_ITEM: IElementType = IElementType("SELECT_ITEM", SqlLanguage)
+  @JvmField val FROM_CLAUSE: IElementType = IElementType("FROM_CLAUSE", SqlLanguage)
+  @JvmField val TABLE_EXPR: IElementType = IElementType("TABLE_EXPR", SqlLanguage)
+  @JvmField val JOIN_EXPR: IElementType = IElementType("JOIN_EXPR", SqlLanguage)
+  @JvmField val DERIVED_TABLE: IElementType = IElementType("DERIVED_TABLE", SqlLanguage)
+  @JvmField val TABLE_FUNCTION: IElementType = IElementType("TABLE_FUNCTION", SqlLanguage)
+  @JvmField val WHERE_CLAUSE: IElementType = IElementType("WHERE_CLAUSE", SqlLanguage)
+  @JvmField val GROUP_BY_CLAUSE: IElementType = IElementType("GROUP_BY_CLAUSE", SqlLanguage)
+  @JvmField val HAVING_CLAUSE: IElementType = IElementType("HAVING_CLAUSE", SqlLanguage)
+  @JvmField val WINDOW_CLAUSE: IElementType = IElementType("WINDOW_CLAUSE", SqlLanguage)
+  @JvmField val ORDER_BY_CLAUSE: IElementType = IElementType("ORDER_BY_CLAUSE", SqlLanguage)
+  @JvmField val LIMIT_CLAUSE: IElementType = IElementType("LIMIT_CLAUSE", SqlLanguage)
+  @JvmField val LOCKING_CLAUSE: IElementType = IElementType("LOCKING_CLAUSE", SqlLanguage)
+  @JvmField val INTO_CLAUSE: IElementType = IElementType("INTO_CLAUSE", SqlLanguage)
+  @JvmField val BINARY_EXPR: IElementType = IElementType("BINARY_EXPR", SqlLanguage)
+  @JvmField val UNARY_EXPR: IElementType = IElementType("UNARY_EXPR", SqlLanguage)
+  @JvmField val IN_EXPR: IElementType = IElementType("IN_EXPR", SqlLanguage)
+  @JvmField val BETWEEN_EXPR: IElementType = IElementType("BETWEEN_EXPR", SqlLanguage)
+  @JvmField val LIKE_EXPR: IElementType = IElementType("LIKE_EXPR", SqlLanguage)
+  @JvmField val IS_EXPR: IElementType = IElementType("IS_EXPR", SqlLanguage)
+  @JvmField val CAST_EXPR: IElementType = IElementType("CAST_EXPR", SqlLanguage)
+  @JvmField val CALL_EXPR: IElementType = IElementType("CALL_EXPR", SqlLanguage)
+  @JvmField val ARGUMENT_LIST: IElementType = IElementType("ARGUMENT_LIST", SqlLanguage)
+  @JvmField val CASE_EXPR: IElementType = IElementType("CASE_EXPR", SqlLanguage)
+  @JvmField val EXISTS_EXPR: IElementType = IElementType("EXISTS_EXPR", SqlLanguage)
+  @JvmField val PAREN_EXPR: IElementType = IElementType("PAREN_EXPR", SqlLanguage)
+  @JvmField val LITERAL: IElementType = IElementType("LITERAL", SqlLanguage)
+
+  /**
+   * The nodes statement grammars add above the names. Code that reads a scope as a flat token list
+   * ([SqlInspections.items]) looks through them, so it sees what the legacy marker produced.
+   */
+  @JvmField val STRUCTURE: TokenSet = TokenSet.create(
+    SELECT_STATEMENT,
+    QUERY_EXPRESSION,
+    QUERY_SPEC,
+    SELECT_CLAUSE,
+    SELECT_ITEM,
+    FROM_CLAUSE,
+    TABLE_EXPR,
+    JOIN_EXPR,
+    DERIVED_TABLE,
+    TABLE_FUNCTION,
+    WHERE_CLAUSE,
+    GROUP_BY_CLAUSE,
+    HAVING_CLAUSE,
+    WINDOW_CLAUSE,
+    ORDER_BY_CLAUSE,
+    LIMIT_CLAUSE,
+    LOCKING_CLAUSE,
+    INTO_CLAUSE,
+    BINARY_EXPR,
+    UNARY_EXPR,
+    IN_EXPR,
+    BETWEEN_EXPR,
+    LIKE_EXPR,
+    IS_EXPR,
+    CAST_EXPR,
+    CALL_EXPR,
+    ARGUMENT_LIST,
+    CASE_EXPR,
+    EXISTS_EXPR,
+    PAREN_EXPR,
+    LITERAL,
+  )
 }
 
 class SqlFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, SqlLanguage) {

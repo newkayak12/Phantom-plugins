@@ -33,7 +33,7 @@ internal class SqlJoinCompletion(private val dataSource: DbDataSource, private v
   fun addOnConditions(column: SqlColumnRef, result: CompletionResultSet) {
     if (column.qualifier != null || column.isInsertColumn) return
     val on = onBefore(column) ?: return
-    val joined = when (val before = PsiTreeUtil.skipWhitespacesAndCommentsBackward(on)) {
+    val joined = when (val before = SqlFlat.prev(on)) {
       is SqlAlias -> before.table
       is SqlTableRef -> before
       else -> null
@@ -143,11 +143,11 @@ internal class SqlJoinCompletion(private val dataSource: DbDataSource, private v
 
   /** The ON this condition belongs to: right before it, or before `... AND` within the same ON clause. */
   private fun onBefore(column: SqlColumnRef): PsiElement? {
-    var e = PsiTreeUtil.skipWhitespacesAndCommentsBackward(column) ?: return null
+    var e = SqlFlat.prev(column) ?: return null
     if (isKeyword(e, "ON")) return e
     if (!isKeyword(e, "AND")) return null
     while (true) {
-      e = PsiTreeUtil.skipWhitespacesAndCommentsBackward(e) ?: return null
+      e = SqlFlat.prev(e) ?: return null
       if (isKeyword(e, "ON")) return e
       if (e.node.elementType == SqlTokens.KEYWORD && e.text.uppercase() in CLAUSES || e.node.elementType == SqlTokens.COMMA) return null
     }
@@ -155,10 +155,10 @@ internal class SqlJoinCompletion(private val dataSource: DbDataSource, private v
 
   /** `CROSS JOIN t` and `NATURAL [LEFT] JOIN t` take no ON. */
   private fun isCrossOrNatural(joined: SqlTableRef): Boolean {
-    var e = PsiTreeUtil.skipWhitespacesAndCommentsBackward(joined)
+    var e = SqlFlat.prev(joined)
     if (e == null || !isKeyword(e, "JOIN")) return false
     while (true) {
-      e = PsiTreeUtil.skipWhitespacesAndCommentsBackward(e!!) ?: return false
+      e = SqlFlat.prev(e!!) ?: return false
       if (isKeyword(e, "CROSS") || isKeyword(e, "NATURAL")) return true
       if (!(isKeyword(e, "LEFT") || isKeyword(e, "RIGHT") || isKeyword(e, "FULL") || isKeyword(e, "INNER") || isKeyword(e, "OUTER"))) return false
     }

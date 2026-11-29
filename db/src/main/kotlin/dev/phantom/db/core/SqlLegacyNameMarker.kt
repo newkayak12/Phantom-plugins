@@ -20,6 +20,11 @@ internal object SqlLegacyNameMarker {
     Block(builder, function = false, end = end).parse(stopAtParen = false)
   }
 
+  /** The inside of `( ... )` after its `(`, up to its `)` (not consumed): a `WITH` subquery under [SqlSelectParser]. */
+  fun markParenthesized(builder: PsiBuilder, end: Int) {
+    Block(builder, function = false, end = end).parse(stopAtParen = true)
+  }
+
   private enum class Clause { NONE, SELECT, TABLES, EXPR, CTE }
   private enum class TableState { EXPECT, AFTER_TABLE, AFTER_ALIAS }
 

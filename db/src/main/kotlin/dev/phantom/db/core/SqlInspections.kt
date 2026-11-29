@@ -54,11 +54,18 @@ object SqlQueries {
 
   fun items(scope: PsiElement): List<SqlItem> {
     val children = ArrayList<PsiElement>()
-    var child = scope.firstChild
-    while (child != null) {
-      if (child !is PsiWhiteSpace && child !is PsiComment && child.node.elementType != SqlTokens.SEMICOLON) children.add(child)
-      child = child.nextSibling
+    // Clause and expression nodes of the statement grammars are looked through: the items stay what the legacy marker made
+    fun collect(parent: PsiElement) {
+      var child = parent.firstChild
+      while (child != null) {
+        when {
+          child.node.elementType in SqlElements.STRUCTURE -> collect(child)
+          child !is PsiWhiteSpace && child !is PsiComment && child.node.elementType != SqlTokens.SEMICOLON -> children.add(child)
+        }
+        child = child.nextSibling
+      }
     }
+    collect(scope)
     if (scope is SqlSubquery) {
       if (children.firstOrNull()?.node?.elementType == SqlTokens.LPAREN) children.removeAt(0)
       if (children.lastOrNull()?.node?.elementType == SqlTokens.RPAREN) children.removeAt(children.size - 1)
@@ -224,15 +231,15 @@ object SqlQueries {
   fun isCteBody(subquery: SqlSubquery): Boolean = cteOf(subquery) != null
 
   fun cteOf(subquery: SqlSubquery): SqlCteName? {
-    var prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(subquery)
+    var prev = SqlFlat.prev(subquery)
     while (prev != null && prev.node.elementType == SqlTokens.KEYWORD && prev.text.uppercase() in setOf("AS", "NOT", "MATERIALIZED")) {
-      prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(prev)
+      prev = SqlFlat.prev(prev)
     }
     if (prev is SqlCteName) return prev
     // `x (a, b) AS (...)`: the column list is plain tokens
     if (prev?.node?.elementType == SqlTokens.RPAREN) {
       var p: PsiElement? = prev
-      while (p != null && p !is SqlCteName && p.node.elementType != SqlTokens.COMMA) p = PsiTreeUtil.skipWhitespacesAndCommentsBackward(p)
+      while (p != null && p !is SqlCteName && p.node.elementType != SqlTokens.COMMA) p = SqlFlat.prev(p)
       return p as? SqlCteName
     }
     return null
@@ -240,8 +247,8 @@ object SqlQueries {
 
   /** The alias that follows a derived table: `(SELECT ...) d` or `(SELECT ...) AS d`. */
   fun aliasAfter(element: PsiElement): SqlAlias? {
-    var next = PsiTreeUtil.skipWhitespacesAndCommentsForward(element)
-    if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = PsiTreeUtil.skipWhitespacesAndCommentsForward(next)
+    var next = SqlFlat.next(element)
+    if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = SqlFlat.next(next)
     return next as? SqlAlias
   }
 }
@@ -379,9 +386,9 @@ class SqlUnusedCteInspection : SqlInspection() {
   }
 
   private fun bodyOf(cte: SqlCteName): SqlSubquery? {
-    var next = PsiTreeUtil.skipWhitespacesAndCommentsForward(cte)
+    var next = SqlFlat.next(cte)
     while (next != null && next !is SqlSubquery && next.node.elementType != SqlTokens.COMMA && next !is SqlCteName) {
-      next = PsiTreeUtil.skipWhitespacesAndCommentsForward(next)
+      next = SqlFlat.next(next)
     }
     return next as? SqlSubquery
   }
@@ -395,7 +402,7 @@ class SqlRedundantAliasInspection : SqlInspection() {
       val table = alias.table ?: continue
       if (!SqlNames.same(alias.name, table.tableName)) continue
       // remove `AS users` or ` users`
-      val from = PsiTreeUtil.skipWhitespacesAndCommentsForward(table) ?: continue
+      val from = SqlFlat.next(table) ?: continue
       register(holder, from, alias, PhantomDbBundle.message("sql.inspection.redundant.alias", alias.name), ProblemHighlightType.LIKE_UNUSED_SYMBOL,
                SqlTextFix(PhantomDbBundle.message("sql.fix.remove.alias"), "", SqlTextFix.Mode.DELETE_WITH_SPACE_BEFORE))
     }
@@ -613,7 +620,7 @@ class SqlMissingColumnAliasesInspection : SqlInspection() {
     val cte = SqlQueries.cteOf(query)
     if (cte == null && SqlQueries.aliasAfter(query) == null) return
     // `WITH x (a, b) AS (...)` names the columns itself
-    if (cte != null && PsiTreeUtil.skipWhitespacesAndCommentsForward(cte)?.node?.elementType == SqlTokens.LPAREN) return
+    if (cte != null && SqlFlat.next(cte)?.node?.elementType == SqlTokens.LPAREN) return
     val list = SqlQueries.selectList(SqlQueries.arms(items).first()) ?: return
     for (entry in list) {
       if (entry.isEmpty() || entry.any { it.element is SqlColumnAlias }) continue

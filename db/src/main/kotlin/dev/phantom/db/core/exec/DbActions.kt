@@ -23,8 +23,9 @@ import javax.swing.JComponent
 class SqlRunLineMarkerContributor : RunLineMarkerContributor() {
   override fun getInfo(element: PsiElement): Info? {
     if (element.firstChild != null) return null
-    val statement = element.parent as? SqlStatement ?: return null
-    if (statement.firstChild != element || statement.executableText.isEmpty()) return null
+    // A SELECT's first token sits under its clause nodes (SqlSelectParser), not directly under the statement
+    val statement = PsiTreeUtil.getParentOfType(element, SqlStatement::class.java) ?: return null
+    if (PsiTreeUtil.getDeepestFirst(statement) != element || statement.executableText.isEmpty()) return null
     if (DbDataSourceService.getInstance(element.project).dataSources.isEmpty()) return null
     val action = ActionManager.getInstance().getAction(RUN_ACTION_ID) ?: return null
     return Info(AllIcons.Actions.Execute, arrayOf(action)) { PhantomDbBundle.message("db.action.run.text") }
