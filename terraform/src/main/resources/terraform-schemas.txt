@@ -1,0 +1,49 @@
+# Argument and nested block names of common provider resources and data sources, written from the providers' public
+# documentation. Format: <resource|data> <type>: name, name, ...
+resource aws_instance: ami, instance_type, subnet_id, vpc_security_group_ids, key_name, iam_instance_profile, associate_public_ip_address, user_data, availability_zone, tags, root_block_device, ebs_block_device
+resource aws_s3_bucket: bucket, bucket_prefix, force_destroy, object_lock_enabled, tags
+resource aws_s3_bucket_policy: bucket, policy
+resource aws_s3_bucket_versioning: bucket, versioning_configuration
+resource aws_vpc: cidr_block, enable_dns_support, enable_dns_hostnames, instance_tenancy, tags
+resource aws_subnet: vpc_id, cidr_block, availability_zone, map_public_ip_on_launch, tags
+resource aws_internet_gateway: vpc_id, tags
+resource aws_route_table: vpc_id, route, tags
+resource aws_security_group: name, name_prefix, description, vpc_id, ingress, egress, tags
+resource aws_iam_role: name, name_prefix, assume_role_policy, description, managed_policy_arns, max_session_duration, path, tags
+resource aws_iam_policy: name, name_prefix, policy, description, path, tags
+resource aws_iam_role_policy_attachment: role, policy_arn
+resource aws_lambda_function: function_name, role, handler, runtime, filename, s3_bucket, s3_key, image_uri, package_type, memory_size, timeout, source_code_hash, environment, vpc_config, layers, tags
+resource aws_db_instance: identifier, engine, engine_version, instance_class, allocated_storage, db_name, username, password, port, db_subnet_group_name, vpc_security_group_ids, multi_az, publicly_accessible, skip_final_snapshot, tags
+resource aws_ecs_cluster: name, setting, tags
+resource aws_ecs_service: name, cluster, task_definition, desired_count, launch_type, network_configuration, load_balancer, tags
+resource aws_cloudwatch_log_group: name, retention_in_days, kms_key_id, tags
+resource aws_sqs_queue: name, fifo_queue, visibility_timeout_seconds, message_retention_seconds, delay_seconds, redrive_policy, tags
+resource aws_sns_topic: name, fifo_topic, kms_master_key_id, tags
+resource aws_dynamodb_table: name, billing_mode, hash_key, range_key, read_capacity, write_capacity, attribute, global_secondary_index, ttl, tags
+data aws_ami: most_recent, owners, filter, name_regex
+data aws_vpc: id, default, cidr_block, filter, tags
+data aws_caller_identity:
+data aws_region: name
+data aws_iam_policy_document: statement, version, source_policy_documents
+resource google_compute_instance: name, machine_type, zone, boot_disk, network_interface, metadata, metadata_startup_script, service_account, tags, labels
+resource google_compute_network: name, auto_create_subnetworks, routing_mode, description
+resource google_compute_subnetwork: name, ip_cidr_range, region, network, private_ip_google_access
+resource google_storage_bucket: name, location, storage_class, force_destroy, uniform_bucket_level_access, versioning, lifecycle_rule, labels
+resource google_project_iam_member: project, role, member, condition
+resource google_service_account: account_id, display_name, description, project
+data google_project: project_id
+resource azurerm_resource_group: name, location, tags
+resource azurerm_virtual_network: name, location, resource_group_name, address_space, dns_servers, tags
+resource azurerm_subnet: name, resource_group_name, virtual_network_name, address_prefixes
+resource azurerm_storage_account: name, resource_group_name, location, account_tier, account_replication_type, account_kind, tags
+data azurerm_resource_group: name
+resource kubernetes_namespace: metadata
+resource kubernetes_deployment: metadata, spec, wait_for_rollout
+resource kubernetes_service: metadata, spec
+resource kubernetes_config_map: metadata, data, binary_data
+resource kubernetes_secret: metadata, data, type
+resource helm_release: name, chart, repository, version, namespace, create_namespace, values, set
+resource random_id: byte_length, keepers, prefix
+resource random_password: length, special, upper, lower, numeric, override_special, keepers
+resource null_resource: triggers
+resource local_file: filename, content, file_permission

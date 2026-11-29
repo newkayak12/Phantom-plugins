@@ -49,7 +49,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for AsyncAPI | [asyncapi](./asyncapi/KOR.md) · [English](./asyncapi/README.md) | AsyncAPI 2/3 자동완성·검증, 채널 ↔ `@KafkaListener`/`KafkaTemplate` 거터, `$ref` 이동·오류 |
 | Phantom HTTP Client | [http-client](./http-client/KOR.md) · [English](./http-client/README.md) | `.http` / `.rest` 요청을 에디터에서 실행: 환경 변수, `import` / `run`, 검사, 응답 창 |
 | Support for gRPC | [grpc](./grpc/KOR.md) · [English](./grpc/README.md) | `.proto` 편집: 강조, 문법 오류, 구조 보기, 메시지·enum·import 이동, 사용처 찾기와 이름 바꾸기 |
-| Support for Terraform | [terraform](./terraform/KOR.md) · [English](./terraform/README.md) | `.tf`/`.tfvars` 편집: 강조, 문법 오류, 서식 정리, 구조 보기, 변수·local·모듈·리소스 이동, 사용처 찾기와 이름 바꾸기, 선언 없는 참조 경고 |
+| Support for Terraform | [terraform](./terraform/KOR.md) · [English](./terraform/README.md) | `.tf`/`.tfvars` 편집: 강조, 문법 오류, 서식 정리, 구조 보기, 변수·local·모듈·리소스 이동, 사용처 찾기와 이름 바꾸기, 선언 없는 참조 경고, 블록과 자주 쓰는 리소스 인자 자동 완성 |
 | Support for Gradle Version Catalogs | [version-catalog](./version-catalog/KOR.md) · [English](./version-catalog/README.md) | `*.versions.toml` 라이브러리의 새 버전을 실행할 때만 Maven Central에서 확인하고 고른 버전으로 바꿈 |
 | Phantom String Helpers | [string-helpers](./string-helpers/KOR.md) · [English](./string-helpers/README.md) | Spring·Quartz cron 식: 검사와 거터의 다음 실행 시각 |
 | Phantom Icon Pack | [icons](./icons/KOR.md) · [English](./icons/README.md) | Material 파일·폴더 아이콘; Java 파일은 찻잔, Kotlin 파일은 로고, Java 클래스는 종류별 |

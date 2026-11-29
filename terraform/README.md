@@ -17,12 +17,16 @@ Editing support for Terraform configuration (`.tf`) and variable definition (`.t
 - A warning for an address with no declaration in the module, and for an output a local module does not declare.
   Iteration names of `for` expressions and `dynamic` blocks, and addresses in `moved` and `removed` blocks, are not
   reported.
+- Completion of top-level block types, of resource and data source types in the first label, and of argument and
+  nested block names in their bodies (plus `count`, `for_each`, `depends_on`, `provider`, `lifecycle`). The names of
+  common AWS, Google Cloud, Azure, Kubernetes, Helm, random, null and local resources come from a list bundled with
+  the plugin; other types get only the meta-arguments.
 - Line comments with `#`, block comments, brace matching.
 
 The plugin reads only the Terraform files of the project and does nothing until one is opened: no startup work, no
 network access, no provider or registry downloads, and `terraform` is never run.
 
-Not yet: completion of block types and attributes from provider schemas, attributes that only the provider computes
+Not yet: completion from full provider schemas, attributes that only the provider computes
 (such as `id`), modules from a registry or git source, `.tf.json` files and expressions inside heredocs. The plugin
 cannot be installed next to the JetBrains Terraform and HCL plugin, since both register the `.tf` file type.
 

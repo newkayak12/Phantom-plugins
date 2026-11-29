@@ -6,7 +6,8 @@
   <description><![CDATA[
   Editing support for Terraform configuration (.tf) and variable definition (.tfvars) files: highlighting, syntax errors,
   formatting, a structure view, Go to Declaration, Find Usages and rename for variables, locals, modules, resources and
-  data sources, and a warning for references with no declaration in the module. Works offline; nothing runs until a
+  data sources, a warning for references with no declaration in the module, and completion of block types and common resource
+  arguments from a bundled list. Works offline; nothing runs until a
   Terraform file is opened.
   ]]></description>
 
@@ -30,6 +31,7 @@
     <langCodeStyleSettingsProvider implementation="dev.phantom.terraform.HclCodeStyleSettingsProvider"/>
     <lang.psiStructureViewFactory language="PhantomTerraform" implementationClass="dev.phantom.terraform.HclStructureViewFactory"/>
     <lang.findUsagesProvider language="PhantomTerraform" implementationClass="dev.phantom.terraform.HclFindUsagesProvider"/>
+    <completion.contributor language="PhantomTerraform" implementationClass="dev.phantom.terraform.TerraformCompletionContributor"/>
     <localInspection language="PhantomTerraform" enabledByDefault="true" level="WARNING" shortName="PhantomTerraformUnresolvedReference"
                      bundle="messages.TerraformBundle" key="inspection.unresolved.name" groupKey="inspection.group"
                      implementationClass="dev.phantom.terraform.TerraformUnresolvedReferenceInspection"/>
