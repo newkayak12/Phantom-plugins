@@ -2,11 +2,13 @@
 package dev.phantom.localinsights
 
 import com.intellij.codeHighlighting.HighlightDisplayLevel
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.codeInsight.daemon.HighlightDisplayKey
 import com.intellij.codeInspection.LocalInspectionTool
 import com.intellij.codeInspection.ex.GlobalInspectionContextEx
 import com.intellij.codeInspection.ex.InspectListener
 import com.intellij.codeInspection.ex.LocalInspectionToolWrapper
+import com.intellij.openapi.fileEditor.impl.text.TextEditorProvider
 import com.intellij.profile.codeInspection.InspectionProjectProfileManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -81,6 +83,27 @@ class LocalInsightsTest : BasePlatformTestCase() {
     panel.refresh()
     assertEquals(0, panel.inspectionModel.rowCount)
     assertEquals(0, panel.indexingModel.rowCount)
+  }
+
+  fun testFinishedEditorHighlightingIsTimedPerFileAndCancelledRunsAreNot() {
+    val file = myFixture.configureByText("a.txt", "text")
+    val editors = listOf(TextEditorProvider.getInstance().getTextEditor(myFixture.editor))
+    val publisher = project.messageBus.syncPublisher(DaemonCodeAnalyzer.DAEMON_EVENT_TOPIC)
+    publisher.daemonStarting(editors)
+    publisher.daemonCancelEventOccurred("typing")
+    publisher.daemonFinished(editors)
+    assertEquals(emptyList<HighlightingTiming>(), InsightsStore.getInstance().slowestHighlighting())
+
+    publisher.daemonStarting(editors)
+    publisher.daemonFinished(editors)
+    val timing = InsightsStore.getInstance().slowestHighlighting().single()
+    assertEquals(file.virtualFile.path, timing.path)
+    assertEquals(1L, timing.runs)
+
+    InsightsStore.getInstance().recordHighlighting("/big.java", 900)
+    val panel = LocalInsightsPanel(project)
+    assertEquals("/big.java", panel.highlightingModel.getValueAt(0, 0))
+    assertEquals(900L, panel.highlightingModel.getValueAt(0, 3))
   }
 
   fun testDisableTurnsTheInspectionOffInTheProjectProfile() {
