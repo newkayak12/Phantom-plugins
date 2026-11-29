@@ -14,9 +14,8 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IReparseableElementType
 
 /**
- * File → statements. Reads the file's [SqlDialect] and parses each statement by its first keyword. No statement kind
- * has a grammar yet, so every statement goes to [SqlLegacyNameMarker]; statement grammars take over one kind at a time
- * (#164).
+ * File → statements. Reads the file's [SqlDialect] and parses each statement by its first keyword: `SELECT` with
+ * [SqlSelectParser], the rest with [SqlLegacyNameMarker]; statement grammars take over one kind at a time (#164).
  *
  * A statement ends at `;`, at the delimiter of a MySQL client `DELIMITER x` command (a statement of its own), or where
  * its `;` is missing before the next one ([SqlParserContext.missingSemicolonAt]).
@@ -81,8 +80,8 @@ class SqlParserContext(val builder: PsiBuilder, val dialect: SqlDialect) {
 
   /** One statement without its `;`, ending before [end] (an offset) at the latest. */
   private fun body(end: Int) {
-    val parse = STATEMENTS[firstKeyword()] ?: { SqlLegacyNameMarker.markStatement(builder, end) }
-    parse()
+    val parse = STATEMENTS[firstKeyword()] ?: { SqlLegacyNameMarker.markStatement(builder, it) }
+    parse(end)
   }
 
   /**
@@ -120,8 +119,10 @@ class SqlParserContext(val builder: PsiBuilder, val dialect: SqlDialect) {
   private fun firstKeyword(): String? = builder.tokenText?.takeIf { builder.tokenType == SqlTokens.KEYWORD }?.uppercase()
 
   private companion object {
-    /** Statement grammars by first keyword. Empty until the first one moves off the legacy marker. */
-    val STATEMENTS: Map<String, SqlParserContext.() -> Unit> = emptyMap()
+    /** Statement grammars by first keyword, each given the offset its statement ends at the latest. */
+    val STATEMENTS: Map<String, SqlParserContext.(Int) -> Unit> = mapOf(
+      "SELECT" to { end -> SqlSelectParser(builder, end).statement() },
+    )
   }
 }
 

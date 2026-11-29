@@ -19,10 +19,13 @@ import com.intellij.psi.util.PsiTreeUtil
  * themselves are PSI elements the platform selects on its own.
  */
 class SqlExtendSelectionHandler : ExtendWordSelectionHandler {
-  override fun canSelect(e: PsiElement): Boolean = e is SqlScope
+  // Clause and expression nodes (SqlSelectParser) offer the ranges of their query block too: the platform stops at the
+  // first element up the tree that has a range around the selection, so the block's own handler would come too late
+  override fun canSelect(e: PsiElement): Boolean = e is SqlScope || e is SqlCompositeElement
 
   override fun select(e: PsiElement, editorText: CharSequence, cursorOffset: Int, editor: Editor): List<TextRange> {
-    val items = SqlQueries.items(e)
+    val scope = e as? SqlScope ?: PsiTreeUtil.getParentOfType(e, SqlScope::class.java) ?: return emptyList()
+    val items = SqlQueries.items(scope)
     val at = items.indexOfFirst { cursorOffset >= it.element.textRange.startOffset && cursorOffset < it.element.textRange.endOffset }
       .takeIf { it >= 0 } ?: items.indexOfLast { it.element.textRange.endOffset == cursorOffset }.takeIf { it >= 0 } ?: return emptyList()
     fun range(from: Int, to: Int) = TextRange(items[from].element.textRange.startOffset, items[to].element.textRange.endOffset)

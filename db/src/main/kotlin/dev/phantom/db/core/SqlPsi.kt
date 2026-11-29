@@ -39,7 +39,7 @@ interface SqlScope : PsiElement
 
 class SqlSubquery(node: ASTNode) : ASTWrapperPsiElement(node), SqlScope
 
-/** `[schema.]table` where a table is read or written: after FROM, JOIN, UPDATE, INTO, TABLE and in FROM lists. */
+/** `table` or `schema.table` where a table is read or written: after FROM, JOIN, UPDATE, INTO, TABLE and in FROM lists. */
 class SqlTableRef(node: ASTNode) : ASTWrapperPsiElement(node) {
   private val parts: List<ASTNode> get() = SqlNames.parts(this)
   val tableName: String get() = parts.lastOrNull()?.let { SqlNames.unquote(it.text) }.orEmpty()
@@ -49,8 +49,8 @@ class SqlTableRef(node: ASTNode) : ASTWrapperPsiElement(node) {
   /** The alias right after this reference: `FROM reservation r`, `JOIN guest AS g`. */
   val alias: SqlAlias?
     get() {
-      var next = PsiTreeUtil.skipWhitespacesAndCommentsForward(this)
-      if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = PsiTreeUtil.skipWhitespacesAndCommentsForward(next)
+      var next = SqlFlat.next(this)
+      if (next?.node?.elementType == SqlTokens.KEYWORD && next.text.equals("AS", ignoreCase = true)) next = SqlFlat.next(next)
       return next as? SqlAlias
     }
 
@@ -91,16 +91,16 @@ class SqlAlias(node: ASTNode) : SqlDeclaration(node) {
   /** The table it names, or null for a derived table. */
   val table: SqlTableRef?
     get() {
-      var prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(this)
-      if (prev?.node?.elementType == SqlTokens.KEYWORD && prev.text.equals("AS", ignoreCase = true)) prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(prev)
+      var prev = SqlFlat.prev(this)
+      if (prev?.node?.elementType == SqlTokens.KEYWORD && prev.text.equals("AS", ignoreCase = true)) prev = SqlFlat.prev(prev)
       return prev as? SqlTableRef
     }
 
   /** The subquery of `(SELECT ...) d`. */
   val subquery: SqlSubquery?
     get() {
-      var prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(this)
-      if (prev?.node?.elementType == SqlTokens.KEYWORD && prev.text.equals("AS", ignoreCase = true)) prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(prev)
+      var prev = SqlFlat.prev(this)
+      if (prev?.node?.elementType == SqlTokens.KEYWORD && prev.text.equals("AS", ignoreCase = true)) prev = SqlFlat.prev(prev)
       return prev as? SqlSubquery
     }
 }
@@ -145,7 +145,44 @@ object SqlScopes {
   }
 }
 
+/** A clause or expression node of a statement grammar ([SqlElements.STRUCTURE]). */
+class SqlCompositeElement(node: ASTNode) : ASTWrapperPsiElement(node)
+
+/**
+ * Neighbors in the flat order the legacy marker produced: clause and expression nodes ([SqlElements.STRUCTURE]) are
+ * looked through, so `FROM t a` and `ON ... AND x` read the same whichever parser made the statement. Names and
+ * subqueries are not entered. Whitespace and comments are skipped.
+ */
+object SqlFlat {
+  fun prev(element: PsiElement): PsiElement? = step(element, forward = false)
+
+  fun next(element: PsiElement): PsiElement? = step(element, forward = true)
+
+  private fun step(element: PsiElement, forward: Boolean): PsiElement? {
+    var e: PsiElement = element
+    while (true) {
+      val sibling = if (forward) PsiTreeUtil.skipWhitespacesAndCommentsForward(e) else PsiTreeUtil.skipWhitespacesAndCommentsBackward(e)
+      if (sibling != null) return enter(sibling, forward) ?: step(sibling, forward)
+      val parent = e.parent ?: return null
+      if (parent.node.elementType !in SqlElements.STRUCTURE) return null
+      e = parent
+    }
+  }
+
+  /** [e] itself, or for a structure node its first (last) significant leaf-level child; null for an empty one. */
+  private fun enter(e: PsiElement, forward: Boolean): PsiElement? {
+    if (e.node.elementType !in SqlElements.STRUCTURE) return e
+    var child = if (forward) e.firstChild else e.lastChild
+    while (child != null) {
+      if (child !is com.intellij.psi.PsiWhiteSpace && child !is com.intellij.psi.PsiComment) enter(child, forward)?.let { return it }
+      child = if (forward) child.nextSibling else child.prevSibling
+    }
+    return null
+  }
+}
+
 internal fun elementFor(node: ASTNode): PsiElement? = when (node.elementType) {
+  in SqlElements.STRUCTURE -> SqlCompositeElement(node)
   SqlElements.SUBQUERY -> SqlSubquery(node)
   SqlElements.TABLE_REF -> SqlTableRef(node)
   SqlElements.COLUMN_REF, SqlElements.INSERT_COLUMN -> SqlColumnRef(node)

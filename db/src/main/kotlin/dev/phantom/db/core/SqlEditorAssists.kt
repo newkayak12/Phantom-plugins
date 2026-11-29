@@ -247,10 +247,10 @@ class SqlExpandStarIntention : PsiElementBaseIntentionAction() {
       val offset = editor.caretModel.offset
       val star = listOfNotNull(file.findElementAt(offset), if (offset > 0) file.findElementAt(offset - 1) else null)
         .firstOrNull { it.node.elementType == SqlTokens.OPERATOR && it.text == "*" } ?: return null
-      val scope = star.parent as? SqlScope ?: return null
-      val before = PsiTreeUtil.skipWhitespacesAndCommentsBackward(star) ?: return null
+      val scope = PsiTreeUtil.getParentOfType(star, SqlScope::class.java) ?: return null
+      val before = SqlFlat.prev(star) ?: return null
       if (before.node.elementType == SqlTokens.DOT) {
-        val qualifier = PsiTreeUtil.skipWhitespacesAndCommentsBackward(before) as? SqlQualifier ?: return null
+        val qualifier = SqlFlat.prev(before) as? SqlQualifier ?: return null
         val table = when (val r = SqlResolver.qualifier(qualifier)) {
           is SqlResolution.Found -> (r.target as? SqlAlias)?.table ?: r.target as? SqlTableRef
           else -> null

@@ -210,7 +210,7 @@ class SqlRedundantCoalesceInspection : SqlInspection() {
 class SqlRedundantLimitInspection : SqlInspection() {
   override fun checkQuery(query: SqlScope, items: List<SqlItem>, holder: ProblemsHolder) {
     if (query !is SqlSubquery) return
-    val before = PsiTreeUtil.skipWhitespacesAndCommentsBackward(query)
+    val before = SqlFlat.prev(query)
     if (before?.node?.elementType != SqlTokens.KEYWORD) return
     val exists = before.text.equals("EXISTS", ignoreCase = true)
     if (!exists && !before.text.equals("IN", ignoreCase = true)) return
@@ -235,7 +235,7 @@ class SqlUnusedSubqueryItemInspection : SqlInspection() {
     if (query !is SqlSubquery) return
     val cte = SqlQueries.cteOf(query)
     if (cte == null && SqlQueries.aliasAfter(query) == null) return
-    if (cte != null && PsiTreeUtil.skipWhitespacesAndCommentsForward(cte)?.node?.elementType == SqlTokens.LPAREN) return
+    if (cte != null && SqlFlat.next(cte)?.node?.elementType == SqlTokens.LPAREN) return
     val statement = PsiTreeUtil.getParentOfType(query, SqlStatement::class.java) ?: return
     val arms = SqlQueries.arms(items)
     if (arms.size != 1) return
@@ -310,7 +310,7 @@ class SqlDuplicateColumnInspection : SqlInspection() {
     if (query !is SqlSubquery) return
     val cte = SqlQueries.cteOf(query)
     if (cte == null && SqlQueries.aliasAfter(query) == null) return
-    if (cte != null && PsiTreeUtil.skipWhitespacesAndCommentsForward(cte)?.node?.elementType == SqlTokens.LPAREN) return
+    if (cte != null && SqlFlat.next(cte)?.node?.elementType == SqlTokens.LPAREN) return
     val list = SqlQueries.selectList(SqlQueries.arms(items).first()) ?: return
     val seen = HashSet<String>()
     for (entry in list) {
