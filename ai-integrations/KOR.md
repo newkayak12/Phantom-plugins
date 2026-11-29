@@ -54,4 +54,4 @@ Claude Code와 Codex 아이콘(`src/main/resources/icons/agents`)은 제조사 �
 
 ## 고스트 모드 제안
 
-에이전트 세션을 시작할 때 Phantom의 고스트 모드가 꺼져 있으면 IDE 실행마다 한 번 켜기를 제안하는 알림이 뜬다. "Don't Ask Again"을 고르면 다시 뜨지 않는다. `phantom.ghost` 레지스트리 키가 없는 IDE에서는 뜨지 않는다.
+에이전트 세션을 시작할 때 Phantom의 고스트 모드가 꺼져 있으면 IDE 실행마다 한 번 Phantom의 고스트 아이콘과 함께 켜기를 제안하는 알림이 뜬다. "Don't Ask Again"을 고르면 다시 뜨지 않는다. `phantom.ghost` 레지스트리 키가 없는 IDE에서는 뜨지 않는다.
