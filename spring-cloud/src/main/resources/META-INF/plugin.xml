@@ -22,6 +22,10 @@
     <module name="intellij.java.impl"/>
   </dependencies>
 
+  <content namespace="jetbrains">
+    <module name="phantom.springCloud.yaml"/>
+  </content>
+
   <resource-bundle>messages.SpringCloudBundle</resource-bundle>
 
   <extensions defaultExtensionNs="com.intellij">

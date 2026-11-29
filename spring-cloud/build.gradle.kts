@@ -9,6 +9,7 @@ version = "0.1.1"
 dependencies {
   intellijPlatform {
     bundledPlugin("com.intellij.java")
+    bundledPlugin("org.jetbrains.plugins.yaml")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }
 }

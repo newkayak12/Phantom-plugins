@@ -1,0 +1,9 @@
+<html>
+<body>
+Reports predicates and filters in Spring Cloud Gateway routes (<code>spring.cloud.gateway.routes</code> and
+<code>spring.cloud.gateway.server.webflux.routes</code> in YAML) whose name matches no factory, such as
+<code>StripPrefixes=1</code>. Gateway fails to start with "Unable to find GatewayFilterFactory with name". Known names are
+the built-in factories and every <code>RoutePredicateFactory</code> and <code>GatewayFilterFactory</code> class of the
+project and its libraries, without the class name suffix.
+</body>
+</html>
