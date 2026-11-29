@@ -5,13 +5,13 @@
 `.mmd`, `.mermaid` 파일과 Markdown의 ` ```mermaid ` 블록에서 [Mermaid](https://mermaid.js.org/)를 편집하고 미리 봅니다.
 하이라이트, 자동 완성, 포맷, 접기, 노드 id 이름 바꾸기와 사용처 찾기, 검사, 에디터 옆 미리보기를 제공합니다.
 
-IntelliJ Community의 Mermaid 플러그인(`plugins/mermaid`, Apache 2.0)을 자체 id와 패키지(`com.phantom.mermaid`)로
-빌드한 것입니다. Phantom 빌드 없이 업데이트되고, Phantom은 JetBrains 사본을 번들하지 않아도 됩니다.
-두 플러그인이 같은 Mermaid 언어와 파일 형식을 등록하므로 함께 켤 수 없습니다. JetBrains 사본(`com.intellij.mermaid`)이
-켜져 있으면 이 플러그인은 로드되지 않고 IDE가 그 사실을 알립니다. Settings → Plugins에서 Mermaid(JetBrains)를 끄고
+타 IDE의 Mermaid 플러그인(`plugins/mermaid`, Apache 2.0)을 자체 id와 패키지(`com.phantom.mermaid`)로
+빌드한 것입니다. Phantom 빌드 없이 업데이트되고, Phantom은 타사 사본을 번들하지 않아도 됩니다.
+두 플러그인이 같은 Mermaid 언어와 파일 형식을 등록하므로 함께 켤 수 없습니다. 타사 사본(`com.intellij.mermaid`)이
+켜져 있으면 이 플러그인은 로드되지 않고 IDE가 그 사실을 알립니다. Settings → Plugins에서 타사 Mermaid 플러그인을 끄고
 다시 시작하세요.
 
-## JetBrains 사본보다 빠른 점
+## 타사 사본보다 빠른 점
 
 - **미리보기는 마지막 텍스트만 그립니다.** 다이어그램을 그리는 동안 들어온 편집은 하나로 합쳐서, 빠르게 15번 고치면
   15번을 차례로 그리지 않고 2번 그립니다. 전에는 큰 다이어그램에서 미리보기가 타이핑을 따라가지 못했습니다.

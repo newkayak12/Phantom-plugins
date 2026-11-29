@@ -10,7 +10,7 @@
     test runner, test generation, data provider and suite references, and inspections.
     <p></p>
     <p>Originally developed by Theory In Practice.</p>
-    <p>Based on the IntelliJ Community TestNG plugin (Apache 2.0).</p>
+    <p>Based on the upstream platform's TestNG plugin (Apache 2.0).</p>
     ]]></description>
   <category>Test Tools</category>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>

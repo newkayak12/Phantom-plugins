@@ -4,7 +4,7 @@
   <vendor>Phantom</vendor>
   <category>IDE Settings</category>
   <description><![CDATA[
-  Backup and Sync to a git repository you own (GitHub or any git remote) instead of a JetBrains account.
+  Backup and Sync to a git repository you own (GitHub or any git remote) instead of a vendor account.
   Settings are pushed and pulled with your own git credentials; nothing is sent anywhere else.
   ]]></description>
 

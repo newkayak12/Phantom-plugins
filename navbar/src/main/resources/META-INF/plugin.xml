@@ -10,7 +10,7 @@
   <description><![CDATA[
     The navigation bar: the path of the current file above or below the editor, with popups to browse and open files.
     <br/>
-    Based on the IntelliJ Community Navbar plugin (Apache 2.0).
+    Based on the upstream platform's Navbar plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

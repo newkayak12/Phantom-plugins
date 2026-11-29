@@ -14,7 +14,7 @@
 - **모든 탭에서 같은 도구 창 배치:** 전환한 프로젝트가 앞에 있던 프로젝트의 도구 창 배치를 그대로 이어받습니다. 사이드바 버튼의 위치와 순서, 열려 있는 도구 창, 크기, 고정·떠 있음이 같아집니다. 그 프로젝트에만 있는 도구 창(Gradle 프로젝트의 Gradle 등)은 제자리에 둡니다. Settings | Advanced Settings | Phantom Workspaces에서 끌 수 있습니다.
 - 모든 OS에서 동작하며 macOS 기본 창 탭은 쓰지 않습니다. Settings | Advanced Settings | Phantom Workspaces에서 끄면 프로젝트가 다시 따로 창으로 열리고 모달 환영 창이 돌아옵니다. 플러그인을 지워도 같습니다.
 
-Projects and Files와 Home은 IntelliJ Community의 non-modal welcome screen(`platform/non-modal-welcome-screen`, Apache 2.0)을 IntelliJ 모듈 이름 그대로 이 플러그인에 넣은 것입니다. Phantom은 이 모듈을 번들하지 않습니다. 원본과 다른 점: 사용 통계 없음, 시작 작업 없음, 원격 개발 자리 없음, 모든 프로젝트 창의 Projects and Files가 이 플러그인의 목록을 보여 줌.
+Projects and Files와 Home은 타 IDE의 non-modal welcome screen(`platform/non-modal-welcome-screen`, Apache 2.0)을 타 IDE 모듈 이름 그대로 이 플러그인에 넣은 것입니다. Phantom은 이 모듈을 번들하지 않습니다. 원본과 다른 점: 사용 통계 없음, 시작 작업 없음, 원격 개발 자리 없음, 모든 프로젝트 창의 Projects and Files가 이 플러그인의 목록을 보여 줌.
 
 2026-10-26까지는 Phantom에 번들(`phantom-workspaces`)되어 있었습니다. 이제 플러그인이라 Phantom을 다시 빌드하지 않고 업데이트됩니다.
 

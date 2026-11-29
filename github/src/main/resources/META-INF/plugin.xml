@@ -16,7 +16,7 @@
         </ul>
         <p>To configure, open <b>Settings / Preferences</b> and go to Version Control | GitHub.</p>
         <p>Requires the Git plugin.</p>
-        <p>Based on the IntelliJ Community GitHub plugin (Apache 2.0).</p>
+        <p>Based on the upstream platform's GitHub plugin (Apache 2.0).</p>
       ]]>
   </description>
 

@@ -10,7 +10,7 @@
 
     <description><![CDATA[
       Adds support for the <a href="https://toml.io/en/">TOML</a> configuration file syntax.
-      Based on the IntelliJ Community TOML plugin (Apache 2.0).
+      Based on the upstream platform's TOML plugin (Apache 2.0).
     ]]></description>
 
     <dependencies>

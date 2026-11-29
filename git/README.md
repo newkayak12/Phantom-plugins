@@ -7,9 +7,9 @@ revert and reset, branches and the branch widget, the Git log and file history, 
 staging area, conflicts, worktrees, and Git settings under Version Control | Git. Support for GitHub, Modal Commit and other
 plugins build on it.
 
-Based on the IntelliJ Community Git plugin (`plugins/git4idea`, Apache 2.0), under Phantom's own id. `Git4Idea` stays as an
-alias and the content module names stay the IntelliJ ones, so plugins and bundled modules that depend on them keep
-working. Phantom bundles this build instead of the IntelliJ plugin.
+Based on the upstream platform's Git plugin (`plugins/git4idea`, Apache 2.0), under Phantom's own id. `Git4Idea` stays as an
+alias and the content module names stay the upstream ones, so plugins and bundled modules that depend on them keep
+working. Phantom bundles this build instead of the upstream plugin.
 
 The shared, backend and local history modules load with the plugin; the frontend, terminal and coverage modules keep
 their own class loader, as in the bundled plugin. The backend's services for the frontend are plain application services

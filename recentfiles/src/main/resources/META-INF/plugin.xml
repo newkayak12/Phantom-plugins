@@ -10,7 +10,7 @@
   <description><![CDATA[
     Recent Files, Recent Locations and the Switcher (Ctrl+Tab).
     <br/>
-    Based on the IntelliJ Community Recent Files plugin (Apache 2.0).
+    Based on the upstream platform's Recent Files plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

@@ -5,7 +5,7 @@
   <category>Languages</category>
   <description><![CDATA[
     Editing support and diagram preview for the <a href="https://mermaid.js.org/">Mermaid</a> diagramming and charting
-    language, in .mmd and .mermaid files and in Markdown code fences. Built from the IntelliJ Community Mermaid plugin
+    language, in .mmd and .mermaid files and in Markdown code fences. Built from the upstream platform's Mermaid plugin
     (Apache 2.0) and faster: the preview renders only the latest text, skips text that has not changed, and Markdown
     diagrams that did not change are not drawn again.
   ]]></description>

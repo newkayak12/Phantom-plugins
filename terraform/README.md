@@ -28,6 +28,6 @@ network access, no provider or registry downloads, and `terraform` is never run.
 
 Not yet: completion from full provider schemas, attributes that only the provider computes
 (such as `id`), modules from a registry or git source, `.tf.json` files and expressions inside heredocs. The plugin
-cannot be installed next to the JetBrains Terraform and HCL plugin, since both register the `.tf` file type.
+cannot be installed next to the vendor's Terraform and HCL plugin, since both register the `.tf` file type.
 
 Terraform is a trademark of HashiCorp; this plugin is not affiliated with or endorsed by HashiCorp.

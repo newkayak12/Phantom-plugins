@@ -10,7 +10,7 @@
   <description><![CDATA[
     The Services tool window: run configurations, servers, databases, Docker and other services in one place.
     <br/>
-    Based on the IntelliJ Community Services View plugin (Apache 2.0).
+    Based on the upstream platform's Services View plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

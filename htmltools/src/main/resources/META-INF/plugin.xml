@@ -9,7 +9,7 @@
   <description><![CDATA[
     Provides advanced features for HTML/CSS editing: inspections, quickfixes, smart navigation actions and more.
     <br/>
-    Based on the IntelliJ Community HTML Tools plugin (Apache 2.0).
+    Based on the upstream platform's HTML Tools plugin (Apache 2.0).
   ]]></description>
 
   <category>HTML and XML</category>

@@ -17,9 +17,9 @@ Shows what makes the IDE slow, on this machine only. Open **View | Tool Windows 
 **Refresh** reads the latest numbers; **Clear** forgets them.
 
 The numbers are kept in memory for the IDE session only. The plugin writes no files, has no startup activity and makes
-no network requests; it only listens to the events IntelliJ already publishes when an inspection run, an indexing
+no network requests; it only listens to the events the platform already publishes when an inspection run, an indexing
 session or an editor highlighting run starts and finishes.
 
-Not yet: the time of each inspection during on-the-fly editor highlighting (IntelliJ keeps those timings in internal
+Not yet: the time of each inspection during on-the-fly editor highlighting (the platform keeps those timings in internal
 classes and publishes no event for them, so the editor is timed per file), and a way to disable a plugin from the
 indexing table.

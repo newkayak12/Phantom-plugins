@@ -29,7 +29,7 @@
 
   <description><![CDATA[
     Provides code inspections and corresponding quick fixes for internationalization in Java source code.
-    Based on the IntelliJ Community Java Internationalization plugin (Apache 2.0).
+    Based on the upstream platform's Java Internationalization plugin (Apache 2.0).
   ]]></description>
 
   <resource-bundle>messages.PropertiesBundle</resource-bundle>

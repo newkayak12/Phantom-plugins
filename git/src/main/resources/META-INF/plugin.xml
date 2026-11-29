@@ -16,7 +16,7 @@
       <li>Dedicated item in the VCS menu and in the context menu</li>
     </ul>
     <p>To configure, open <b>Settings / Preferences</b> and go to <b>Version Control | Git</b>.</p>
-    <p>Based on the IntelliJ Community Git plugin (Apache 2.0).</p>
+    <p>Based on the upstream platform's Git plugin (Apache 2.0).</p>
   ]]></description>
 
   <!-- One jar. The shared and backend modules load embedded: they share the git4idea packages, so neither can have a class

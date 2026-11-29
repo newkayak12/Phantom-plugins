@@ -14,7 +14,7 @@ All open projects as tabs of one window, listed by repository in the Projects an
 - **Same tool windows in every tab:** a project switched to takes the tool window layout of the one in front: which side and order the stripe buttons have, which tool windows are open, their sizes, docked or floating. Tool windows only that project has (Gradle in a Gradle project, say) keep their place. Off in Settings | Advanced Settings | Phantom Workspaces.
 - Works on every OS and does not use macOS native window tabs. Turn it off in Settings | Advanced Settings | Phantom Workspaces: the projects open as separate windows again and the modal welcome window comes back. So does uninstalling the plugin.
 
-Projects and Files and Home are IntelliJ Community's non-modal welcome screen (`platform/non-modal-welcome-screen`, Apache 2.0), built into this plugin under its IntelliJ module names; Phantom does not bundle it. Changed from it: no usage statistics, no startup activity, no remote development slot, Projects and Files in every project frame and showing this plugin's list.
+Projects and Files and Home are the upstream platform's non-modal welcome screen (`platform/non-modal-welcome-screen`, Apache 2.0), built into this plugin under its upstream module names; Phantom does not bundle it. Changed from it: no usage statistics, no startup activity, no remote development slot, Projects and Files in every project frame and showing this plugin's list.
 
 Until 2026-10-26 this was bundled with Phantom (`phantom-workspaces`); it is a plugin now so it updates without a new Phantom build.
 

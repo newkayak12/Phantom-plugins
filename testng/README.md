@@ -7,9 +7,9 @@ references from `dataProvider`, `dependsOnMethods`, `groups` and `testng.xml` to
 quick fixes such as converting JUnit tests to TestNG. TestNG itself (`testng.jar`) ships in the plugin, so a conversion can
 add it to a module that doesn't have it yet.
 
-Based on the IntelliJ Community TestNG plugin (`plugins/testng` and `plugins/testng_rt`, Apache 2.0), under Phantom's own
-id. `TestNG-J` stays as an alias and the content module names stay the IntelliJ ones, so plugins and bundled modules that
-depend on them keep working. Phantom bundles this build instead of the IntelliJ plugin.
+Based on the upstream platform's TestNG plugin (`plugins/testng` and `plugins/testng_rt`, Apache 2.0), under Phantom's own
+id. `TestNG-J` stays as an alias and the content module names stay the upstream ones, so plugins and bundled modules that
+depend on them keep working. Phantom bundles this build instead of the upstream plugin.
 
 **0.1.3**: renamed from TestNG Support to Phantom for TestNG, so the name starts with Phantom and names the project it supports. The plugin id and features are unchanged.
 

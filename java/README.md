@@ -5,7 +5,7 @@ Java in the IDE: the Java language (editing, completion, inspections, refactorin
 and running Java applications, the debugger, and the base that Support for Gradle (Java), Maven, JUnit and other
 Java plugins build on.
 
-This is the Java plugin of IntelliJ IDEA Community (Apache 2.0), built by Phantom from its sources with Phantom's
+This is the Java plugin of the upstream platform (Apache 2.0), built by Phantom from its sources with Phantom's
 changes. Phantom no longer bundles it from build 262.261126 on; it installs from this marketplace instead.
 `com.intellij.java` and `com.intellij.modules.java-capable` stay as aliases, so plugins depending on them keep working.
 

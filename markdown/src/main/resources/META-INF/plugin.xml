@@ -48,7 +48,7 @@
       <li>Pandoc Converter for HTML, Microsoft Word, and PDF formats.</li>
       <li>Support for PlantUML diagram rendering.</li>
     </ul>
-    <p>Based on the IntelliJ Community Markdown plugin (Apache 2.0).</p>
+    <p>Based on the upstream platform's Markdown plugin (Apache 2.0).</p>
   ]]></description>
 
   <extensionPoints>

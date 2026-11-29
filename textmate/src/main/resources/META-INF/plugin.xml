@@ -11,7 +11,7 @@
   <description><![CDATA[
     Supports syntax highlighting for arbitrary file types,
     controlled by <a href="https://macromates.com/textmate/manual/bundles">TextMate bundles</a>.
-    Based on the IntelliJ Community TextMate Bundles plugin (Apache 2.0).
+    Based on the upstream platform's TextMate Bundles plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>

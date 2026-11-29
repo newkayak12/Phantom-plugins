@@ -85,7 +85,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for JUnit | [junit](./junit/KOR.md) · [English](./junit/README.md) | JUnit 3~6 실행 구성, 거터 실행, 테스트 생성, 검사 (262.261116 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |
 | Phantom Repository Search | [repository-search](./repository-search/KOR.md) · [English](./repository-search/README.md) | Maven·Gradle 빌드 파일의 의존성 자동 완성(로컬 인덱스·캐시 기반) (262.261116 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |
 | Phantom JSON | [json](./json/KOR.md) · [English](./json/README.md) | JSON·JSON5·JSON Lines 편집과 JSON Schema 검증·자동 완성 (262.261116 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |
-| Support for Java | [java](./java/KOR.md) · [English](./java/README.md) | Java 언어 지원, JDK, Java 컴파일·실행·디버깅. Phantom이 빌드한 IntelliJ Community의 Java 플러그인 (Phantom 262.261126부터 번들되지 않음) |
+| Support for Java | [java](./java/KOR.md) · [English](./java/README.md) | Java 언어 지원, JDK, Java 컴파일·실행·디버깅. Phantom이 빌드한 타 IDE의 Java 플러그인 (Phantom 262.261126부터 번들되지 않음) |
 | Support for Gradle | [gradle-core](./gradle-core/KOR.md) · [English](./gradle-core/README.md) | Gradle 프로젝트: 동기화, Gradle 도구 창, 실행 구성과 태스크, 데몬, Gradle 파일 편집 도움 |
 | Support for Gradle (Java) | [gradle-java](./gradle-java/KOR.md) · [English](./gradle-java/README.md) | Gradle 프로젝트의 Java 지원: Java 가져오기, Gradle로 실행과 디버깅, Groovy DSL, 새 프로젝트 마법사, JPS 빌더 |
 | Support for Gradle DSL | [gradle-dsl](./gradle-dsl/KOR.md) · [English](./gradle-dsl/README.md) | Gradle 빌드 파일(Groovy, Kotlin 스크립트, 버전 카탈로그)을 모델로 읽고 고치는 API (262.261116 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |
@@ -106,7 +106,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for Testcontainers | [testcontainers](./testcontainers/KOR.md) · [English](./testcontainers/README.md) | 시작되지 않거나 테스트마다 시작하는 컨테이너, 버전 없는 이미지, static이어야 하는 Spring 멤버 |
 | Support for Mermaid | [mermaid](./mermaid/KOR.md) · [English](./mermaid/README.md) | Mermaid 편집과 미리보기 (업스트림 플러그인을 기반으로 Phantom id로 빌드) |
 | Phantom Local Shared Index | [local-shared-index](./local-shared-index/KOR.md) · [English](./local-shared-index/README.md) | 같은 프로젝트의 체크아웃 사이에서 이 컴퓨터의 인덱스 데이터를 재사용 (선택 설치), Phantom AI Integration 에이전트의 IDE 인덱스 도구에 답함 |
-| Phantom Settings Repository | [sync](./sync/KOR.md) · [English](./sync/README.md) | JetBrains 계정 대신 내가 가진 git 저장소로 Backup and Sync (번들) |
+| Phantom Settings Repository | [sync](./sync/KOR.md) · [English](./sync/README.md) | 타사 계정 대신 내가 가진 git 저장소로 Backup and Sync (번들) |
 | Phantom Theme | [theme](./theme/KOR.md) · [English](./theme/README.md) | Phantom의 기본 모양인 Phantom Dark와 Phantom Light (번들) |
 
 ## 저장소 형식

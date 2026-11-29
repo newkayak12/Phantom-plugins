@@ -32,6 +32,6 @@
     </ul>
     <h2>Getting started</h2>
     <p>For more information, check the documentation for <a href="https://editorconfig.org/">EditorConfig</a> files.
-    <p>Based on the IntelliJ Community EditorConfig plugin (Apache 2.0).</p>
+    <p>Based on the upstream platform's EditorConfig plugin (Apache 2.0).</p>
   ]]></description>
 </idea-plugin>

@@ -30,7 +30,7 @@
     <li>Dedicated run/debug configuration for shell scripts</li>
     <li>Integration with external tools (<a href="https://github.com/koalaman/shellcheck">ShellCheck</a>, <a href="https://github.com/mvdan/sh">Shfmt</a>, <a href="https://explainshell.com/">Explainshell</a>)
     </li></ul>
-    Based on the IntelliJ Community Shell Script plugin (Apache 2.0).
+    Based on the upstream platform's Shell Script plugin (Apache 2.0).
   ]]></description>
 
 </idea-plugin>

@@ -6,6 +6,6 @@ dependencies, plugins, repositories, `ext` properties, version catalogs (`libs.v
 in Groovy, Kotlin script and TOML. Gradle-Java's dependency updater and build analysis use it. The Kotlin script parser
 switches on only when the Kotlin plugin is installed.
 
-Based on the IntelliJ Community Gradle DSL API plugin (`android/gradle-dsl*`, Apache 2.0), under Phantom's own id.
-`org.jetbrains.idea.gradle.dsl` stays as an alias and the content module names stay the IntelliJ ones, so plugins and
-bundled modules that depend on them keep working. Phantom bundles this build instead of the IntelliJ plugin.
+Based on the upstream platform's Gradle DSL API plugin (`android/gradle-dsl*`, Apache 2.0), under Phantom's own id.
+`org.jetbrains.idea.gradle.dsl` stays as an alias and the content module names stay the upstream ones, so plugins and
+bundled modules that depend on them keep working. Phantom bundles this build instead of the upstream plugin.
