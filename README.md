@@ -85,7 +85,7 @@ Public repositories need no token.
 | Support for JUnit | [junit](./junit/README.md) · [한국어](./junit/KOR.md) | JUnit 3–6 run configurations, gutter runs, test generation and inspections (bundled with Phantom from build 262.261116, with updates from the marketplace) |
 | Phantom Repository Search | [repository-search](./repository-search/README.md) · [한국어](./repository-search/KOR.md) | Dependency completion for Maven and Gradle build files from the local index and caches (bundled with Phantom from build 262.261116, with updates from the marketplace) |
 | Phantom JSON | [json](./json/README.md) · [한국어](./json/KOR.md) | JSON, JSON5 and JSON Lines editing with JSON Schema validation and completion (bundled with Phantom from build 262.261116, with updates from the marketplace) |
-| Support for Java | [java](./java/README.md) · [한국어](./java/KOR.md) | Java language support, JDKs, compiling, running and debugging Java; IntelliJ Community's Java plugin built by Phantom (not bundled from Phantom 262.261126 on) |
+| Support for Java | [java](./java/README.md) · [한국어](./java/KOR.md) | Java language support, JDKs, compiling, running and debugging Java; the upstream platform's Java plugin built by Phantom (not bundled from Phantom 262.261126 on) |
 | Support for Gradle | [gradle-core](./gradle-core/README.md) · [한국어](./gradle-core/KOR.md) | Gradle projects: sync, the Gradle tool window, run configurations and tasks, daemons, editing help for Gradle files |
 | Support for Gradle (Java) | [gradle-java](./gradle-java/README.md) · [한국어](./gradle-java/KOR.md) | Java support for Gradle projects: Java import, run and debug through Gradle, the Groovy DSL, the New Project wizard, the JPS builder |
 | Support for Gradle DSL | [gradle-dsl](./gradle-dsl/README.md) · [한국어](./gradle-dsl/KOR.md) | API that reads and edits Gradle build files (Groovy, Kotlin script, version catalogs) as a model (bundled with Phantom from build 262.261116, with updates from the marketplace) |
@@ -106,7 +106,7 @@ Public repositories need no token.
 | Support for Testcontainers | [testcontainers](./testcontainers/README.md) · [한국어](./testcontainers/KOR.md) | Containers that never start or start per test, images without a version, Spring members that must be static |
 | Support for Mermaid | [mermaid](./mermaid/README.md) · [한국어](./mermaid/KOR.md) | Mermaid editing and preview (based on the upstream plugin, built under a Phantom id) |
 | Phantom Local Shared Index | [local-shared-index](./local-shared-index/README.md) · [한국어](./local-shared-index/KOR.md) | Reuses index data between checkouts of the same project on this machine (optional install); answers the IDE index tools of Phantom AI Integration's agents |
-| Phantom Settings Repository | [sync](./sync/README.md) · [한국어](./sync/KOR.md) | Backup and Sync to a git repository you own instead of a JetBrains account (bundled) |
+| Phantom Settings Repository | [sync](./sync/README.md) · [한국어](./sync/KOR.md) | Backup and Sync to a git repository you own instead of a vendor account (bundled) |
 | Phantom Theme | [theme](./theme/README.md) · [한국어](./theme/KOR.md) | Phantom Dark and Phantom Light, the default look of Phantom (bundled) |
 
 ## Repository format
