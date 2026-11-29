@@ -10,7 +10,7 @@
   <category>Build Tools</category>
   <description><![CDATA[
     Provides API for artifact search such as Maven/Gradle dependencies.
-    Based on the IntelliJ Community Repository Search plugin (Apache 2.0).
+    Based on the upstream platform's Repository Search plugin (Apache 2.0).
   ]]></description>
 
   <!-- Laid out as in IntelliJ: common and completion are jars of their own in lib/modules (built by build.gradle.kts), so

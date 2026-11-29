@@ -11,7 +11,7 @@
   <description><![CDATA[
     Enables smart editing of .properties files.
     <br/>
-    Based on the IntelliJ Community Properties plugin (Apache 2.0).
+    Based on the upstream platform's Properties plugin (Apache 2.0).
   ]]></description>
   <resource-bundle>messages.PropertiesBundle</resource-bundle>
 

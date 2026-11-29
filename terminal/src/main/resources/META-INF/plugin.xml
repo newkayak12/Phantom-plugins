@@ -13,7 +13,7 @@
     the IDE, with tabs and split panes, shell integration (command blocks, prompt, working directory tracking), command
     completion, clickable links to files, and Run Anything commands opened in the IDE.
     <br/>
-    Based on the IntelliJ Community Terminal plugin (Apache 2.0).
+    Based on the upstream platform's Terminal plugin (Apache 2.0).
     ]]></description>
 
   <dependencies>

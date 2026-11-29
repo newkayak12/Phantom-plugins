@@ -9,7 +9,7 @@
   <category>Languages</category>
   <description><![CDATA[
     Provides syntax highlighting and editor features for <a href="https://yaml.org/">YAML</a> language.
-    Based on the IntelliJ Community YAML plugin (Apache 2.0).
+    Based on the upstream platform's YAML plugin (Apache 2.0).
   ]]></description>
 
   <dependencies>
