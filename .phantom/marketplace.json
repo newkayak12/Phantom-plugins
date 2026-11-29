@@ -724,9 +724,9 @@
     {
       "id": "dev.phantom.spring.cloud",
       "name": "Support for Spring Cloud",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "source": "spring-cloud",
-      "description": "Spring Cloud support for Java, offline: a gutter icon on a @FeignClient method goes to the controller method of the same project serving its request (same HTTP method and path, with the client's path attribute and the controller's @RequestMapping), and one on the controller method goes back to the Feign clients calling it.",
+      "description": "Spring Cloud support for Java, offline: a gutter icon on a @FeignClient method goes to the controller method of the same project serving its request (same HTTP method and path, with the client's path attribute and the controller's @RequestMapping), and one on the controller method goes back to the Feign clients calling it. Spring Cloud Gateway routes in YAML complete predicate and filter names and report unknown ones.",
       "vendor": "Phantom",
       "category": "JVM Frameworks",
       "since": "262",
@@ -735,7 +735,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "spring-cloud-0.1.1/spring-cloud-0.1.1.zip",
+      "download": "spring-cloud-0.2.0/spring-cloud-0.2.0.zip",
       "detect": [
         "org.springframework.cloud:spring-cloud-starter-openfeign",
         "org.springframework.cloud:spring-cloud-openfeign-core"

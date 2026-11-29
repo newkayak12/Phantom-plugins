@@ -7,7 +7,8 @@
   Spring Cloud support for Java: a gutter icon on each <code>@FeignClient</code> method goes to the controller method of
   the same project that serves its request (same HTTP method and path, including the client's <code>path</code> and the
   controller's <code>@RequestMapping</code>), and one on the controller method goes back to the Feign clients calling it.
-  Works offline and does nothing in projects without OpenFeign.
+  In application*.yml, Spring Cloud Gateway route predicates and filters complete, and unknown names are errors.
+  Works offline and does nothing in projects without OpenFeign or Gateway.
   ]]></description>
 
   <dependencies>
