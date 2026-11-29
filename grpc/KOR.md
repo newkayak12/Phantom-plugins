@@ -20,6 +20,6 @@ gRPC의 인터페이스 정의 언어인 Protocol Buffers(`.proto`) 파일 편�
 
 `.proto` 파일만 읽고 파일을 열기 전에는 아무것도 하지 않습니다. 시작할 때 하는 일도, 네트워크 접근도 없습니다.
 
-아직 없는 것: 요청 파일에서 rpc 호출, Kotlin 구현 클래스의 거터 아이콘. JetBrains Protocol Buffers 플러그인과 함께 설치할 수 없습니다. 두 플러그인 모두 `.proto` 파일 타입을 등록합니다.
+아직 없는 것: 요청 파일에서 rpc 호출, Kotlin 구현 클래스의 거터 아이콘. 타사 Protocol Buffers 플러그인과 함께 설치할 수 없습니다. 두 플러그인 모두 `.proto` 파일 타입을 등록합니다.
 
 gRPC와 Protocol Buffers는 각 프로젝트의 이름이며, 이 플러그인은 그 프로젝트들과 관계가 없고 보증받지 않았습니다.

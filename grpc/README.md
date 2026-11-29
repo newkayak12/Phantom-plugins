@@ -21,7 +21,7 @@ Editing support for Protocol Buffers (`.proto`) files, the interface definition 
 
 The plugin reads only `.proto` files and does nothing until one is opened: no startup work and no network access.
 
-Not yet: calling an rpc from a request file, and gutter icons on Kotlin implementations. The plugin cannot be installed next to the JetBrains
+Not yet: calling an rpc from a request file, and gutter icons on Kotlin implementations. The plugin cannot be installed next to the vendor's
 Protocol Buffers plugin, since both register the `.proto` file type.
 
 gRPC and Protocol Buffers are names of their respective projects; this plugin is not affiliated with or endorsed by

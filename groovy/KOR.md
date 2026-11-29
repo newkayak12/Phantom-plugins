@@ -6,10 +6,10 @@ Groovy: 하이라이팅, 자동완성, 인스펙션과 빠른 수정, 인텐션,
 스텁 생성), Spock·Geb 지원, Groovy 문자열 안의 언어 주입, 그리고 Ant·Git·Copyright 연동(각 플러그인이 있을 때
 켜짐).
 
-IntelliJ Community의 Groovy 플러그인(`plugins/groovy`, Apache 2.0)을 바탕으로 Phantom의 id로 만든 플러그인입니다.
-`org.intellij.groovy`는 별칭으로 남겨 두고 콘텐츠 모듈 이름도 IntelliJ 것을 그대로 써서, 이것에 의존하는 플러그인(Gradle,
-Maven, Groovy Live Templates 등)이 그대로 동작합니다. 플러그인 폴더 구성도 IntelliJ와 같습니다(`lib/groovy-jps.jar`,
-`groovy-rt.jar`, `standardDsls/`, `agent/gragent.jar`, `modules/` 등). Phantom은 IntelliJ 플러그인 대신 이 빌드를 번들합니다.
+타 IDE의 Groovy 플러그인(`plugins/groovy`, Apache 2.0)을 바탕으로 Phantom의 id로 만든 플러그인입니다.
+`org.intellij.groovy`는 별칭으로 남겨 두고 콘텐츠 모듈 이름도 타 IDE 것을 그대로 써서, 이것에 의존하는 플러그인(Gradle,
+Maven, Groovy Live Templates 등)이 그대로 동작합니다. 플러그인 폴더 구성도 타 IDE와 같습니다(`lib/groovy-jps.jar`,
+`groovy-rt.jar`, `standardDsls/`, `agent/gragent.jar`, `modules/` 등). Phantom은 타 IDE 플러그인 대신 이 빌드를 번들합니다.
 
 **0.1.3**: 이름을 바꿨습니다: Groovy Support → Phantom for Groovy. Phantom으로 시작하고 지원하는 프로젝트 이름을 뒤에 둡니다. 플러그인 id와 기능은 그대로입니다.
 

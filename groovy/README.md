@@ -7,11 +7,11 @@ Grape dependencies, compilation in the IDE build (with the Groovy or the Eclipse
 Geb support, language injection in Groovy strings, and the Ant, Git and Copyright integrations (each on
 when its plugin is there).
 
-Based on the IntelliJ Community Groovy plugin (`plugins/groovy`, Apache 2.0), under Phantom's own id. `org.intellij.groovy`
-stays as an alias and the content module names stay the IntelliJ ones, so plugins that depend on them (Gradle, Maven,
-Groovy Live Templates and others) keep working. The plugin folder keeps IntelliJ's layout (`lib/groovy-jps.jar`,
+Based on the upstream platform's Groovy plugin (`plugins/groovy`, Apache 2.0), under Phantom's own id. `org.intellij.groovy`
+stays as an alias and the content module names stay the upstream ones, so plugins that depend on them (Gradle, Maven,
+Groovy Live Templates and others) keep working. The plugin folder keeps the upstream layout (`lib/groovy-jps.jar`,
 `groovy-rt.jar`, `standardDsls/`, `agent/gragent.jar`, `modules/` and the rest). Phantom bundles this build instead of the
-IntelliJ plugin.
+upstream plugin.
 
 **0.1.3**: renamed from Groovy Support to Phantom for Groovy, so the name starts with Phantom and names the project it supports. The plugin id and features are unchanged.
 

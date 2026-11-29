@@ -20,4 +20,4 @@ GraphQL schemas and queries in `.graphql`, `.graphqls` and `.gql` files.
 The plugin makes no network requests except when you run Run GraphQL Query, and then only to the endpoint you entered.
 
 Not yet: query variables, completion, schema validation, root types renamed with `schema { ... }`,
-gutter icons on Kotlin handlers. Incompatible with the JetBrains GraphQL plugin, which registers the same file type.
+gutter icons on Kotlin handlers. Incompatible with the vendor's GraphQL plugin, which registers the same file type.

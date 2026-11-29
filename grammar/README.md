@@ -10,16 +10,16 @@ repository's GitHub release `languagetool-6.8.27`). Spelling uses LanguageTool's
 dictionaries, the IDE's dictionaries, the LanguageTool spellers of other enabled languages and any custom Hunspell
 dictionaries you add. No text leaves the IDE.
 
-Built only on open-source code: the IDE layer of the IntelliJ Community Natural Languages plugin (`plugins/grazie`,
+Built only on open-source code: the IDE layer of the upstream platform's Natural Languages plugin (`plugins/grazie`,
 Apache 2.0: text extraction, inspections, quick fixes, settings and the `com.intellij.grazie.*` extension points) and
-LanguageTool. JetBrains' closed-source Grazie libraries (`ai.grazie.*`) are not used; what the IDE layer needed from them
+LanguageTool. The vendor's closed-source Grazie libraries (`ai.grazie.*`) are not used; what the IDE layer needed from them
 (languages, language detection, sentence splitting, code detection, the spelling engine) is code of this plugin, in
-`com.intellij.grazie.nlp` and `com.intellij.grazie.spellcheck`. Compared with the IntelliJ plugin (and Phantom Natural
+`com.intellij.grazie.nlp` and `com.intellij.grazie.spellcheck`. Compared with the upstream plugin (and Phantom Natural
 Languages, `dev.phantom.grazie`, which it replaces), there are no Grazie rule engine checks or writing style profiles,
-no automatic fixes, no Hunspell dictionaries downloaded for German, Russian and Ukrainian, and no report to JetBrains'
+no automatic fixes, no Hunspell dictionaries downloaded for German, Russian and Ukrainian, and no report to the vendor'
 YouTrack.
 
-`tanvd.grazi` and `dev.phantom.grazie` stay as aliases and the content module names stay the IntelliJ ones, so plugins
+`tanvd.grazi` and `dev.phantom.grazie` stay as aliases and the content module names stay the upstream ones, so plugins
 and bundled modules that depend on them (Kotlin, Python, TOML, Maven, YAML, Markdown, ...) keep working.
 
 **0.2.3**: where the plugin is installed from the marketplace, the settings page, notifications, inspections and
