@@ -6,12 +6,12 @@ Editing support and diagram preview for [Mermaid](https://mermaid.js.org/) in `.
 Markdown ` ```mermaid ` fences: highlighting, completion, formatting, folding, rename and Find Usages of node ids,
 inspections, and a preview next to the editor.
 
-Built from the IntelliJ Community Mermaid plugin (`plugins/mermaid`, Apache 2.0) under its own id and packages
-(`com.phantom.mermaid`), so it updates without a new Phantom build and Phantom can stop bundling the JetBrains copy.
-Both register the Mermaid language and file type, so they cannot run together: with the JetBrains copy (`com.intellij.mermaid`)
-enabled, this plugin is not loaded and the IDE says so. Disable Mermaid (JetBrains) in Settings → Plugins, then restart.
+Built from the upstream platform's Mermaid plugin (`plugins/mermaid`, Apache 2.0) under its own id and packages
+(`com.phantom.mermaid`), so it updates without a new Phantom build and Phantom can stop bundling the vendor's copy.
+Both register the Mermaid language and file type, so they cannot run together: with the vendor's copy (`com.intellij.mermaid`)
+enabled, this plugin is not loaded and the IDE says so. Disable the vendor's Mermaid plugin in Settings → Plugins, then restart.
 
-## Faster than the JetBrains copy
+## Faster than the vendor's copy
 
 - **The preview draws the latest text only.** Edits that arrive while a diagram is drawn are merged, so 15 quick edits
   draw the diagram twice, not 15 times one after another (the preview lagged behind typing on large diagrams).

@@ -7,6 +7,6 @@ Java 국제화: 하드코딩된 문자열, 찾을 수 없는 프로퍼티 키, �
 프로퍼티 파일로 옮기는 I18nize, `getMessage("key")` 호출을 메시지 내용으로 접어 보여 주기와 Edit Property Value, Java 코드와 프로퍼티
 키 사이의 참조·사용처 찾기·이름 바꾸기·인라인.
 
-IntelliJ Community의 Java Internationalization 플러그인(`plugins/java-i18n`, Apache 2.0)을 바탕으로 Phantom의 id로 만든 플러그인입니다.
+타 IDE의 Java Internationalization 플러그인(`plugins/java-i18n`, Apache 2.0)을 바탕으로 Phantom의 id로 만든 플러그인입니다.
 `com.intellij.java-i18n`은 별칭으로 남겨 두고 확장 지점도 `com.intellij.java-i18n.*` 이름을 그대로 써서, 이것에 의존하는 플러그인이
-그대로 동작합니다. Phantom은 IntelliJ 플러그인 대신 이 빌드를 번들합니다.
+그대로 동작합니다. Phantom은 타 IDE 플러그인 대신 이 빌드를 번들합니다.

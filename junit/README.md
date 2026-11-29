@@ -7,6 +7,6 @@ and debugging; JUnit test generation and navigation between a test and its subje
 `@FieldSource`, `@EnumSource` and the like to their targets; and inspections and quick fixes such as malformed test
 declarations, migrating JUnit 4 to JUnit 5 and converting assertions.
 
-Based on the IntelliJ Community JUnit plugin (`plugins/junit`, `plugins/junit_rt`, `plugins/junit5_rt` and
+Based on the upstream platform's JUnit plugin (`plugins/junit`, `plugins/junit_rt`, `plugins/junit5_rt` and
 `plugins/junit6_rt`, Apache 2.0), under Phantom's own id. `JUnit` stays as an alias, so plugins that depend on it (Code
-Coverage, Groovy, Kotlin) keep working. Phantom bundles this build instead of the IntelliJ plugin.
+Coverage, Groovy, Kotlin) keep working. Phantom bundles this build instead of the upstream plugin.
