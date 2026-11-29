@@ -4,7 +4,7 @@
 
 ## 0.25.18 (2026-11-29)
 
-- `SELECT` 문을 새 문법 파서가 절(SELECT 목록, FROM과 조인, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT)과 연산자 우선순위가 있는 식으로 읽는다. 완성, 이동, 검사는 그대로 동작하며, `INTERVAL 5 minute`의 단위나 `FOR UPDATE NOWAIT`의 단어를 더 이상 열이나 테이블 이름으로 보지 않는다. (#PR)
+- `SELECT` 문을 새 문법 파서가 절(SELECT 목록, FROM과 조인, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT)과 연산자 우선순위가 있는 식으로 읽는다. 완성, 이동, 검사는 그대로 동작하며, `INTERVAL 5 minute`의 단위나 `FOR UPDATE NOWAIT`의 단어를 더 이상 열이나 테이블 이름으로 보지 않는다. (#212)
 
 ## 0.25.17 (2026-11-27)
 
