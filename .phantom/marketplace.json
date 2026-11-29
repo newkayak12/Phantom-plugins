@@ -293,9 +293,9 @@
     {
       "id": "dev.phantom.spring.security",
       "name": "Support for Spring Security",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "source": "spring-security",
-      "description": "Spring Security filter chains in Java: a gutter icon on each SecurityFilterChain bean with its order among the project's chains, its securityMatcher and its authorizeHttpRequests rules; errors for requestMatchers after anyRequest() and for chains placed after a chain that matches every request.",
+      "description": "Spring Security filter chains in Java: a gutter icon on each SecurityFilterChain bean with its order among the project's chains, its securityMatcher and its authorizeHttpRequests rules; errors for requestMatchers after anyRequest() and for chains placed after a chain that matches every request; a gutter icon on each controller method with the filter chain and rule that authorize it; a Spring Security tool window listing the chains in order; a warning for unknown functions in @PreAuthorize expressions and navigation from #name to the parameter.",
       "vendor": "Phantom",
       "since": "262",
       "until": "262.*",
@@ -304,7 +304,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "spring-security-0.1.1/spring-security-0.1.1.zip",
+      "download": "spring-security-0.2.0/spring-security-0.2.0.zip",
       "detect": [
         "org.springframework.security:spring-security-web",
         "org.springframework.boot:spring-boot-starter-security"

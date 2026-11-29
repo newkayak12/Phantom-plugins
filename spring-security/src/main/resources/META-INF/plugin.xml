@@ -7,7 +7,9 @@
   Spring Security filter chains for Phantom, in Java: a gutter icon on each SecurityFilterChain bean shows its position
   among the project's chains, its securityMatcher and its authorizeHttpRequests rules in order. Errors for
   configurations Spring Security rejects at startup: requestMatchers after anyRequest(), and a chain that matches every
-  request placed before other chains. Does nothing in modules without Spring Security.
+  request placed before other chains. A gutter icon on each controller method names the filter chain and rule that
+  authorize its requests, and the Spring Security tool window lists the chains in order. In @PreAuthorize and related
+  annotations, calls to unknown functions are reported and #name navigates to the parameter. Does nothing in modules without Spring Security.
   ]]></description>
 
   <dependencies>
