@@ -1,0 +1,8 @@
+<html>
+<body>
+Reports calls in <code>@PreAuthorize</code>, <code>@PostAuthorize</code>, <code>@PreFilter</code> and <code>@PostFilter</code>
+expressions to functions that Spring Security's expression root does not have, such as <code>hasRoles('ADMIN')</code>.
+Spring Security reports them only when the method is first called. Bean calls (<code>@bean.check()</code>) and calls on
+values are not checked. Projects with a custom expression root may need to turn this inspection off.
+</body>
+</html>

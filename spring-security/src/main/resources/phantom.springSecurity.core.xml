@@ -17,5 +17,10 @@
                      bundle="messages.PhantomSpringSecurityBundle" key="shadowed.display.name"
                      groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
                      implementationClass="dev.phantom.springsecurity.core.ShadowedFilterChainInspection"/>
+    <localInspection language="JAVA" enabledByDefault="true" level="WARNING" shortName="PhantomUnknownSecurityFunction"
+                     bundle="messages.PhantomSpringSecurityBundle" key="spel.unknown.display.name"
+                     groupBundle="messages.PhantomSpringSecurityBundle" groupKey="group.name"
+                     implementationClass="dev.phantom.springsecurity.core.UnknownSecurityFunctionInspection"/>
+    <psi.referenceContributor language="JAVA" implementation="dev.phantom.springsecurity.core.SecurityExpressionReferenceContributor"/>
   </extensions>
 </idea-plugin>
