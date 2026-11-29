@@ -175,6 +175,7 @@
     <ID>ComplexCondition:SqlSchemaInspections.kt:SqlLiterals$prefix.length > 2 || prefix.any { it.uppercaseChar() in "XB" } || text.length &lt; prefix.length + 2 || !text.endsWith("'")</ID>
     <ID>ComplexCondition:SqlSchemaInspections.kt:SqlStringLengthExceededInspection$after != null &amp;&amp; !(after.depth == 0 &amp;&amp; (after.type == SqlTokens.COMMA || after.keyword in SET_END))</ID>
     <ID>ComplexCondition:SqlSchemaInspections.kt:SqlStringLengthExceededInspection$ref.depth != 0 || ref.element !is SqlColumnRef || !op.isOperator("=") || value.type != SqlTokens.STRING</ID>
+    <ID>ComplexCondition:SqlSelectParser.kt:SqlSelectParser$b.tokenType in SqlTokens.NAMES &amp;&amp; !joinStart() &amp;&amp; b.lookAhead(1) != SqlTokens.DOT &amp;&amp; b.lookAhead(1) != SqlTokens.LPAREN</ID>
     <ID>ComplexCondition:SqlSyntaxCheck.kt:SqlSyntaxCheck$!block.isQuery || next == null || !(next.isName || next.isLiteral)</ID>
     <ID>ComplexCondition:SqlSyntaxCheck.kt:SqlSyntaxCheck$block.clause == "CONDITION" &amp;&amp; prev != null &amp;&amp; (prev.isLiteral || prev.isName) &amp;&amp; next?.isComparison == true</ID>
     <ID>ComplexCondition:SqlSyntaxCheck.kt:SqlSyntaxCheck$block.clause == "SELECT" &amp;&amp; prev?.type == SqlTokens.IDENTIFIER &amp;&amp; before?.type == SqlTokens.IDENTIFIER &amp;&amp; tokens.getOrNull(index - 3)?.type != SqlTokens.DOT</ID>
@@ -634,6 +635,9 @@
     <ID>CyclomaticComplexMethod:SqlSchemaInspections.kt:SqlStringLengthExceededInspection$override fun checkStatement</ID>
     <ID>CyclomaticComplexMethod:SqlSchemaInspections.kt:SqlTypeMismatchInspection$override fun checkQuery</ID>
     <ID>CyclomaticComplexMethod:SqlSchemaInspections.kt:SqlUsingColumnsInspection$override fun checkQuery</ID>
+    <ID>CyclomaticComplexMethod:SqlSelectParser.kt:SqlSelectParser$private fun predicate: Boolean</ID>
+    <ID>CyclomaticComplexMethod:SqlSelectParser.kt:SqlSelectParser$private fun primary: Boolean</ID>
+    <ID>CyclomaticComplexMethod:SqlSelectParser.kt:SqlSelectParser$private fun selectClause</ID>
     <ID>CyclomaticComplexMethod:SqlStringInjector.kt:SqlStrings$fun isSql: Boolean</ID>
     <ID>CyclomaticComplexMethod:SqlSyntaxCheck.kt:SqlSyntaxCheck$private fun identifier</ID>
     <ID>CyclomaticComplexMethod:SqlSyntaxCheck.kt:SqlSyntaxCheck$private fun keyword</ID>
@@ -2921,6 +2925,7 @@
     <ID>TooManyFunctions:SqlLexer.kt:SqlLexer : LexerBase</ID>
     <ID>TooManyFunctions:SqlResolve.kt:SqlDbTarget : FakePsiElement</ID>
     <ID>TooManyFunctions:SqlSchema.kt:SqlSchema</ID>
+    <ID>TooManyFunctions:SqlSelectParser.kt:SqlSelectParser</ID>
     <ID>TooManyFunctions:StringTransforms.kt:StringTransforms</ID>
     <ID>TooManyFunctions:Switcher.kt:Switcher$SwitcherPanel : BorderLayoutPanelUiDataProviderQuickSearchComponentDisposable</ID>
     <ID>TooManyFunctions:TabGroupPaneController.kt:TabGroupPaneController</ID>

@@ -30,11 +30,14 @@ class SqlAnyParserTest : SqlParsingTestCase("any", SqlDialects.ANY) {
   fun testCteAndSubquery() = doTest()
   fun testIncompleteStatements() = doTest()
   fun testMissingSemicolon() = doTest()
+  fun testSelectExpressions() = doTest()
+  fun testSelectRecovery() = doTest()
 }
 
 class SqlMySqlParserTest : SqlParsingTestCase("mysql", MySqlDialect) {
   fun testOnDuplicateKeyUpdate() = doTest()
   fun testDelimiterBlocks() = doTest()
+  fun testSelectLockingAndInterval() = doTest()
 }
 
 class SqlMariaDbParserTest : SqlParsingTestCase("mariadb", MariaDbDialect) {
