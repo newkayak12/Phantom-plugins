@@ -1524,23 +1524,6 @@
       ]
     },
     {
-      "id": "org.jetbrains.idea.maven",
-      "name": "Support for Apache Maven",
-      "category": "Build Tools",
-      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. The upstream platform's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from the upstream platform's sources; not published by the vendor.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detectFiles": [
-        "pom.xml"
-      ],
-      "version": "262.261128.0",
-      "vendor": "Phantom",
-      "since": "262.261128",
-      "until": "262.*",
-      "download": "maven-262.261128/Maven-262.261128.zip"
-    },
-    {
       "id": "org.jetbrains.kotlin",
       "name": "Support for Kotlin",
       "category": "Languages",
@@ -1560,6 +1543,23 @@
       "since": "262.261130",
       "until": "262.*",
       "download": "kotlin-262.261130/Kotlin-262.261130.zip"
+    },
+    {
+      "id": "org.jetbrains.idea.maven",
+      "name": "Support for Apache Maven",
+      "category": "Build Tools",
+      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detectFiles": [
+        "pom.xml"
+      ],
+      "version": "262.261130.0",
+      "vendor": "Phantom",
+      "since": "262.261130",
+      "until": "262.*",
+      "download": "maven-262.261130/Maven-262.261130.zip"
     }
   ]
 }
