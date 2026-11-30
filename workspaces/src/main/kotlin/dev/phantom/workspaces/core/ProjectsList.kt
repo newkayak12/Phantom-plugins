@@ -5,6 +5,7 @@ import com.intellij.icons.AllIcons
 import com.intellij.ide.RecentProjectsManager
 import com.intellij.ide.RecentProjectsManagerBase
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ApplicationActivationListener
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.ModalityState
@@ -14,6 +15,7 @@ import com.intellij.openapi.ui.JBMenuItem
 import com.intellij.openapi.ui.JBPopupMenu
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.io.FileUtil
+import com.intellij.openapi.wm.IdeFrame
 import com.intellij.openapi.wm.ex.WelcomeScreenProjectProvider
 import com.intellij.ui.CollectionListModel
 import com.intellij.ui.ColoredListCellRenderer
@@ -54,7 +56,7 @@ private const val INDENT = 20
  * repository with every worktree of it ([WorkspaceList]). A click switches to an open project, or opens one as a tab of
  * the window (in Home's place when [project] is Home); the × of an open project closes it; its context menu detaches it
  * or shows it side by side. [searchField] filters by name, location and branch. Reloaded when projects open, close, are
- * reordered or switch branch ([ProjectTabsService]) and when the recent projects change.
+ * reordered or switch branch ([ProjectTabsService]), when the recent projects change and when the IDE comes back to front.
  */
 class ProjectsList(private val project: Project, parent: Disposable) {
   val searchField: SearchTextField = SearchTextField(false)
@@ -104,6 +106,10 @@ class ProjectsList(private val project: Project, parent: Disposable) {
     service.addListener(parent) { reload() }
     ApplicationManager.getApplication().messageBus.connect(parent).subscribe(RecentProjectsManager.RECENT_PROJECTS_CHANGE_TOPIC, object : RecentProjectsManager.RecentProjectsChange {
       override fun change() = reload()
+    })
+    // worktrees made, moved or removed outside the IDE show once it is back in front
+    ApplicationManager.getApplication().messageBus.connect(parent).subscribe(ApplicationActivationListener.TOPIC, object : ApplicationActivationListener {
+      override fun applicationActivated(ideFrame: IdeFrame) = reload()
     })
     Disposer.register(parent) {
       disposed = true

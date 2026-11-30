@@ -3,6 +3,7 @@
 ## 미배포
 
 - Projects and Files에서 프로젝트로 열린 worktree도 Delete Worktree…와 Rename Worktree…를 쓸 수 있다. 프로젝트를 먼저 닫고 지운 뒤(이름 변경은 옮긴 뒤 다시 탭으로 연다) 처리한다. git은 진행 표시와 함께 백그라운드에서 돌고, 실패는 오류 창 대신 알림 풍선으로 알린다. Phantom AI Integration의 worktree 트리도 같은 동작을 쓴다.
+- Projects and Files 목록은 IDE 창이 다시 앞으로 올 때 새로 읽어, 밖에서 만들거나 지운 worktree가 바로 보인다.
 
 ## 0.7.8 (2026-11-27)
 
