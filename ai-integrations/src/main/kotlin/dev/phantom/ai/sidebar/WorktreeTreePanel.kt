@@ -129,8 +129,14 @@ class WorktreeTreePanel(
     })
     tree.addMouseListener(object : MouseAdapter() {
       override fun mouseClicked(e: MouseEvent) {
-        if (e.clickCount == 1 && plusAt(e.x, e.y)) newWorktreeAt(tree.getClosestRowForLocation(e.x, e.y))
-        else if (e.clickCount == 2) activateSelected()
+        if (javax.swing.SwingUtilities.isRightMouseButton(e)) return
+        val row = tree.getRowForLocation(e.x, e.y)
+        when {
+          e.clickCount == 1 && plusAt(e.x, e.y) -> newWorktreeAt(tree.getClosestRowForLocation(e.x, e.y))
+          // a worktree opens or comes to front on one click, as in Phantom Workspaces' Projects and Files list
+          e.clickCount == 1 && row >= 0 -> (nodeObject(tree.getPathForRow(row)) as? WorktreeNode)?.let { actions.openInPhantom(it.path) }
+          e.clickCount == 2 -> activateSelected()
+        }
       }
 
       override fun mouseExited(e: MouseEvent) = hover(-1)
@@ -345,8 +351,10 @@ class WorktreeTreePanel(
   }
 
   private fun activateSelected() {
-    val row = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject as? SessionRow ?: return
-    if (actions.canActivate(row.session)) actions.activate(row.session)
+    when (val o = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject) {
+      is WorktreeNode -> actions.openInPhantom(o.path)
+      is SessionRow -> if (actions.canActivate(o.session)) actions.activate(o.session)
+    }
   }
 
   /**

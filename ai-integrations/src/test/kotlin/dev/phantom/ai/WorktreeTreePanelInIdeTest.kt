@@ -178,6 +178,13 @@ class WorktreeTreePanelInIdeTest : BasePlatformTestCase() {
     assertEquals("Renamed", (objectAt(worktreeRow("/r/app")) as WorktreeNode).title)
   }
 
+  fun testEnterOnAWorktreeRowOpensIt() {
+    val tree = panel.treeForTest()
+    tree.selectionPath = tree.getPathForRow(worktreeRow("/r/app-feat"))
+    tree.keyListeners.forEach { it.keyPressed(KeyEvent(tree, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_ENTER, '\n')) }
+    assertEquals(listOf("/r/app-feat"), opened)
+  }
+
   fun testDoubleClickAndEnterOnSessionRowResume() {
     tree.selectionPath = tree.getPathForRow(sessionRow())
     tree.mouseListeners.forEach { it.mouseClicked(MouseEvent(tree, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(), 0, 5, 5, 2, false)) }
