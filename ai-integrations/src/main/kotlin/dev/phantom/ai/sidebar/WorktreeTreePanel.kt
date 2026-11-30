@@ -164,7 +164,11 @@ class WorktreeTreePanel(
     // worktrees made or removed outside the IDE show once it is back in front
     ApplicationManager.getApplication().messageBus.connect(this)
       .subscribe(ApplicationActivationListener.TOPIC, object : ApplicationActivationListener {
-        override fun applicationActivated(ideFrame: IdeFrame) = whenShown.request()
+        override fun applicationActivated(ideFrame: IdeFrame) {
+          // the 5 s cache would hide them until it runs out
+          SharedWorktrees.invalidateAll()
+          whenShown.request()
+        }
       })
     whenShown.request()
     ticker.start()
