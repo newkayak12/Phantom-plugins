@@ -22,8 +22,8 @@ fun interface WorktreeRenameListener {
 /**
  * Renaming a worktree renames its folder: `git worktree move` to a folder of the new name next to it. The Projects and
  * Files list and Phantom AI Integration's worktree tree both rename through [rename], so the folder, the recent project
- * and both views show the same name. A worktree open as a project is refused: the platform has no way to move an open
- * project's base path, and closing and reopening it would lose its unsaved state.
+ * and both views show the same name. The platform cannot move an open project's base path, so a worktree open as a
+ * project is closed (which saves it), moved and opened again as a tab.
  */
 object WorktreeRename {
   @JvmField
@@ -61,23 +61,20 @@ object WorktreeRename {
   }
 
   /**
-   * Asks for a new name and renames the worktree at [path]: git runs on [background], then on the EDT the recent project
-   * follows the new path, [TOPIC] is published and [done] gets the new path. Refuses a worktree open as a project.
+   * Asks for a new name and renames the worktree at [path]: a project open there is closed first, git runs on
+   * [background], then on the EDT the recent project follows the new path, [TOPIC] is published, the closed project opens
+   * again from the new folder and [done] gets the new path. A failure is a balloon.
    */
   @RequiresEdt
   fun rename(
     project: Project?,
     path: String,
-    background: (Runnable) -> Unit = { ApplicationManager.getApplication().executeOnPooledThread(it) },
+    background: (Runnable) -> Unit = WorktreeActions.inBackground(project, PhantomWorkspacesBundle.message("worktree.rename.progress")),
     done: (String) -> Unit = {},
   ) {
     val title = PhantomWorkspacesBundle.message("worktree.rename.title")
     val folder = Path.of(path)
     val current = folder.fileName?.toString().orEmpty()
-    if (openProjectIn(path) != null) {
-      Messages.showErrorDialog(project, PhantomWorkspacesBundle.message("worktree.rename.open", current), title)
-      return
-    }
     val validator = object : InputValidatorEx {
       override fun getErrorText(inputString: String): String? {
         val target = target(folder, inputString) ?: return PhantomWorkspacesBundle.message("worktree.rename.invalid")
@@ -88,15 +85,26 @@ object WorktreeRename {
       ?: return
     val target = target(folder, name) ?: return
     if (target == folder) return
+    // checked before anything is closed: the main checkout or a plain folder is never closed for a rename that fails
+    val checkout = GitCheckouts.read(folder)
+    if (checkout == null || checkout.isMain) {
+      WorktreeActions.notifyError(project, title, PhantomWorkspacesBundle.message("worktree.rename.not.worktree"))
+      return
+    }
+    val open = WorktreeActions.closeOpen(path)
+    val owner = project?.takeUnless { it === open }
     background(Runnable {
       // recent paths may name the folder another way (a symbolic link): matched now, while the folder still exists
+      val closed = WorktreeActions.waitClosed(open)
       val manager = RecentProjectsManagerBase.getInstanceEx()
       val real = real(folder)
       val recent = manager.getRecentPaths().filter { real(Path.of(it)) == real }.toSet()
-      val error = move(folder, target)
+      val error = if (closed) move(folder, target) else PhantomWorkspacesBundle.message("worktree.close.cancelled", current)
       ApplicationManager.getApplication().invokeLater {
         if (error != null) {
-          Messages.showErrorDialog(project, error, title)
+          WorktreeActions.notifyError(owner, title, error)
+          // the project closed for the move comes back where it was
+          if (open != null && open.isDisposed) WorktreeActions.open(path, null)
           return@invokeLater
         }
         val moved = target.toString()
@@ -106,6 +114,7 @@ object WorktreeRename {
           manager.getProjectMetaInfo(moved)?.displayName = null
         }
         ApplicationManager.getApplication().messageBus.syncPublisher(TOPIC).renamed(path, moved)
+        if (open != null) WorktreeActions.open(moved, null)
         done(moved)
       }
     })

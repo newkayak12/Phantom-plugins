@@ -14,10 +14,10 @@ import java.io.File
 
 /** How a folder in the Projects and Files list is deleted, if at all. No UI and no platform state, so it is tested as is. */
 enum class FolderDeletion {
-  /** Open in a window: close it first. */
+  /** Open in a window and not a worktree: close it first. */
   NONE,
 
-  /** A worktree: `git worktree remove`, which refuses one with changes, then gone from the list. */
+  /** A worktree: closed if open, then `git worktree remove` ([WorktreeActions.delete]), which refuses one with changes. */
   WORKTREE,
 
   /** Already gone from disk: only dropped from the list (and, for a worktree, from git's worktree list). */
@@ -29,9 +29,9 @@ enum class FolderDeletion {
 
   companion object {
     fun of(row: WorkspaceRow, hasWorktrees: Boolean, exists: Boolean = true): FolderDeletion = when {
-      row.isOpen -> NONE
-      !exists -> MISSING
+      !exists && !row.isOpen -> MISSING
       row.isIndented && row.repository != null -> WORKTREE
+      row.isOpen -> NONE
       // the main checkout holds the repository its worktrees use
       row.isMain && hasWorktrees -> NONE
       else -> TRASH
@@ -39,7 +39,10 @@ enum class FolderDeletion {
   }
 }
 
-/** Deletes [row]'s folder after asking, off the EDT, then forgets it as a recent project and calls [done] on the EDT. */
+/**
+ * Deletes [row]'s folder after asking, off the EDT, then forgets it as a recent project and calls [done] on the EDT. A
+ * worktree goes through [WorktreeActions.delete], as in Phantom AI Integration's worktree tree.
+ */
 @RequiresEdt
 internal fun deleteFolder(project: Project, row: WorkspaceRow, kind: FolderDeletion, done: () -> Unit) {
   if (kind == FolderDeletion.NONE) return
@@ -53,23 +56,26 @@ internal fun deleteFolder(project: Project, row: WorkspaceRow, kind: FolderDelet
     }
     return
   }
-  val message = PhantomWorkspacesBundle.message(
-    if (kind == FolderDeletion.WORKTREE) "list.delete.worktree.confirm" else "list.delete.folder.confirm", row.name, row.path)
+  if (kind == FolderDeletion.WORKTREE) {
+    WorktreeActions.delete(project, row.path) {
+      RecentProjectsManager.getInstance().removePath(row.path)
+      done()
+    }
+    return
+  }
+  val message = PhantomWorkspacesBundle.message("list.delete.folder.confirm", row.name, row.path)
   val title = PhantomWorkspacesBundle.message("list.delete.title")
   if (Messages.showYesNoDialog(project, message, title, Messages.getWarningIcon()) != Messages.YES) return
   ApplicationManager.getApplication().executeOnPooledThread {
-    val error = when (kind) {
-      FolderDeletion.WORKTREE -> removeWorktree(row.repository!!, row.path)
-      else -> try {
-        if (Desktop.getDesktop().moveToTrash(File(row.path))) null else PhantomWorkspacesBundle.message("list.delete.trash.failed")
-      }
-      catch (e: IllegalArgumentException) {
-        e.message
-      }
+    val error = try {
+      if (Desktop.getDesktop().moveToTrash(File(row.path))) null else PhantomWorkspacesBundle.message("list.delete.trash.failed")
+    }
+    catch (e: IllegalArgumentException) {
+      e.message
     }
     ApplicationManager.getApplication().invokeLater {
       if (error != null) {
-        Messages.showErrorDialog(project, error, title)
+        WorktreeActions.notifyError(project, title, error)
       }
       else {
         RecentProjectsManager.getInstance().removePath(row.path)

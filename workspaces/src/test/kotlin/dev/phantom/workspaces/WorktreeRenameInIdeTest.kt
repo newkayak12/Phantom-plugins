@@ -4,7 +4,6 @@ package dev.phantom.workspaces
 import com.intellij.ide.RecentProjectMetaInfo
 import com.intellij.ide.RecentProjectsManagerBase
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.ui.TestDialog
 import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.ui.TestInputDialog
 import com.intellij.openapi.util.io.FileUtil
@@ -15,7 +14,7 @@ import dev.phantom.workspaces.core.WorktreeRenameListener
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Rename… of a worktree in a real IDE: real git, the recent project follows, listeners hear it, an open project is refused. */
+/** Rename… of a worktree in a real IDE: real git, the recent project follows, listeners hear it, a folder that is no worktree stays open. */
 class WorktreeRenameInIdeTest : BasePlatformTestCase() {
   private fun git(dir: Path, vararg args: String) {
     val process = ProcessBuilder(listOf("git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false") + args)
@@ -59,19 +58,17 @@ class WorktreeRenameInIdeTest : BasePlatformTestCase() {
     manager.removePath(FileUtil.toSystemIndependentName(moved.toString()))
   }
 
-  fun testAWorktreeOpenAsAProjectIsRefusedWithAMessage() {
+  fun testAnOpenProjectThatIsNoWorktreeIsNeitherClosedNorMoved() {
     val base = project.basePath!!
     assertSame(project, WorktreeRename.openProjectIn(base))
-    var message: String? = null
-    val previous = TestDialogManager.setTestDialog(TestDialog { message = it; 0 })
-    val input = TestDialogManager.setTestInputDialog(TestInputDialog { fail("no name is asked for"); null })
+    val previous = TestDialogManager.setTestInputDialog(TestInputDialog { "renamed" })
     try {
-      WorktreeRename.rename(project, base, { it.run() })
+      WorktreeRename.rename(project, base, { fail("git is not run for a folder that is no worktree") })
     }
     finally {
-      TestDialogManager.setTestDialog(previous)
-      TestDialogManager.setTestInputDialog(input)
+      TestDialogManager.setTestInputDialog(previous)
     }
-    assertTrue(message, message!!.contains("Close it first"))
+    assertFalse(project.isDisposed)
+    assertSame(project, WorktreeRename.openProjectIn(base))
   }
 }

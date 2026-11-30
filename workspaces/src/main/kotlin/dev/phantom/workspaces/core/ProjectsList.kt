@@ -147,7 +147,7 @@ class ProjectsList(private val project: Project, parent: Disposable) {
   private fun activate(row: WorkspaceRow) {
     val open = row.key as? Project
     when {
-      open == null -> service.open(Path.of(row.path), project)
+      open == null -> WorktreeActions.open(row.path, project)
       !row.isCurrent -> service.switchTo(open)
     }
   }
@@ -185,8 +185,18 @@ class ProjectsList(private val project: Project, parent: Disposable) {
       exit.addActionListener { service.exitSideBySide(project) }
       menu.add(exit)
     }
+    addDelete(menu, row)
     addRename(menu, row)
     menu.show(list, point.x, point.y)
+  }
+
+  // an open worktree is deleted too, closed first (WorktreeActions.delete); other open folders are not
+  private fun addDelete(menu: JBPopupMenu, row: WorkspaceRow) {
+    if (FolderDeletion.of(row, row.repository in withWorktrees) != FolderDeletion.WORKTREE) return
+    val delete = JBMenuItem(PhantomWorkspacesBundle.message("list.delete.worktree"))
+    delete.addActionListener { deleteFolder(project, row, FolderDeletion.WORKTREE) { reload() } }
+    menu.addSeparator()
+    menu.add(delete)
   }
 
   // a folder that is not open: delete it (a worktree through git, anything else to the Trash)
@@ -206,7 +216,7 @@ class ProjectsList(private val project: Project, parent: Disposable) {
     menu.show(list, point.x, point.y)
   }
 
-  // a linked worktree: its folder is renamed with git; an open one is refused with a message saying so
+  // a linked worktree: its folder is renamed with git; an open one is closed, moved and opened again
   private fun addRename(menu: JBPopupMenu, row: WorkspaceRow) {
     if (!row.isIndented || row.isMain || row.repository == null) return
     val rename = JBMenuItem(PhantomWorkspacesBundle.message("list.rename.worktree"))

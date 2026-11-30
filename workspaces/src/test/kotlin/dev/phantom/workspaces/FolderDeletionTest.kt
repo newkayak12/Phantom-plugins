@@ -14,7 +14,13 @@ class FolderDeletionTest : TestCase() {
     WorkspaceRow("/p", "p", "~/p", null, repository, isIndented, isMain, key, false)
 
   fun testAnOpenFolderIsNotDeleted() {
-    assertEquals(FolderDeletion.NONE, FolderDeletion.of(row(isIndented = true, repository = "/r/.git", key = Any()), false))
+    assertEquals(FolderDeletion.NONE, FolderDeletion.of(row(key = Any()), false))
+    assertEquals(FolderDeletion.NONE, FolderDeletion.of(row(isMain = true, repository = "/r/.git", key = Any()), false))
+  }
+
+  fun testAnOpenWorktreeIsDeletedTooClosedFirst() {
+    assertEquals(FolderDeletion.WORKTREE, FolderDeletion.of(row(isIndented = true, repository = "/r/.git", key = Any()), false))
+    assertEquals(FolderDeletion.WORKTREE, FolderDeletion.of(row(isIndented = true, repository = "/r/.git", key = Any()), false, exists = false))
   }
 
   fun testAWorktreeIsRemovedThroughGit() {
