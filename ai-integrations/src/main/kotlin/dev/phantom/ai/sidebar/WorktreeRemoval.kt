@@ -10,7 +10,8 @@ import dev.phantom.ai.core.SessionStore
 
 /**
  * Removes a worktree and its branch if merged, as in Orca: never while agent sessions run in it, and changed files need a
- * second, forced confirmation. Git runs on [background]; the sidebar's Remove worktree and the board's Done share it.
+ * second, forced confirmation. Git runs on [background]. The board's Done uses it; the sidebar's Delete Worktree goes
+ * through Phantom Workspaces' WorktreeActions.delete, as the Projects and Files list does.
  */
 class WorktreeRemoval(
   private val project: Project,

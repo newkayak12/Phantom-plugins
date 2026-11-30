@@ -1,7 +1,6 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.ai
 
-import com.intellij.openapi.ui.TestDialog
 import com.intellij.openapi.ui.TestDialogManager
 import com.intellij.openapi.ui.TestInputDialog
 import com.intellij.openapi.util.Disposer
@@ -92,7 +91,7 @@ class WorktreeRenameSyncInIdeTest : BasePlatformTestCase() {
 
   private fun renameInTree(path: Path, name: String) {
     val row = (0 until tree.rowCount).first { ((tree.getPathForRow(it).lastPathComponent as DefaultMutableTreeNode).userObject as? WorktreeNode)?.path == path.toString() }
-    val item = panel.popupFor(row)!!.components.filterIsInstance<JMenuItem>().first { it.text == PhantomAiBundle.message("sidebar.rename") }
+    val item = panel.popupFor(row)!!.components.filterIsInstance<JMenuItem>().first { it.text == PhantomAiBundle.message("worktree.rename") }
     val previous = TestDialogManager.setTestInputDialog(TestInputDialog { name })
     try {
       item.doClick()
@@ -133,14 +132,14 @@ class WorktreeRenameSyncInIdeTest : BasePlatformTestCase() {
   fun testAWorktreeWithAgentSessionsIsNotRenamed() {
     SessionStore.getInstance().put(AgentSession("t1", root.resolve("feature").toString(), AgentKind.CLAUDE))
     PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-    var message: String? = null
-    val previous = TestDialogManager.setTestDialog(TestDialog { message = it; 0 })
+    // a balloon says why, no dialog: an input dialog asked for would fail the test
+    val previous = TestDialogManager.setTestInputDialog(TestInputDialog { fail("no name is asked for"); null })
     try {
-      renameInTree(root.resolve("feature"), "login")
+      val row = (0 until tree.rowCount).first { (tree.getPathForRow(it).lastPathComponent as DefaultMutableTreeNode).userObject.let { o -> o is WorktreeNode && o.path == root.resolve("feature").toString() } }
+      panel.popupFor(row)!!.components.filterIsInstance<JMenuItem>().first { it.text == PhantomAiBundle.message("worktree.rename") }.doClick()
     } finally {
-      TestDialogManager.setTestDialog(previous)
+      TestDialogManager.setTestInputDialog(previous)
     }
-    assertEquals(PhantomAiBundle.message("worktree.rename.busy"), message)
     assertTrue(Files.isDirectory(root.resolve("feature")))
   }
 }

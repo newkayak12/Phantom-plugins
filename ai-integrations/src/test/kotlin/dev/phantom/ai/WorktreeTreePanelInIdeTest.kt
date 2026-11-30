@@ -168,14 +168,11 @@ class WorktreeTreePanelInIdeTest : BasePlatformTestCase() {
     assertEquals(LaunchCommand.launch(AgentKind.CLAUDE), started.single().command)
     click(worktreeRow("/r/app-feat"), "sidebar.open.phantom")
     assertEquals(listOf("/r/app-feat"), opened)
-    // the main checkout cannot move: it keeps a name of its own (linked worktrees: WorktreeRenameSyncInIdeTest)
-    val previous = TestDialogManager.setTestInputDialog(TestInputDialog { "Renamed" })
-    try {
-      click(worktreeRow("/r/app"), "sidebar.rename")
-    } finally {
-      TestDialogManager.setTestInputDialog(previous)
-    }
-    assertEquals("Renamed", (objectAt(worktreeRow("/r/app")) as WorktreeNode).title)
+    // the main checkout cannot move, so it is not renamed or deleted, as in Projects and Files (linked worktrees:
+    // WorktreeRenameSyncInIdeTest)
+    val items = panel.popupFor(worktreeRow("/r/app"))!!.components.filterIsInstance<JMenuItem>()
+    assertFalse(items.first { it.text == PhantomAiBundle.message("worktree.rename") }.isEnabled)
+    assertFalse(items.first { it.text == PhantomAiBundle.message("worktree.delete") }.isEnabled)
   }
 
   fun testEnterOnAWorktreeRowOpensIt() {
@@ -223,12 +220,14 @@ class WorktreeTreePanelInIdeTest : BasePlatformTestCase() {
   }
 
   fun testF2RenamesTheSelectedWorktreeOrSession() {
+    // the main checkout is not renamed (linked worktrees: WorktreeRenameSyncInIdeTest)
     tree.selectionPath = tree.getPathForRow(worktreeRow("/r/app"))
+    val before = (objectAt(worktreeRow("/r/app")) as WorktreeNode).title
     withInput("Login") {
       tree.keyListeners.forEach { it.keyPressed(KeyEvent(tree, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0, KeyEvent.VK_F2, KeyEvent.CHAR_UNDEFINED)) }
     }
     PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-    assertEquals("Login", (objectAt(worktreeRow("/r/app")) as WorktreeNode).title)
+    assertEquals(before, (objectAt(worktreeRow("/r/app")) as WorktreeNode).title)
     tree.selectionPath = tree.getPathForRow(sessionRow())
     withInput("Bot") { panel.renameSelected() }
     assertEquals("Bot", SessionStore.getInstance().get("t1")!!.userTitle)

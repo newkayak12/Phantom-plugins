@@ -18,4 +18,13 @@ object AiNotify {
         .notify(project)
     }
   }
+
+  /** Tells the user why an action did nothing, without a modal dialog. */
+  fun warn(project: Project?, message: String) {
+    bestEffort {
+      NotificationGroupManager.getInstance().getNotificationGroup(GROUP)
+        .createNotification(PhantomAiBundle.message("notify.title"), message, NotificationType.WARNING)
+        .notify(project)
+    }
+  }
 }
