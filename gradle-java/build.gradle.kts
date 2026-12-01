@@ -6,7 +6,7 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.1.0"
+version = "0.1.1"
 
 // Phantom bundled IntelliJ's Gradle for Java plugin up to the Java- and Gradle-free release (build 262.261126 or later); on an earlier
 // build both would claim the same id and modules

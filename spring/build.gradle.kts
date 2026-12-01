@@ -4,7 +4,7 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.9.10"
+version = "0.9.11"
 
 dependencies {
   intellijPlatform {
