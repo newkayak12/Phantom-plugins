@@ -13,6 +13,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.ui.JBUI
 import dev.phantom.ai.core.AgentKind
+import dev.phantom.ai.core.AiNotify
 import dev.phantom.ai.core.AiState
 import dev.phantom.ai.core.PhantomAiBundle
 import dev.phantom.ai.core.SessionListener
@@ -24,6 +25,7 @@ import dev.phantom.ai.core.folders
 import dev.phantom.ai.core.moveToFolder
 import dev.phantom.ai.core.renameFolder
 import dev.phantom.ai.terminal.submit
+import dev.phantom.workspaces.core.WorktreeActions
 import dev.phantom.workspaces.core.WorktreeRename
 import org.jetbrains.annotations.TestOnly
 import java.awt.BorderLayout
@@ -129,8 +131,14 @@ class WorktreeTreePanel(
     })
     tree.addMouseListener(object : MouseAdapter() {
       override fun mouseClicked(e: MouseEvent) {
-        if (e.clickCount == 1 && plusAt(e.x, e.y)) newWorktreeAt(tree.getClosestRowForLocation(e.x, e.y))
-        else if (e.clickCount == 2) activateSelected()
+        if (javax.swing.SwingUtilities.isRightMouseButton(e)) return
+        val row = tree.getRowForLocation(e.x, e.y)
+        when {
+          e.clickCount == 1 && plusAt(e.x, e.y) -> newWorktreeAt(tree.getClosestRowForLocation(e.x, e.y))
+          // a worktree opens or comes to front on one click, as in Phantom Workspaces' Projects and Files list
+          e.clickCount == 1 && row >= 0 -> (nodeObject(tree.getPathForRow(row)) as? WorktreeNode)?.let { actions.openInPhantom(it.path) }
+          e.clickCount == 2 -> activateSelected()
+        }
       }
 
       override fun mouseExited(e: MouseEvent) = hover(-1)
@@ -156,7 +164,11 @@ class WorktreeTreePanel(
     // worktrees made or removed outside the IDE show once it is back in front
     ApplicationManager.getApplication().messageBus.connect(this)
       .subscribe(ApplicationActivationListener.TOPIC, object : ApplicationActivationListener {
-        override fun applicationActivated(ideFrame: IdeFrame) = whenShown.request()
+        override fun applicationActivated(ideFrame: IdeFrame) {
+          // the 5 s cache would hide them until it runs out
+          SharedWorktrees.invalidateAll()
+          whenShown.request()
+        }
       })
     whenShown.request()
     ticker.start()
@@ -322,9 +334,9 @@ class WorktreeTreePanel(
       PhantomAiBundle.message("action.new.claude") to { actions.newSession(o.path, AgentKind.CLAUDE) },
       PhantomAiBundle.message("action.new.codex") to { actions.newSession(o.path, AgentKind.CODEX) },
       PhantomAiBundle.message("worktree.send") to (nestedOf[o.path]?.let { n -> { sendDown(n) } }),
-      PhantomAiBundle.message("sidebar.rename") to { renameWorktree(o) },
+      PhantomAiBundle.message("worktree.rename") to (if (o.isMain) null else ({ renameWorktree(o) })),
       PhantomAiBundle.message("worktree.new") to (repoOfWorktree[o.path]?.let { r -> { newWorktree(r, o.path) } }),
-      PhantomAiBundle.message("worktree.remove") to (if (o.isMain) null else ({ removeWorktree(o) })),
+      PhantomAiBundle.message("worktree.delete") to (if (o.isMain) null else ({ removeWorktree(o) })),
       PhantomAiBundle.message("sidebar.folder.new") to (repoOfWorktree[o.path]?.let { r -> { newFolder(r.path) } }),
     )
     is RepoNode -> menu(
@@ -345,8 +357,10 @@ class WorktreeTreePanel(
   }
 
   private fun activateSelected() {
-    val row = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject as? SessionRow ?: return
-    if (actions.canActivate(row.session)) actions.activate(row.session)
+    when (val o = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject) {
+      is WorktreeNode -> actions.openInPhantom(o.path)
+      is SessionRow -> if (actions.canActivate(o.session)) actions.activate(o.session)
+    }
   }
 
   /**
@@ -389,22 +403,16 @@ class WorktreeTreePanel(
 
   /**
    * A linked worktree is renamed with its folder through Phantom Workspaces, as in the Projects and Files list, so both
-   * show the new name ([WorktreeRenameSync]); never while agent sessions run in it. The main checkout cannot move: it
-   * keeps a name of its own in the tree.
+   * show the new name ([WorktreeRenameSync]); never while agent sessions run in it. The main checkout cannot move and
+   * is not renamed, as in that list.
    */
   private fun renameWorktree(w: WorktreeNode) {
-    if (!w.isMain) {
-      if (SessionStore.getInstance().forWorktree(w.path).isNotEmpty()) {
-        Messages.showInfoMessage(project, PhantomAiBundle.message("worktree.rename.busy"), PhantomAiBundle.message("sidebar.rename"))
-        return
-      }
-      WorktreeRename.rename(project, w.path, background) { refresh() }
+    if (w.isMain) return
+    if (SessionStore.getInstance().forWorktree(w.path).isNotEmpty()) {
+      AiNotify.warn(project, PhantomAiBundle.message("worktree.rename.busy"))
       return
     }
-    val name = Messages.showInputDialog(project, PhantomAiBundle.message("sidebar.worktree.name"), PhantomAiBundle.message("sidebar.rename"), null, w.title, null) ?: return
-    AiState.getInstance().worktree(w.path).userName = name.trim().ifEmpty { null }
-    AiState.getInstance().changed()
-    refresh()
+    WorktreeRename.rename(project, w.path) { refresh() }
   }
 
   /**
@@ -417,7 +425,7 @@ class WorktreeTreePanel(
       val base = creator.defaultBase(repo)
       later {
         val request = askNewWorktree(r.name, base) ?: return@later
-        background(Runnable {
+        WorktreeActions.inBackground(project, PhantomAiBundle.message("worktree.new.progress"))(Runnable {
           val created = creator.create(repo, request.name, request.base)
           later {
             created.onSuccess { w ->
@@ -429,17 +437,27 @@ class WorktreeTreePanel(
               // the agent starts in this window first, so its session stays here while the worktree opens as a project
               request.agent?.let { actions.newSession(w.path, it) }
               if (request.openAsProject) actions.openInPhantom(w.path)
-            }.onFailure { Messages.showErrorDialog(project, it.message, PhantomAiBundle.message("worktree.new.failed")) }
+            }.onFailure { WorktreeActions.notifyError(project, PhantomAiBundle.message("worktree.new.failed"), it.message ?: it.toString()) }
           }
         })
       }
     })
   }
 
-  /** Removes a worktree and its branch if merged; changed files need a second, forced confirmation, as in Orca. */
+  /**
+   * Deletes a worktree through Phantom Workspaces, as the Projects and Files list does: one confirmation, a project open
+   * there closed first, `git worktree remove` without --force, the branch kept. Never while agent sessions run in it.
+   */
   private fun removeWorktree(w: WorktreeNode) {
     val repo = repoOfWorktree[w.path]?.path ?: return
-    WorktreeRemoval(project, creator, background).remove(repo, w.path, w.branch) { refresh() }
+    if (SessionStore.getInstance().forWorktree(w.path).isNotEmpty()) {
+      AiNotify.warn(project, PhantomAiBundle.message("worktree.remove.busy"))
+      return
+    }
+    WorktreeActions.delete(project, w.path) {
+      SharedWorktrees.invalidate(repo)
+      refresh()
+    }
   }
 
   private fun newFolder(repo: String) {

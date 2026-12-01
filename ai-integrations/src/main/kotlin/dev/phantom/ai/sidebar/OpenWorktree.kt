@@ -1,7 +1,6 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.ai.sidebar
 
-import com.intellij.ide.impl.ProjectUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.util.concurrency.annotations.RequiresEdt
@@ -18,7 +17,7 @@ fun interface ProjectSwitcher {
   fun switchTo(path: String): Boolean
 }
 
-/** Opens the project at a path in a new window; Workspaces picks the new frame up as a tab by itself. Fakeable. */
+/** Opens the project at a path as a tab of the window, without blocking the EDT (Phantom Workspaces). Fakeable. */
 fun interface ProjectOpener {
   fun open(path: String)
 }
@@ -27,7 +26,7 @@ fun interface ProjectOpener {
 class SidebarActions(
   private val project: Project,
   private val switcher: ProjectSwitcher = ProjectSwitcher { ProjectTabsService.getInstance().switchTo(it) },
-  private val opener: ProjectOpener = ProjectOpener { ProjectUtil.openOrImport(Path.of(it), project, true) },
+  private val opener: ProjectOpener = ProjectOpener { ProjectTabsService.getInstance().open(Path.of(it), project) },
 ) {
   private val terminal get() = AgentTerminalService.getInstance(project)
 
