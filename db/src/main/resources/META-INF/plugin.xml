@@ -2,6 +2,7 @@
   <id>dev.phantom.db</id>
   <name>Phantom Database Console</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.DbPluginBundle</resource-bundle>
   <category>Database</category>
   <description><![CDATA[
   Connect to MySQL, MariaDB, PostgreSQL, H2, AWS JDBC Wrapper, Redshift, Athena, Oracle, SQL Server, SQLite,

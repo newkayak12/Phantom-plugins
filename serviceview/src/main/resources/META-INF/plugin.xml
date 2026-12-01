@@ -6,6 +6,8 @@
   <name>Phantom Services View</name>
   <module value="intellij.execution.serviceView.plugin"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.ServiceviewPluginBundle</resource-bundle>
   <category>Tools Integration</category>
   <description><![CDATA[
     The Services tool window: run configurations, servers, databases, Docker and other services in one place.

@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- 한국어 IDE에서 플러그인 설명이 한국어로 나온다. (#225)
+- 플러그인 아이콘(라이트·다크)이 생겼다. (#224)
 ## 0.25.19 (2026-12-01)
 
 - **MongoDB Console**: `countDocuments`, `insertOne`, `updateMany`, `deleteMany`, `show collections`를 실행한다. 내장 문서는 점으로 이은 열로 펼쳐 보여 주고, 원본 JSON 탭과 **Refresh**로 불러오는 데이터베이스·컬렉션 트리가 생겼다. (#'221')

@@ -6,6 +6,8 @@
   <name>Support for Groovy Live Templates</name>
   <module value="org.intellij.groovy.live.templates"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.GroovyLiveTemplatesPluginBundle</resource-bundle>
   <description><![CDATA[
     Adds support for Groovy in IDE live templates: the groovyScript() macro evaluates a Groovy script to compute a
     template variable.

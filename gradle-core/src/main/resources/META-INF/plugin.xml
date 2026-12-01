@@ -7,6 +7,8 @@
   <module value="com.intellij.gradle"/>
   <category>Build Tools</category>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.GradleCorePluginBundle</resource-bundle>
   <description>
     <![CDATA[
       Provides integration with <a href="https://www.gradle.org">Gradle</a> for automation of building, testing, publishing, and deployment of software packages.

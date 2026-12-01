@@ -7,6 +7,8 @@
   <name>Phantom Repository Search</name>
   <module value="org.jetbrains.idea.reposearch"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.RepositorySearchPluginBundle</resource-bundle>
   <category>Build Tools</category>
   <description><![CDATA[
     Provides API for artifact search such as Maven/Gradle dependencies.

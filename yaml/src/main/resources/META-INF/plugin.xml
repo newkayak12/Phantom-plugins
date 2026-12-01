@@ -6,6 +6,8 @@
   <name>Phantom YAML</name>
   <module value="org.jetbrains.plugins.yaml"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.YamlPluginBundle</resource-bundle>
   <category>Languages</category>
   <description><![CDATA[
     Provides syntax highlighting and editor features for <a href="https://yaml.org/">YAML</a> language.

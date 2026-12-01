@@ -6,6 +6,8 @@
   <name>Phantom Shell Script</name>
   <module value="com.jetbrains.sh"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.ShPluginBundle</resource-bundle>
   <category>Languages</category>
 
   <!-- One jar: core and backend share com.intellij.sh, so the backend loads embedded; the optional modules (terminal,
