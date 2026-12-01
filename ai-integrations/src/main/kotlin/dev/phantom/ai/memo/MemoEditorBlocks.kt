@@ -295,7 +295,9 @@ class MemoEditorBlocks(private val editor: Editor, private val store: AiMemoStor
             swallowClick = true
             e.consume()
             editor.gutterComponentEx.repaint()
-            open(minOf(from, to), maxOf(from, to))
+            // a click on a line inside the selection takes the selected lines, as the Add AI Memo action does
+            val selected = selectedLines(editor)?.takeIf { from == to && from in it.first..it.second }
+            if (selected != null) open(selected.first, selected.second) else open(minOf(from, to), maxOf(from, to))
           }
 
           // the click that follows our press and release is ours too (not a breakpoint toggle)
@@ -335,10 +337,13 @@ class MemoEditorBlocks(private val editor: Editor, private val store: AiMemoStor
       if (slotEnd() - slotX() < icon.iconWidth) return
       val from = dragFrom
       val to = dragTo
-      if (from != null && to != null) {
+      // the lines a click takes: the dragged ones, or the selection when the + is hovered inside it
+      val range = if (from != null && to != null) minOf(from, to) to maxOf(from, to)
+      else hovered?.let { h -> selectedLines(editor)?.takeIf { h in it.first..it.second && it.second > it.first } }
+      if (range != null) {
         g.color = MemoBlockStyle.editing
-        val top = y(minOf(from, to))
-        g.fillRect(slotX() + icon.iconWidth / 2 - 1, top, 2, y(maxOf(from, to)) + editor.lineHeight - top)
+        val top = y(range.first)
+        g.fillRect(slotX() + icon.iconWidth / 2 - 1, top, 2, y(range.second) + editor.lineHeight - top)
       }
       val line = hovered ?: return
       icon.paintIcon(editor.component, g, slotX(), y(line) + (editor.lineHeight - icon.iconHeight) / 2)
@@ -354,6 +359,17 @@ class MemoEditorBlocks(private val editor: Editor, private val store: AiMemoStor
     private val KEY = Key.create<MemoEditorBlocks>("dev.phantom.ai.memo.blocks")
 
     fun of(editor: Editor): MemoEditorBlocks? = editor.getUserData(KEY)
+
+    /** The 0-based first and last lines of the editor's selection, or null without one. */
+    fun selectedLines(editor: Editor): Pair<Int, Int>? {
+      val selection = editor.selectionModel
+      if (!selection.hasSelection()) return null
+      val doc = editor.document
+      val first = doc.getLineNumber(selection.selectionStart)
+      val last = doc.getLineNumber(selection.selectionEnd)
+      // a selection that ends at the start of a line does not take that line
+      return first to if (last > first && doc.getLineStartOffset(last) == selection.selectionEnd) last - 1 else last
+    }
 
     fun inWorktree(store: AiMemoStore, file: VirtualFile?): Boolean {
       val root = store.worktree()?.trimEnd('/') ?: return false

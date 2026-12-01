@@ -169,6 +169,28 @@ class MemoEditorInIdeTest : BasePlatformTestCase() {
     assertEquals(5, store.all().single().startLine)
   }
 
+  fun testGutterPlusInsideTheSelectionTakesTheSelectedLines() {
+    myFixture.configureByText("A.java", text)
+    val doc = myFixture.editor.document
+    myFixture.editor.selectionModel.setSelection(doc.getLineStartOffset(2), doc.getLineEndOffset(4))
+    gutterClick(3, blocks().plusX() + 2)
+    blocks().submitInput("the block")
+    val memo = store.all().single()
+    assertEquals(2, memo.startLine)
+    assertEquals(4, memo.endLine)
+  }
+
+  fun testGutterPlusOutsideTheSelectionTakesItsLine() {
+    myFixture.configureByText("A.java", text)
+    val doc = myFixture.editor.document
+    myFixture.editor.selectionModel.setSelection(doc.getLineStartOffset(2), doc.getLineEndOffset(3))
+    gutterClick(5, blocks().plusX() + 2)
+    blocks().submitInput("one line")
+    val memo = store.all().single()
+    assertEquals(5, memo.startLine)
+    assertEquals(5, memo.endLine)
+  }
+
   fun testKeysInTheInputGoToTheFieldNotTheCode() {
     myFixture.configureByText("A.java", text)
     val code = myFixture.editor.document.text
