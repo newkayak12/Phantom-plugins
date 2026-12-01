@@ -18,10 +18,12 @@ import com.intellij.ui.components.*
 import com.intellij.ui.content.ContentFactory
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
-import com.intellij.ui.table.JBTable
 import com.intellij.util.ui.JBUI
 import dev.phantom.db.core.PhantomDbBundle
+import dev.phantom.db.core.ui.DocumentResultView
+import dev.phantom.db.core.ui.DocumentSchemaTree
 import com.mongodb.ConnectionString
+import org.bson.BsonDocument
 import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.awt.Font
@@ -29,7 +31,6 @@ import javax.swing.DefaultComboBoxModel
 import javax.swing.JButton
 import javax.swing.JPanel
 import javax.swing.JSplitPane
-import javax.swing.table.DefaultTableModel
 
 /**
  * Opens the MongoDB tool window. It is registered here, on the user's request, rather than in plugin.xml, so projects
@@ -63,9 +64,7 @@ private class MongoConsolePanel(private val project: Project) : JPanel(BorderLay
   private val connections = ComboBox<MongoConnection>()
   private val database = JBTextField(14)
   private val query = JBTextArea("db.collection.find({})", 6, 80).apply { font = Font(Font.MONOSPACED, Font.PLAIN, font.size) }
-  private val model = object : DefaultTableModel() {
-    override fun isCellEditable(row: Int, column: Int) = false
-  }
+  private val result = DocumentResultView()
   private val status = JBLabel()
 
   init {
@@ -81,11 +80,21 @@ private class MongoConsolePanel(private val project: Project) : JPanel(BorderLay
       add(database)
       add(button("mongo.run") { run() })
     }
-    val table = JBTable(model).apply { autoResizeMode = JBTable.AUTO_RESIZE_OFF }
-    val split = JSplitPane(JSplitPane.VERTICAL_SPLIT, JBScrollPane(query), JBScrollPane(table)).apply { resizeWeight = 0.3 }
+    val tree = DocumentSchemaTree(project, ::loadSchema, { status.text = it }) { path ->
+      database.text = path[0]
+      if (path.size > 1) query.text = "db.getCollection(\"${path[1]}\").find({})"
+    }
+    val split = JSplitPane(JSplitPane.VERTICAL_SPLIT, JBScrollPane(query), result).apply { resizeWeight = 0.3 }
     add(top, BorderLayout.NORTH)
-    add(split, BorderLayout.CENTER)
+    add(JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tree, split).apply { resizeWeight = 0.2 }, BorderLayout.CENTER)
     add(status.apply { border = JBUI.Borders.empty(2, 6) }, BorderLayout.SOUTH)
+  }
+
+  /** The tree loader for the connection selected when the user presses Refresh. */
+  private fun loadSchema(): (() -> Map<String, List<String>>)? {
+    val connection = connections.selectedItem as? MongoConnection
+    if (connection == null) status.text = PhantomDbBundle.message("mongo.connection.none")
+    return connection?.let { { MongoRunner.schema(MongoUris.withPassword(it.uri, MongoConnections.password(it.id))) } }
   }
 
   private fun button(key: String, action: () -> Unit) = JButton(PhantomDbBundle.message(key)).apply { addActionListener { action() } }
@@ -125,19 +134,20 @@ private class MongoConsolePanel(private val project: Project) : JPanel(BorderLay
     val db = database.text.trim()
     status.text = PhantomDbBundle.message("mongo.running", command.collection, connection!!.toString())
     object : Task.Backgroundable(project, PhantomDbBundle.message("mongo.running", command.collection, connection.toString()), true) {
-      private var result: MongoTable? = null
+      private var documents: List<BsonDocument>? = null
       private var millis = 0L
 
       override fun run(indicator: ProgressIndicator) {
         val start = System.currentTimeMillis()
         val uri = MongoUris.withPassword(connection.uri, MongoConnections.password(connection.id))
-        result = MongoQuery.table(MongoRunner.run(uri, db, command))
+        documents = MongoRunner.run(uri, db, command)
         millis = System.currentTimeMillis() - start
       }
 
       override fun onSuccess() {
-        val table = result ?: return
-        model.setDataVector(table.rows.map { it.toTypedArray<Any>() }.toTypedArray(), table.columns.toTypedArray())
+        val documents = documents ?: return
+        val table = MongoQuery.table(documents)
+        result.show(table.columns, table.rows, MongoQuery.json(documents))
         status.text = PhantomDbBundle.message("mongo.status.rows", table.rows.size, millis, MongoRunner.MAX_DOCUMENTS)
       }
 
