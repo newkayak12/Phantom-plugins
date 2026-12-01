@@ -340,10 +340,16 @@ class WorkspacesInIdeTest : BasePlatformTestCase() {
       assertEquals(area, second.window!!.frame.bounds)
 
       val service = ProjectTabsService.getInstance()
-      service.detachProject(other)
       val free = second.window!!.frame
+      // shown already apart, never on the stack first: on X11 a frame moved right after it was shown could jump back
+      var shownAt: Rectangle? = null
+      free.addHierarchyListener { e ->
+        if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && free.isShowing && shownAt == null) shownAt = free.bounds
+      }
+      service.detachProject(other)
       val apart = WindowStack.cascaded(area, WindowStack.DETACH_STEP, free.graphicsConfiguration.bounds)
       assertTrue(free.isVisible)
+      assertEquals(apart, shownAt)
       assertEquals(apart, free.bounds)
       assertEquals(listOf(project.name), first.tabs.map { it.title })
 
