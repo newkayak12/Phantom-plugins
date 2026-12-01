@@ -256,6 +256,9 @@
     <action id="PhantomDb.MongoConsole" class="dev.phantom.db.core.mongo.MongoConsoleAction" icon="AllIcons.Nodes.DataTables">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
+    <action id="PhantomDb.ElasticConsole" class="dev.phantom.db.core.elastic.ElasticConsoleAction" icon="AllIcons.Nodes.DataTables">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
     <action id="PhantomDb.ShowDatabase" class="dev.phantom.db.core.ui.DbShowToolWindowAction" icon="AllIcons.Nodes.DataTables">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
