@@ -2,6 +2,7 @@
 
 ## 미배포
 
+- 플러그인 아이콘(라이트·다크)이 생겼다. (#224)
 ## 0.7.9 (2026-12-01)
 
 - Projects and Files에서 프로젝트로 열린 worktree도 Delete Worktree…와 Rename Worktree…를 쓸 수 있다. 프로젝트를 먼저 닫고 지운 뒤(이름 변경은 옮긴 뒤 다시 탭으로 연다) 처리한다. git은 진행 표시와 함께 백그라운드에서 돌고, 실패는 오류 창 대신 알림 풍선으로 알린다. Phantom AI Integration의 worktree 트리도 같은 동작을 쓴다. (#218)
