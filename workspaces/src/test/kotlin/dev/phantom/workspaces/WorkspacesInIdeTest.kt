@@ -276,9 +276,24 @@ class WorkspacesInIdeTest : BasePlatformTestCase() {
 
   /** A project frame as the platform makes one: an [IdeFrame] that gets its project only after it is shown. */
   private class ProjectFrame(bounds: Rectangle) : JFrame(), IdeFrame {
+    /**
+     * The bounds last set. Under Xvfb (CI, no window manager) the X11 peer of these frames, which the test creates hidden,
+     * now and then set their location back to an earlier one the window system reported late, between a move and the
+     * next read, so the stack and the asserts saw a frame jump back (seen in a Linux container with xvfb-run, 2 to 4 runs
+     * in 6). These frames report the bounds last set, as a frame of a window manager that honors every move does.
+     */
+    private var requested: Rectangle? = null
+
     init {
       this.bounds = bounds
     }
+
+    override fun setBounds(x: Int, y: Int, width: Int, height: Int) {
+      requested = Rectangle(x, y, width, height)
+      super.setBounds(x, y, width, height)
+    }
+
+    override fun getBounds(): Rectangle = requested?.let(::Rectangle) ?: super.getBounds()
 
     override fun getStatusBar(): StatusBar? = null
     override fun suggestChildFrameBounds(): Rectangle = bounds
@@ -340,8 +355,8 @@ class WorkspacesInIdeTest : BasePlatformTestCase() {
       assertEquals(area, second.window!!.frame.bounds)
 
       val service = ProjectTabsService.getInstance()
-      service.detachProject(other)
       val free = second.window!!.frame
+      service.detachProject(other)
       val apart = WindowStack.cascaded(area, WindowStack.DETACH_STEP, free.graphicsConfiguration.bounds)
       assertTrue(free.isVisible)
       assertEquals(apart, free.bounds)

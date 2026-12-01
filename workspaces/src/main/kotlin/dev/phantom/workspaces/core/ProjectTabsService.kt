@@ -311,13 +311,14 @@ class ProjectTabsService(internal val scope: CoroutineScope) : Disposable {
     detached += project
     if (window != null) {
       stack.remove(window)
-      if (!window.isShown) window.show(true)
       val state = window.state
       if (!state.fullScreen && !window.isInTransition) {
         val bounds = if (moveBy != null) Rectangle(state.bounds).apply { translate(moveBy.x, moveBy.y) }
         else WindowStack.cascaded(state.bounds, WindowStack.DETACH_STEP * detached.size, window.screen)
         window.apply(WindowState(bounds, maximized = false, fullScreen = false))
       }
+      // Shown only once it is in place, as WindowStack.switchTo does, so it never appears on the stack first
+      if (!window.isShown) window.show(true)
     }
     val next = partner?.let { p -> strips.firstOrNull { it.window === p }?.project } ?: if (wasFront) ProjectTabs.neighbor(tabs, project) else null
     next?.let(::switchTo)
