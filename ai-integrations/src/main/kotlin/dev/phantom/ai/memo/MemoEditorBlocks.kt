@@ -337,10 +337,13 @@ class MemoEditorBlocks(private val editor: Editor, private val store: AiMemoStor
       if (slotEnd() - slotX() < icon.iconWidth) return
       val from = dragFrom
       val to = dragTo
-      if (from != null && to != null) {
+      // the lines a click takes: the dragged ones, or the selection when the + is hovered inside it
+      val range = if (from != null && to != null) minOf(from, to) to maxOf(from, to)
+      else hovered?.let { h -> selectedLines(editor)?.takeIf { h in it.first..it.second && it.second > it.first } }
+      if (range != null) {
         g.color = MemoBlockStyle.editing
-        val top = y(minOf(from, to))
-        g.fillRect(slotX() + icon.iconWidth / 2 - 1, top, 2, y(maxOf(from, to)) + editor.lineHeight - top)
+        val top = y(range.first)
+        g.fillRect(slotX() + icon.iconWidth / 2 - 1, top, 2, y(range.second) + editor.lineHeight - top)
       }
       val line = hovered ?: return
       icon.paintIcon(editor.component, g, slotX(), y(line) + (editor.lineHeight - icon.iconHeight) / 2)
