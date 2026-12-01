@@ -2,6 +2,7 @@
 
 ## 미배포
 
+- 한국어 IDE에서 플러그인 설명이 한국어로 나온다. (#225)
 ## 0.1.0 (2026-12-01)
 
 - **New | DTO from JSON**과 에디터의 **Paste JSON as Class**: JSON 예시로 Java record나 Kotlin data class를 만든다. 중첩 타입, `List`, `null`·누락 키의 nullable, camelCase가 아닌 키의 `@JsonProperty`를 처리한다. (#220)

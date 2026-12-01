@@ -2,6 +2,7 @@
 
 ## 미배포
 
+- 한국어 IDE에서 플러그인 설명이 한국어로 나온다. (#225)
 ## 0.2.0 (2026-11-29)
 
 - `Pattern.compile`·`Pattern.matches`·`String.matches`·`replaceAll`·`replaceFirst`·`split`의 정규식 인수에서 Alt+Enter → **Test regular expression**: 입력한 예시 텍스트에 대해 전체 일치 여부와 찾은 부분을 바로 보여 준다. (#210)
