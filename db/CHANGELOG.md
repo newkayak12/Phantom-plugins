@@ -2,6 +2,9 @@
 
 ## 미배포
 
+- **MongoDB Console**: `countDocuments`, `insertOne`, `updateMany`, `deleteMany`, `show collections`를 실행한다. 내장 문서는 점으로 이은 열로 펼쳐 보여 주고, 원본 JSON 탭과 **Refresh**로 불러오는 데이터베이스·컬렉션 트리가 생겼다. (#000)
+- **Tools > Elasticsearch Console**: Elasticsearch·OpenSearch 연결(URL, 사용자와 비밀번호 또는 API 키는 IDE 비밀번호 저장소)을 추가하고 Kibana Dev Tools 형식의 REST 요청을 보내 검색 결과를 표와 JSON으로 보여 준다. 인덱스 트리는 **Refresh**를 누를 때 불러오며, 서버에는 실행할 때만 연결한다. (#000)
+
 ## 0.25.18 (2026-11-29)
 
 - `SELECT` 문을 새 문법 파서가 절(SELECT 목록, FROM과 조인, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT)과 연산자 우선순위가 있는 식으로 읽는다. 완성, 이동, 검사는 그대로 동작하며, `INTERVAL 5 minute`의 단위나 `FOR UPDATE NOWAIT`의 단어를 더 이상 열이나 테이블 이름으로 보지 않는다. (#212)
