@@ -93,6 +93,8 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # Dozens of jobs downloading at once get HTTP 429 from Maven Central; a few at a time stay under its limit
+      max-parallel: 6
       matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
     steps:
       - uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
