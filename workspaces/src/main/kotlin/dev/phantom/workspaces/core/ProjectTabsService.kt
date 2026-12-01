@@ -317,9 +317,7 @@ class ProjectTabsService(internal val scope: CoroutineScope) : Disposable {
         else WindowStack.cascaded(state.bounds, WindowStack.DETACH_STEP * detached.size, window.screen)
         window.apply(WindowState(bounds, maximized = false, fullScreen = false))
       }
-      // Shown only once it is in place, as WindowStack.switchTo does, so it never appears on the stack first. On X11 a
-      // frame is mapped where it is when shown, and a move right after that could be undone when the window system
-      // reported the first position late (seen under Xvfb in CI)
+      // Shown only once it is in place, as WindowStack.switchTo does, so it never appears on the stack first
       if (!window.isShown) window.show(true)
     }
     val next = partner?.let { p -> strips.firstOrNull { it.window === p }?.project } ?: if (wasFront) ProjectTabs.neighbor(tabs, project) else null
