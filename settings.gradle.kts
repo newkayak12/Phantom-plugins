@@ -20,7 +20,10 @@ dependencyResolutionManagement {
   repositories {
     // Maven Central through Google's mirror of it first: CI runs many jobs at once and Maven Central answers some of them
     // with 429 Too Many Requests for longer than Gradle's retries wait; Maven Central itself stays as the fallback
-    maven("https://maven-central.storage-download.googleapis.com/maven2/")
+    maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+      // The mirror lags behind for JetBrains artifacts (Plugin Verifier CLI was not found there); fetch them from the source
+      content { excludeGroupByRegex("""(org|com)\.jetbrains\..*""") }
+    }
     mavenCentral()
     intellijPlatform {
       defaultRepositories()
