@@ -2,6 +2,8 @@
 
 ## 미배포
 
+## 0.25.19 (2026-12-01)
+
 - **MongoDB Console**: `countDocuments`, `insertOne`, `updateMany`, `deleteMany`, `show collections`를 실행한다. 내장 문서는 점으로 이은 열로 펼쳐 보여 주고, 원본 JSON 탭과 **Refresh**로 불러오는 데이터베이스·컬렉션 트리가 생겼다. (#'221')
 - **Tools > Elasticsearch Console**: Elasticsearch·OpenSearch 연결(URL, 사용자와 비밀번호 또는 API 키는 IDE 비밀번호 저장소)을 추가하고 Kibana Dev Tools 형식의 REST 요청을 보내 검색 결과를 표와 JSON으로 보여 준다. 인덱스 트리는 **Refresh**를 누를 때 불러오며, 서버에는 실행할 때만 연결한다. (#'221')
 
