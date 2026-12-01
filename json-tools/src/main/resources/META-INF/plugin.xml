@@ -24,4 +24,13 @@
   </dependencies>
 
   <resource-bundle>messages.JsonToolsBundle</resource-bundle>
+
+  <actions>
+    <action id="PhantomGenerateDtoFromJson" class="dev.phantom.jsontools.dto.GenerateDtoAction">
+      <add-to-group group-id="NewGroup" anchor="last"/>
+    </action>
+    <action id="PhantomPasteJsonAsClass" class="dev.phantom.jsontools.dto.PasteJsonAsClassAction">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+    </action>
+  </actions>
 </idea-plugin>

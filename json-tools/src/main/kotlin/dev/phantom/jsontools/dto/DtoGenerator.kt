@@ -170,7 +170,7 @@ object DtoGenerator {
     return if (name in KEYWORDS) name + "_" else name
   }
 
-  internal fun typeName(key: String): String {
+  fun typeName(key: String): String {
     val name = words(key).joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
     return when {
       name.isEmpty() -> "Item"
