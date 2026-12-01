@@ -182,7 +182,10 @@ class JpaAttributeUsagesCacheTest : LightJavaCodeInsightFixtureTestCase() {
     assertEquals(expected, usages())
     val before = scans()
     for (name in listOf("application.yml", "schema.sql")) {
-      myFixture.configureFromTempProjectFile(name)
+      // Not configureFromTempProjectFile: it rewrites the file through VFS to strip caret markers, and when the file's PSI
+      // has been collected (soft reference) PsiVFSListener reports that as a change of unknown language, which moves
+      // every language tracker. Opening the editor only loads the document, as when a user opens the file.
+      myFixture.openFileInEditor(myFixture.findFileInTempDir(name))
       myFixture.type("x")
       PsiDocumentManager.getInstance(project).commitAllDocuments()
       assertEquals(expected, usages())
