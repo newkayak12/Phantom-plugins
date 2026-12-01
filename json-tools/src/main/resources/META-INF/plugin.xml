@@ -25,6 +25,13 @@
 
   <resource-bundle>messages.JsonToolsBundle</resource-bundle>
 
+  <extensions defaultExtensionNs="com.intellij">
+    <localInspection language="JAVA" enabledByDefault="true" level="WARNING" shortName="PhantomJacksonProperty"
+                     bundle="messages.JsonToolsBundle" key="inspection.jackson.name"
+                     groupBundle="messages.JsonToolsBundle" groupKey="inspection.group"
+                     implementationClass="dev.phantom.jsontools.jackson.JacksonPropertyInspection"/>
+  </extensions>
+
   <actions>
     <action id="PhantomGenerateDtoFromJson" class="dev.phantom.jsontools.dto.GenerateDtoAction">
       <add-to-group group-id="NewGroup" anchor="last"/>
