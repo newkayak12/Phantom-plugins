@@ -1,0 +1,11 @@
+<html>
+<body>
+Reports Jackson property mistakes in one class:
+<ul>
+  <li>two fields or record components whose <code>@JsonProperty</code> names (or field names, when the value is empty) are
+    the same; Jackson rejects the class with "Conflicting property name definitions";</li>
+  <li><code>@JsonProperty</code> on a field that <code>@JsonIgnore</code> also marks; the ignore wins and the property is
+    neither read nor written.</li>
+</ul>
+</body>
+</html>
