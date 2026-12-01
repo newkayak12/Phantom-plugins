@@ -2,6 +2,7 @@
   <id>dev.phantom.validation</id>
   <name>Support for Bean Validation</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.ValidationPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   Jakarta (and javax) Bean Validation checks for Phantom, in Java and Kotlin: contradictory bounds (@Min above

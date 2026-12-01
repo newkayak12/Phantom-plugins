@@ -2,6 +2,7 @@
   <id>dev.phantom.spring.security</id>
   <name>Support for Spring Security</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.SpringSecurityPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   Spring Security filter chains for Phantom, in Java: a gutter icon on each SecurityFilterChain bean shows its position

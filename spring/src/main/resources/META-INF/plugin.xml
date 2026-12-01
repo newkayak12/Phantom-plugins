@@ -2,6 +2,7 @@
   <id>dev.phantom.spring</id>
   <name>Support for Spring</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.SpringPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   Spring Framework support for Phantom: bean injection navigation in both directions
