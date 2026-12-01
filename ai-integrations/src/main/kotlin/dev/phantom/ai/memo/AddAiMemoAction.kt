@@ -20,16 +20,7 @@ class AddAiMemoAction : DumbAwareAction() {
 
   override fun actionPerformed(e: AnActionEvent) {
     val editor = e.getData(CommonDataKeys.EDITOR) ?: return
-    val doc = editor.document
-    val selection = editor.selectionModel
-    val (start, end) = if (selection.hasSelection()) {
-      val first = doc.getLineNumber(selection.selectionStart)
-      val last = doc.getLineNumber(selection.selectionEnd)
-      // a selection that ends at the start of a line does not take that line
-      first to if (last > first && doc.getLineStartOffset(last) == selection.selectionEnd) last - 1 else last
-    } else {
-      editor.caretModel.logicalPosition.line.let { it to it }
-    }
+    val (start, end) = MemoEditorBlocks.selectedLines(editor) ?: editor.caretModel.logicalPosition.line.let { it to it }
     MemoEditorBlocks.attach(editor)?.openInput(start, end)
   }
 }
