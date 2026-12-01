@@ -6,6 +6,8 @@
   <name>Phantom Navigation Bar</name>
   <module value="intellij.navbar.plugin"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.NavbarPluginBundle</resource-bundle>
   <category>Navigation</category>
   <description><![CDATA[
     The navigation bar: the path of the current file above or below the editor, with popups to browse and open files.

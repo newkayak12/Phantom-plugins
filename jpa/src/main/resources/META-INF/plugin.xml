@@ -2,6 +2,7 @@
   <id>dev.phantom.jpa</id>
   <name>Support for JPA</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.JpaPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   JPA, Hibernate and Spring Data JPA support for Phantom: entity mapping checks (identifiers, constructors, mappedBy, converters, attribute types, enums, cascades), Kotlin entity checks against the module's kotlin-jpa/allOpen Gradle setup, Lombok-on-entity checks, Spring Data repository signature checks (Page without Pageable, count/exists return types, argument types), repository/entity navigation, JPQL inside Spring Data @Query and @NamedQuery (also through

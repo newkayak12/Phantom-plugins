@@ -7,6 +7,8 @@
   <name>Support for EditorConfig</name>
   <module value="org.editorconfig.editorconfigjetbrains"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.EditorconfigPluginBundle</resource-bundle>
   <category>IDE Settings</category>
 
   <dependencies>

@@ -2,6 +2,7 @@
   <id>dev.phantom.webp</id>
   <name>Support for WebP</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.WebpPluginBundle</resource-bundle>
   <category>Images</category>
   <description><![CDATA[
   Opens <a href="https://developers.google.com/speed/webp">WebP</a> images (lossy, lossless, with alpha) in the image

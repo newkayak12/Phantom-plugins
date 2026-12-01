@@ -2,6 +2,7 @@
   <id>dev.phantom.ktor</id>
   <name>Support for Ktor</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.KtorPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   Ktor server support for Phantom: routes from the routing DSL, including routes in Route extension functions with

@@ -7,6 +7,8 @@
   <name>Support for Groovy Scripting</name>
   <module value="com.intellij.groovy.scripting"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.GroovyScriptingPluginBundle</resource-bundle>
   <category>Languages</category>
 
   <description><![CDATA[

@@ -11,6 +11,8 @@
   <name>Support for Gradle DSL</name>
   <module value="org.jetbrains.idea.gradle.dsl"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.GradleDslPluginBundle</resource-bundle>
   <description>
     <![CDATA[
     Technical plugin: an API that reads and edits Gradle build files (Groovy, Kotlin script and version catalog TOML)

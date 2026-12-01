@@ -2,6 +2,7 @@
   <id>dev.phantom.iconpack</id>
   <name>Phantom Icon Pack</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.IconsPluginBundle</resource-bundle>
   <category>User Interface</category>
   <description><![CDATA[
   Colored file and folder icons by name and extension, drawn from the Material Icon Theme by Philipp Kief (MIT).

@@ -2,6 +2,7 @@
   <id>dev.phantom.ai.visualization</id>
   <name>Phantom AI Visualization</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.AiVisualizationPluginBundle</resource-bundle>
   <category>Tools</category>
   <description><![CDATA[
   The agent sessions of Phantom AI Integration as an isometric pixel-art office: each project is a floor, each worktree a desk

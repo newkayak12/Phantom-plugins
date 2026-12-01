@@ -2,6 +2,7 @@
   <id>dev.phantom.spring.boot</id>
   <name>Support for Spring Boot</name>
   <vendor>Phantom</vendor>
+  <resource-bundle>messages.SpringBootPluginBundle</resource-bundle>
   <category>Frameworks</category>
   <description><![CDATA[
   Spring Boot support for Phantom: Spring Boot run configurations (compatible with another IDE's, shown in Services), File → New → Project → Spring Boot creates projects with Spring Initializr, and completion and quick documentation for configuration keys and values

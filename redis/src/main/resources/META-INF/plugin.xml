@@ -2,6 +2,7 @@
   <id>dev.phantom.redis</id>
   <name>Phantom Key-Value Console</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.RedisPluginBundle</resource-bundle>
   <category>Database</category>
   <description><![CDATA[
   A key browser and console for Redis-compatible servers (Redis, Valkey, KeyDB…): keys found with SCAN and a pattern
