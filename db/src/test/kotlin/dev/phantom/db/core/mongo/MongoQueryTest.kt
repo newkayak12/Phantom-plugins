@@ -34,7 +34,7 @@ class MongoQueryTest : BasePlatformTestCase() {
   }
 
   fun testErrors() {
-    for (text in listOf("users.find({})", "db.users.insertOne({})", "db.users.find({a: })", "db.users.find({}, {}, {})",
+    for (text in listOf("users.find({})", "db.users.insertMany([])", "db.users.insertOne()", "db.users.updateMany({})", "db.users.find({a: })", "db.users.find({}, {}, {})",
                         "db.users.aggregate({})", "db.users.aggregate([1])")) {
       try {
         MongoQuery.parse(text)
@@ -51,9 +51,32 @@ class MongoQueryTest : BasePlatformTestCase() {
       BsonDocument.parse("""{"name": "b", "n": 5, "nested": {"k": true}, "none": null}"""),
     )
     val table = MongoQuery.table(docs)
-    assertEquals(listOf("_id", "name", "tags", "n", "nested", "none"), table.columns)
+    assertEquals(listOf("_id", "name", "tags", "n", "nested.k", "none"), table.columns)
     assertEquals(listOf("65a000000000000000000001", "a", "[\"x\"]", "", "", ""), table.rows[0])
-    assertEquals(listOf("", "b", "", "5", "{\"k\": true}", "null"), table.rows[1])
+    assertEquals(listOf("", "b", "", "5", "true", "null"), table.rows[1])
+  }
+
+  fun testDeepDocumentsFlattenToDottedColumns() {
+    val table = MongoQuery.table(listOf(BsonDocument.parse("""{"a": {"b": {"c": 1}, "d": {}}}""")))
+    assertEquals(listOf("a.b.c", "a.d"), table.columns)
+    assertEquals(listOf("1", "{}"), table.rows[0])
+    assertEquals("{\"a\": {\"b\": 1}}\n{\"x\": \"y\"}", MongoQuery.json(listOf(BsonDocument.parse("""{"a": {"b": 1}}"""), BsonDocument.parse("""{"x": "y"}"""))))
+  }
+
+  fun testWriteAndCountCommands() {
+    val count = MongoQuery.parse("""db.users.countDocuments({"a": 1})""")
+    assertEquals(MongoOperation.COUNT, count.operation)
+    assertEquals(BsonDocument.parse("""{"a": 1}"""), count.filter)
+    assertEquals(BsonDocument(), MongoQuery.parse("db.users.countDocuments()").filter)
+    val insert = MongoQuery.parse("""db.users.insertOne({"name": "x"})""")
+    assertEquals(MongoOperation.INSERT_ONE, insert.operation)
+    assertEquals(BsonDocument.parse("""{"name": "x"}"""), insert.document)
+    val update = MongoQuery.parse("""db.users.updateMany({"a": 1}, {"${'$'}set": {"b": 2}})""")
+    assertEquals(MongoOperation.UPDATE_MANY, update.operation)
+    assertEquals(BsonDocument.parse("""{"a": 1}"""), update.filter)
+    assertEquals(BsonDocument.parse("""{"${'$'}set": {"b": 2}}"""), update.document)
+    assertEquals(MongoOperation.DELETE_MANY, MongoQuery.parse("""db.users.deleteMany({})""").operation)
+    assertEquals(MongoOperation.SHOW_COLLECTIONS, MongoQuery.parse("show collections;").operation)
   }
 
   fun testPasswordIsKeptOutOfTheConnectionString() {
