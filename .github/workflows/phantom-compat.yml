@@ -94,6 +94,44 @@ jobs:
             echo "${upper}_PLUGIN=$(find "$RUNNER_TEMP/$name/plugin" -mindepth 1 -maxdepth 1 -type d | head -1)" >> "$GITHUB_ENV"
             echo "$rel" >> "$RUNNER_TEMP/companions"
           done
+          # Since 262.261126 Phantom bundles neither Java nor the plugins built here on top of it (JUnit, TestNG, Coverage,
+          # Gradle, Groovy); users install them from this repository's marketplace. bundledPlugin("com.intellij.java") and
+          # the like only find what the IDE's product-info.json lists, so their latest releases are put into the app copy
+          # and listed there, as if Phantom still bundled them. A Phantom that has one of them keeps its own.
+          dirs=()
+          for name in java junit testng coverage gradle-core groovy; do
+            rel="$(gh release list -R "$GITHUB_REPOSITORY" --limit 1000 --json tagName -q '.[].tagName' | grep -E "^$name-[0-9]" | sort -V | tail -1)"
+            gh release download "$rel" -R "$GITHUB_REPOSITORY" -p '*.zip' -D "$RUNNER_TEMP/$name"
+            unzip -q "$RUNNER_TEMP/$name"/*.zip -d "$RUNNER_TEMP/$name/plugin"
+            dirs+=("$(find "$RUNNER_TEMP/$name/plugin" -mindepth 1 -maxdepth 1 -type d | head -1)")
+          done
+          python3 - "$RUNNER_TEMP/Phantom.app" "${dirs[@]}" >> "$RUNNER_TEMP/companions" <<'PY'
+          import json, os, re, shutil, sys, zipfile
+          app, plugins = sys.argv[1], sys.argv[2:]
+          info_path = os.path.join(app, 'Contents/Resources/product-info.json')
+          with open(info_path) as f:
+              info = json.load(f)
+          for src in plugins:
+              name = os.path.basename(src)
+              dest = os.path.join(app, 'Contents/plugins', name)
+              if os.path.exists(dest):
+                  continue
+              shutil.copytree(src, dest)
+              jars = sorted(f'plugins/{name}/lib/{jar}' for jar in os.listdir(os.path.join(dest, 'lib')) if jar.endswith('.jar'))
+              plugin_id = None
+              for jar in jars:
+                  with zipfile.ZipFile(os.path.join(app, 'Contents', jar)) as z:
+                      if 'META-INF/plugin.xml' in z.namelist():
+                          plugin_id = re.search(r'<id>\s*([^<\s]+)\s*</id>', z.read('META-INF/plugin.xml').decode()).group(1)
+                          break
+              if plugin_id is None:
+                  raise SystemExit(f'{src}: no META-INF/plugin.xml in lib/')
+              info['bundledPlugins'].append(plugin_id)
+              info['layout'].append({'name': plugin_id, 'kind': 'plugin', 'classPath': jars})
+              print(plugin_id)
+          with open(info_path, 'w') as f:
+              json.dump(info, f, indent=2)
+          PY
           kotlin="$(paste -sd, "$RUNNER_TEMP/companions")"
           echo "Phantom: $tag, plugins: $kotlin" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
