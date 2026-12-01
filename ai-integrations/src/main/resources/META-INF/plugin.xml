@@ -2,6 +2,7 @@
   <id>dev.phantom.ai</id>
   <name>Phantom AI Integration</name>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.AiIntegrationsPluginBundle</resource-bundle>
   <category>Tools</category>
   <description><![CDATA[
   Claude Code and Codex agents next to your projects: a project-group sidebar of repositories, worktrees and agent

@@ -6,6 +6,8 @@
   <name>Support for Gradle (Java)</name>
   <module value="org.jetbrains.plugins.gradle"/>
   <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <!-- phantom-idea: a bundle for the Korean plugin description (plugin.<id>.description in its _ko file). -->
+  <resource-bundle>messages.GradleJavaPluginBundle</resource-bundle>
   <category>Build Tools</category>
   <description>
     Provides Java Gradle projects import, run configuration and profiler integrations.
