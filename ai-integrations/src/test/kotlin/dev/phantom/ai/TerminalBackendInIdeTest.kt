@@ -31,6 +31,7 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
   override fun tearDown() {
     try {
       AiState.getInstance().state.terminalBackend = null
+      AiState.getInstance().state.terminalCommand = null
     } finally {
       super.tearDown()
     }
@@ -52,7 +53,7 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
 
   fun testBuiltInBackendsRegistered() {
     val ids = TerminalBackend.EP_NAME.extensionList.map { it.id }
-    assertEquals(listOf("ide", "iterm", "os"), ids)
+    assertEquals(listOf("ide", "iterm", "os", "ghostty", "wezterm", "kitty", "alacritty", "warp", "custom"), ids)
     assertTrue(TerminalBackend.EP_NAME.extensionList.first() is IdeTerminalBackend)
   }
 
@@ -69,7 +70,7 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
   fun testWithTmuxTheAgentRunsDetachedAndTheWindowAttaches() {
     val opened = mutableListOf<Path>()
     val ran = mutableListOf<String>()
-    val starter = ExternalTerminalStarter("iTerm", TerminalOpener { opened.add(it) }, tmuxBinary = { "/opt/homebrew/bin/tmux" }, runDetached = { ran.add(it) })
+    val starter = ExternalTerminalStarter("iTerm", TerminalOpener { script, _ -> opened.add(script) }, tmuxBinary = { "/opt/homebrew/bin/tmux" }, runDetached = { ran.add(it) })
     val parent = Disposer.newDisposable()
     try {
       val started = starter.start(parent, "/r", mapOf("A" to "1"), "claude")
@@ -87,7 +88,7 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
 
   fun testWithoutTmuxTheWindowRunsTheAgent() {
     val opened = mutableListOf<Path>()
-    val starter = ExternalTerminalStarter("Terminal", TerminalOpener { opened.add(it) }, tmuxBinary = { null }, runDetached = { fail("no tmux") })
+    val starter = ExternalTerminalStarter("Terminal", TerminalOpener { script, _ -> opened.add(script) }, tmuxBinary = { null }, runDetached = { fail("no tmux") })
     val parent = Disposer.newDisposable()
     try {
       val started = starter.start(parent, "/r", emptyMap(), "claude")
@@ -116,6 +117,12 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
     combo.selectedIndex = 0
     page.apply()
     assertNull(AiState.getInstance().state.terminalBackend)
+    val field = generateSequence(listOf<java.awt.Component>(root)) { cs -> cs.flatMap { (it as? java.awt.Container)?.components?.toList() ?: emptyList() }.ifEmpty { null } }
+      .flatten().filterIsInstance<javax.swing.JTextField>().single { it.name == "terminal.command" }
+    field.text = " myterm -e {command} "
+    assertTrue(page.isModified)
+    page.apply()
+    assertEquals("myterm -e {command}", AiState.getInstance().state.terminalCommand)
     page.disposeUIResources()
   }
 }

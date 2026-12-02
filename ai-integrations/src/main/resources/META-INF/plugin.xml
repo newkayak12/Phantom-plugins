@@ -47,6 +47,12 @@
     <terminalBackend implementation="dev.phantom.ai.terminal.IdeTerminalBackend"/>
     <terminalBackend implementation="dev.phantom.ai.terminal.ITermBackend"/>
     <terminalBackend implementation="dev.phantom.ai.terminal.OsTerminalBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.GhosttyBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.WezTermBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.KittyBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.AlacrittyBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.WarpBackend"/>
+    <terminalBackend implementation="dev.phantom.ai.terminal.CustomTerminalBackend"/>
     <agentTools implementation="dev.phantom.ai.mcp.IndexAgentTools"/>
   </extensions>
 
