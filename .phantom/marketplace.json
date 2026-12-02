@@ -702,6 +702,21 @@
       "detect": []
     },
     {
+      "id": "dev.phantom.office-viewer",
+      "name": "Phantom Office Viewer",
+      "version": "0.1.0",
+      "source": "office-viewer",
+      "description": "Opens Word, Excel and PowerPoint files (xlsx, xls, docx, doc, pptx, ppt) read-only in an editor tab: one table per sheet with values formatted as in Excel, paragraphs, tables and images of documents, and slide pictures with their text. Read with Apache POI in the background; files are never saved.",
+      "descriptionKo": "Word, Excel, PowerPoint 파일(xlsx, xls, docx, doc, pptx, ppt)을 에디터 탭에서 읽기 전용으로 엽니다. 시트마다 Excel과 같은 형식의 표, 문서의 문단·표·이미지, 슬라이드 그림과 텍스트를 보여 줍니다. Apache POI로 백그라운드에서 읽고 파일은 저장하지 않습니다.",
+      "vendor": "Phantom",
+      "category": "Other Tools",
+      "since": "262",
+      "until": "262.*",
+      "depends": [],
+      "download": "office-viewer-0.1.0/office-viewer-0.1.0.zip",
+      "detect": []
+    },
+    {
       "id": "dev.phantom.modalcommit",
       "name": "Phantom Modal Commit",
       "version": "0.1.3",
