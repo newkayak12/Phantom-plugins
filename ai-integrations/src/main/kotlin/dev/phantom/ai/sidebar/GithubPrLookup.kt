@@ -28,6 +28,7 @@ data class GithubRepoRef(val host: String, val owner: String, val repo: String)
 object GithubRemote {
   private val scp = Regex("""^(?:[^@/\s]+@)?([^:/\s]+):(?!//)/?([^/\s]+)/([^/\s]+?)(?:\.git)?/?$""")
   private val hier = Regex("""^(?:https?|ssh|git)://(?:[^@/\s]+@)?([^:/\s]+)(?::\d+)?/([^/\s]+)/([^/\s]+?)(?:\.git)?/?$""")
+  private val remoteUrl = Regex("""^remote\.(.+)\.url\s+(.+)$""")
 
   /** owner/repo of an https, ssh:// or scp-like (git@host:owner/repo.git) remote url; null for anything else. */
   fun parse(url: String): GithubRepoRef? {
@@ -40,20 +41,14 @@ object GithubRemote {
   /** Every parsable remote, origin first, then the others in order, without repeats. */
   fun allFromConfigLines(lines: List<String>): List<GithubRepoRef> {
     val urls = lines.mapNotNull { l ->
-      val m = Regex("""^remote\.(.+)\.url\s+(.+)$""").matchEntire(l.trim()) ?: return@mapNotNull null
+      val m = remoteUrl.matchEntire(l.trim()) ?: return@mapNotNull null
       m.groupValues[1] to m.groupValues[2]
     }
     return (urls.filter { it.first == "origin" } + urls.filter { it.first != "origin" }).mapNotNull { parse(it.second) }.distinct()
   }
 
   /** Picks origin first, else the first url; lines are `git config --get-regexp` output (`remote.<name>.url <url>`). */
-  fun fromConfigLines(lines: List<String>): GithubRepoRef? {
-    val urls = lines.mapNotNull { l ->
-      val m = Regex("""^remote\.(.+)\.url\s+(.+)$""").matchEntire(l.trim()) ?: return@mapNotNull null
-      m.groupValues[1] to m.groupValues[2]
-    }
-    return (urls.filter { it.first == "origin" } + urls).firstNotNullOfOrNull { parse(it.second) }
-  }
+  fun fromConfigLines(lines: List<String>): GithubRepoRef? = allFromConfigLines(lines).firstOrNull()
 }
 
 object PullsResponse {

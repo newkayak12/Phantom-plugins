@@ -37,6 +37,12 @@ class GithubPrLookupTest {
   }
 
   @Test
+  fun configLinesSkipAnOriginThatIsNotGithub() {
+    val lines = listOf("remote.upstream.url https://github.com/up/app.git", "remote.origin.url /local/mirror", "remote.fork.url git@github.com:me/app.git")
+    assertEquals(GithubRepoRef("github.com", "up", "app"), GithubRemote.fromConfigLines(lines))
+  }
+
+  @Test
   fun sshAliasRemoteParses() {
     assertEquals(GithubRepoRef("github-newkayak", "newkayak12", "Phantom-plugins"), GithubRemote.parse("git@github-newkayak:newkayak12/Phantom-plugins.git"))
   }
