@@ -2491,6 +2491,7 @@
     <ID>TooGenericExceptionCaught:NetworkntSchemaService.kt:FallbackDialectRegistry$e: Exception</ID>
     <ID>TooGenericExceptionCaught:NetworkntValidationService.kt:NetworkntValidationService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ObservableTtyConnector.kt:ObservableTtyConnector$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:OfficeFileEditor.kt:OfficeFileEditor$e: Exception</ID>
     <ID>TooGenericExceptionCaught:OfficeLoader.kt:OfficeLoader$e: Exception</ID>
     <ID>TooGenericExceptionCaught:OriginAwareMembersHolder.kt:OriginAwareMembersHolder$e: Exception</ID>
     <ID>TooGenericExceptionCaught:PandocExecutableDetector.kt:PandocExecutableDetector.GetVersionPandocTask$exception: Throwable</ID>
@@ -2872,6 +2873,7 @@
     <ID>TooManyFunctions:NestedTablesSortingModel.kt:NestedTablesSortingModel&lt;T : GridSortingModel&lt;GridRow, GridColumn>> : GridSortingModelNestedTablesAware</ID>
     <ID>TooManyFunctions:NetworkntErrorMapper.kt:NetworkntErrorMapper</ID>
     <ID>TooManyFunctions:OfficeCanvas.kt:OfficeCanvas : JComponent</ID>
+    <ID>TooManyFunctions:OfficeFileEditor.kt:OfficeFileEditor : UserDataHolderBaseFileEditor</ID>
     <ID>TooManyFunctions:OfficeLayout.kt:OfficeLayout</ID>
     <ID>TooManyFunctions:OfficeRenderer.kt:OfficeRenderer</ID>
     <ID>TooManyFunctions:PasteMvnDependencyPreProcessor.kt:PasteMvnDependencyPreProcessor : CopyPastePreProcessor</ID>

@@ -65,6 +65,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Phantom Ignore Files | [ignore](./ignore/KOR.md) · [English](./ignore/README.md) | .dockerignore, .npmignore, .helmignore 등을 .gitignore처럼 편집; ignore 파일 템플릿 |
 | Phantom Bytecode Viewer | [bytecode](./bytecode/KOR.md) · [English](./bytecode/README.md) | 컴파일된 Java·Kotlin 클래스의 ASM 바이트코드, 에디터 캐럿과 동기화 |
 | Support for WebP | [webp](./webp/KOR.md) · [English](./webp/README.md) | 네이티브 라이브러리 없이 Java로 디코딩하는 WebP 이미지 보기 |
+| Phantom Office Viewer | [office-viewer](./office-viewer/KOR.md) · [English](./office-viewer/README.md) | Word, Excel, PowerPoint 파일(xlsx, xls, docx, doc, pptx, ppt)을 에디터 탭에서 읽기 전용으로 보기: 시트별 표, 문단·표·이미지, 슬라이드 그림 |
 | Phantom Modal Commit | [modal-commit](./modal-commit/KOR.md) · [English](./modal-commit/README.md) | Git·Mercurial에서 Commit 도구 창 대신 모달 커밋 대화상자 |
 | Phantom TOML | [toml](./toml/KOR.md) · [English](./toml/README.md) | TOML 파일, Gradle 버전 카탈로그 지원의 바탕 (262.261112 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |
 | Phantom YAML | [yaml](./yaml/KOR.md) · [English](./yaml/README.md) | JSON Schema를 지원하는 YAML 파일. docker, kubernetes, openapi, migrations가 이것을 씀 (262.261112 빌드부터 Phantom에 기본 포함되고 업데이트는 마켓플레이스로) |

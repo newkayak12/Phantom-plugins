@@ -65,6 +65,7 @@ Public repositories need no token.
 | Phantom Ignore Files | [ignore](./ignore/README.md) · [한국어](./ignore/KOR.md) | .dockerignore, .npmignore, .helmignore and more edited like .gitignore; ignore file templates |
 | Phantom Bytecode Viewer | [bytecode](./bytecode/README.md) · [한국어](./bytecode/KOR.md) | ASM bytecode of a compiled Java or Kotlin class, synced with the editor's caret |
 | Support for WebP | [webp](./webp/README.md) · [한국어](./webp/KOR.md) | WebP images in the image editor, decoded in Java with no native library |
+| Phantom Office Viewer | [office-viewer](./office-viewer/README.md) · [한국어](./office-viewer/KOR.md) | Word, Excel and PowerPoint files (xlsx, xls, docx, doc, pptx, ppt) read-only in an editor tab: sheets as tables, paragraphs, tables and images, slide pictures |
 | Phantom Modal Commit | [modal-commit](./modal-commit/README.md) · [한국어](./modal-commit/KOR.md) | The modal commit dialog for Git and Mercurial instead of the Commit tool window |
 | Phantom TOML | [toml](./toml/README.md) · [한국어](./toml/KOR.md) | TOML files, the base of Gradle version catalog support (bundled with Phantom from build 262.261112, with updates from the marketplace) |
 | Phantom YAML | [yaml](./yaml/README.md) · [한국어](./yaml/KOR.md) | YAML files with JSON Schema support; docker, kubernetes, openapi and migrations build on it (bundled with Phantom from build 262.261112, with updates from the marketplace) |
