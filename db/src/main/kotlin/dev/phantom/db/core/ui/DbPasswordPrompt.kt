@@ -2,7 +2,6 @@
 package dev.phantom.db.core.ui
 
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
@@ -34,13 +33,13 @@ object DbPasswordPrompt {
     if (app.isDispatchThread || app.isReadAccessAllowed || app.isHeadlessEnvironment) return null
     var result: SignIn? = null
     var storage: DbPasswordStorage? = null
-    app.invokeAndWait({
-      if (project.isDisposed) return@invokeAndWait
+    invokeAndWaitOnEdt {
+      if (project.isDisposed) return@invokeAndWaitOnEdt
       val dialog = Dialog(project, dataSource, error)
-      if (!dialog.showAndGet()) return@invokeAndWait
+      if (!dialog.showAndGet()) return@invokeAndWaitOnEdt
       result = SignIn(dialog.user.text.trim(), String(dialog.password.password))
       storage = dialog.storage.selectedItem as DbPasswordStorage
-    }, ModalityState.any())
+    }
     val signIn = result ?: return null
     // Saving reads and writes the password safe, which may wait for the OS keychain: on this thread, not in the EDT block.
     if (!project.isDisposed) {
@@ -63,8 +62,8 @@ object DbPasswordPrompt {
     if (app.isDispatchThread || app.isReadAccessAllowed || app.isHeadlessEnvironment) return null
     var result: String? = null
     var keep = false
-    app.invokeAndWait({
-      if (project.isDisposed) return@invokeAndWait
+    invokeAndWaitOnEdt {
+      if (project.isDisposed) return@invokeAndWaitOnEdt
       val key = if (dataSource.sshAuth == DbSshAuth.KEY) "db.ssh.passphrase.title" else "db.ssh.password.title"
       val password = JBPasswordField()
       val save = JBCheckBox(PhantomDbBundle.message("db.ssh.save"), true)
@@ -82,10 +81,10 @@ object DbPasswordPrompt {
           row { cell(save) }
         }
       }
-      if (!dialog.showAndGet()) return@invokeAndWait
+      if (!dialog.showAndGet()) return@invokeAndWaitOnEdt
       result = String(password.password)
       keep = save.isSelected
-    }, ModalityState.any())
+    }
     val secret = result ?: return null
     // Off the EDT, like ask: the password safe may wait for the OS keychain.
     if (keep && !project.isDisposed) {
