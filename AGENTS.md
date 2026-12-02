@@ -93,6 +93,8 @@ inside Phantom. Phantom bundles them from this repository (`PHANTOM_PLUGINS_BUND
 - A release is the tag `<folder>-<version>` on `main`; pushing it runs `.github/workflows/plugin-release.yml`, which
   tests, builds and publishes the zip. At most three tags per push. `kotlin-*` and `maven-*` are released by Phantom's
   `phantom-release.sh`, not here.
+- A marketplace change merges only after its release zip exists: push the tag, wait for `plugin-release.yml` to
+  publish the zip, then merge. `marketplace-downloads.yml` fails a PR whose changed `download` returns no zip.
 - Never move or delete a released tag except to re-release the same version after a failed CI run.
 
 ## Git

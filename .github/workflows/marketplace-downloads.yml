@@ -1,0 +1,25 @@
+# Marketplace entries must point at release zips that already exist, or installs fail with HTTP 404.
+name: Marketplace downloads
+
+on:
+  pull_request:
+    paths: ['.phantom/marketplace.json', 'tools/check-marketplace-downloads*.py', '.github/workflows/marketplace-downloads.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  downloads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the check
+        run: python3 -I tools/check-marketplace-downloads.test.py
+      - name: Changed downloads exist as release assets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 -I tools/check-marketplace-downloads.py "$BASE"
