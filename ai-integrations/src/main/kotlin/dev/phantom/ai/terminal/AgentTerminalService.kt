@@ -32,7 +32,9 @@ import dev.phantom.ai.launch.McpLink
 import dev.phantom.ai.mcp.McpConfigFiles
 import org.jetbrains.annotations.TestOnly
 import java.nio.file.Path
+import java.util.Optional
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
@@ -113,7 +115,9 @@ class AgentTerminalService(private val project: Project) {
     var claimed = false
     store.update(tabId) { s -> if (s.detached) s.copy(detached = false, detachedFrom = null).also { claimed = true } else s }
     if (!claimed) return null
-    val title = PhantomAiBundle.message("terminal.tab", session.kind.command, branchOf(session.worktree) ?: Path.of(session.worktree).fileName?.toString() ?: session.worktree)
+    // the branch read in [liveDetached] off the EDT, when it probed; else read here
+    val branch = if (probed) probedBranches.remove(tabId)?.orElse(null) else branchOf(session.worktree)
+    val title = PhantomAiBundle.message("terminal.tab", session.kind.command, branch ?: Path.of(session.worktree).fileName?.toString() ?: session.worktree)
     try {
       show(title, session.worktree, emptyMap(), "", tabId, dev.phantom.ai.core.AgentIcons.of(session.kind), attach = name, activate = activate)
     } catch (e: Exception) {
@@ -148,8 +152,16 @@ class AgentTerminalService(private val project: Project) {
    * Off the EDT: the tab ids of the sessions that detached from a window of the project at [basePath] and still run in
    * tmux, for [reattachDetached]. Ended ones are dropped; ones tmux could not tell about stay detached.
    */
-  fun liveDetached(basePath: String): List<String> =
-    DetachedSessions.detachedFrom(SessionStore.getInstance().all(), basePath).filter { probe(it) == true }.map { it.tabId }
+  fun liveDetached(basePath: String): List<String> {
+    // one tmux process per session, each waiting up to seconds: asked side by side, not one after another
+    val live = DetachedSessions.detachedFrom(SessionStore.getInstance().all(), basePath).parallelStream()
+      .filter { probe(it) == true }.toList()
+    live.forEach { probedBranches[it.tabId] = Optional.ofNullable(branchOf(it.worktree)) }
+    return live.map { it.tabId }
+  }
+
+  /** Branches [liveDetached] read off the EDT for the tab ids it returned, taken by [reattachDetached]. */
+  private val probedBranches = ConcurrentHashMap<String, Optional<String>>()
 
   /**
    * Reattaches, without activating the tool window, the detached sessions [tabIds] that [liveDetached] found running:
