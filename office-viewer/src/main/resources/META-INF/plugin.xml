@@ -1,0 +1,23 @@
+<idea-plugin>
+  <id>dev.phantom.office-viewer</id>
+  <name>Phantom Office Viewer</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.OfficeViewerBundle</resource-bundle>
+  <category>Other Tools</category>
+  <description><![CDATA[
+  Opens Word, Excel and PowerPoint files read-only in an editor tab: spreadsheets (xlsx, xls) as one table per sheet
+  with values formatted as in Excel, documents (docx, doc) as paragraphs and tables with the images of docx files, and
+  presentations (pptx, ppt) as slide pictures with their text. Files are read with Apache POI in the background; the
+  plugin never saves them.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Office Document" implementationClass="dev.phantom.officeviewer.OfficeFileType" fieldName="INSTANCE"
+              extensions="xlsx;xls;docx;doc;pptx;ppt"/>
+    <fileEditorProvider implementation="dev.phantom.officeviewer.OfficeFileEditorProvider"/>
+  </extensions>
+</idea-plugin>
