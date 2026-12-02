@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.util.io.NioFiles
+import com.intellij.util.concurrency.annotations.RequiresBackgroundThread
 import dev.phantom.ai.core.AccountEntry
 import dev.phantom.ai.core.AgentKind
 import dev.phantom.ai.core.AiNotify
@@ -57,7 +58,8 @@ class AccountsService(
    */
   fun signedIn(account: AgentAccount): Boolean = login(account) != null
 
-  /** Asks the CLI again about every added account's login (a CLI run each; not on the EDT without progress). */
+  /** Asks the CLI again about every added account's login (a CLI run each, so never on the EDT). */
+  @RequiresBackgroundThread
   fun refreshLogins() {
     logins.clear()
     AgentKind.entries.flatMap { accounts(it) }.forEach { login(it) }
