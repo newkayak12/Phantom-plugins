@@ -2,6 +2,8 @@
 package dev.phantom.ai.accounts
 
 import com.google.gson.JsonElement
+import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.execution.process.CapturingProcessHandler
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.phantom.ai.core.AgentKind
@@ -13,7 +15,6 @@ import dev.phantom.ai.usage.ProcessCodexLauncher
 import dev.phantom.ai.usage.codexRequest
 import java.io.File
 import java.nio.file.Path
-import java.util.concurrent.TimeUnit
 
 /**
  * The login of an account dir: [name] is its email address, "" when logged in without a known address; [identity] tells
@@ -64,18 +65,12 @@ class CliLoginProbe(
 
     /** The output of `claude auth status --json` for the account dir [dir]; null when the CLI fails or hangs. */
     private fun claudeAuthStatus(dir: Path): String? {
-      val pb = ProcessBuilder(executable(SystemDirs.cli(AgentKind.CLAUDE)), "auth", "status", "--json")
-        .redirectError(ProcessBuilder.Redirect.DISCARD)
-      pb.environment()[LaunchCommand.CLAUDE_CONFIG_DIR] = dir.toString()
-      val p = pb.start()
-      try {
-        p.outputStream.close()
-        // The answer is a few hundred bytes, well within the pipe buffer
-        if (!p.waitFor(TIMEOUT_MS, TimeUnit.MILLISECONDS)) return null
-        return p.inputStream.readAllBytes().toString(Charsets.UTF_8)
-      } finally {
-        p.destroyForcibly()
-      }
+      val command = GeneralCommandLine(executable(SystemDirs.cli(AgentKind.CLAUDE)), "auth", "status", "--json")
+        .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+        .withEnvironment(LaunchCommand.CLAUDE_CONFIG_DIR, dir.toString())
+        .withCharset(Charsets.UTF_8)
+      val output = CapturingProcessHandler(command).runProcess(TIMEOUT_MS.toInt())
+      return if (output.isTimeout) null else output.stdout
     }
 
     /** A bare CLI name resolved on PATH and the usual install dirs (an IDE started from the Dock has a short PATH). */
