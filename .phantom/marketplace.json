@@ -1633,28 +1633,6 @@
       ]
     },
     {
-      "id": "org.jetbrains.kotlin",
-      "name": "Support for Kotlin",
-      "category": "Languages",
-      "description": "Kotlin language support: editing, inspections, refactorings, debugging and Gradle Kotlin DSL scripts. IntelliJ's Kotlin plugin (Apache 2.0) built with each Phantom release; not bundled, since Java-only projects never use it. org.jetbrains.kotlin stays its id, so plugins depending on Kotlin keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
-      "descriptionKo": "Kotlin 언어 지원: 편집, 인스펙션, 리팩터링, 디버깅, Gradle Kotlin DSL 스크립트. IntelliJ의 Kotlin 플러그인(Apache 2.0)을 Phantom 릴리스마다 빌드합니다. Java만 쓰는 프로젝트는 쓰지 않으므로 번들하지 않습니다. id는 org.jetbrains.kotlin 그대로라 Kotlin에 의존하는 플러그인이 계속 동작합니다. Phantom이 IntelliJ Community 소스에서 빌드했으며 JetBrains가 배포하지 않습니다.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detect": [
-        "org.jetbrains.kotlin:kotlin-stdlib"
-      ],
-      "detectFiles": [
-        "build.gradle.kts",
-        "settings.gradle.kts"
-      ],
-      "version": "262.261130.0-IJ",
-      "vendor": "Phantom",
-      "since": "262.261130",
-      "until": "262.*",
-      "download": "kotlin-262.261130/Kotlin-262.261130.zip"
-    },
-    {
       "id": "org.jetbrains.idea.maven",
       "name": "Support for Apache Maven",
       "category": "Build Tools",
@@ -1671,6 +1649,27 @@
       "since": "262.261130",
       "until": "262.*",
       "download": "maven-262.261130/Maven-262.261130.zip"
+    },
+    {
+      "id": "org.jetbrains.kotlin",
+      "name": "Support for Kotlin",
+      "category": "Languages",
+      "description": "Kotlin language support: editing, inspections, refactorings, debugging and Gradle Kotlin DSL scripts. IntelliJ's Kotlin plugin (Apache 2.0) built with each Phantom release; not bundled, since Java-only projects never use it. org.jetbrains.kotlin stays its id, so plugins depending on Kotlin keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detect": [
+        "org.jetbrains.kotlin:kotlin-stdlib"
+      ],
+      "detectFiles": [
+        "build.gradle.kts",
+        "settings.gradle.kts"
+      ],
+      "version": "262.261202.0-IJ",
+      "vendor": "Phantom",
+      "since": "262.261202",
+      "until": "262.*",
+      "download": "kotlin-262.261202/Kotlin-262.261202.zip"
     }
   ]
 }
