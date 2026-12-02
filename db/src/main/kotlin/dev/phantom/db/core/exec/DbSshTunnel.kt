@@ -1,8 +1,6 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.db.core.exec
 
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
@@ -11,6 +9,7 @@ import dev.phantom.db.core.DbDataSource
 import dev.phantom.db.core.DbSshAuth
 import dev.phantom.db.core.PhantomDbBundle
 import dev.phantom.db.core.ui.DbPasswordPrompt
+import dev.phantom.db.core.ui.invokeAndWaitOnEdt
 import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.common.Buffer
@@ -209,10 +208,10 @@ class DbSshTunnelOpener(
 
     private fun askHostKey(project: Project?, host: String, keyType: String, fingerprint: String): Boolean {
       var ok = false
-      ApplicationManager.getApplication().invokeAndWait({
+      invokeAndWaitOnEdt {
         ok = Messages.showYesNoDialog(project, PhantomDbBundle.message("db.ssh.host.key.unknown", host, keyType, fingerprint),
                                       PhantomDbBundle.message("db.ssh.host.key.title"), Messages.getQuestionIcon()) == Messages.YES
-      }, ModalityState.any())
+      }
       return ok
     }
   }
