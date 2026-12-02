@@ -2,7 +2,7 @@
 
 ## 미배포
 
-- 에이전트 터미널을 Ghostty, WezTerm, Kitty, Alacritty, Warp(설치된 것만)나 사용자 지정 명령(`myterm -e {command}`)에서도 열 수 있다. tmux가 있으면 iTerm처럼 분리된 tmux 세션에 붙는다.
+- 에이전트 터미널을 Ghostty, WezTerm, Kitty, Alacritty, Warp(설치된 것만)나 사용자 지정 명령(`myterm -e {command}`)에서도 열 수 있다. tmux가 있으면 iTerm처럼 분리된 tmux 세션에 붙는다. (#241)
 
 ## 0.7.6 (2026-12-02)
 
