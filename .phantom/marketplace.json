@@ -1633,24 +1633,6 @@
       ]
     },
     {
-      "id": "org.jetbrains.idea.maven",
-      "name": "Support for Apache Maven",
-      "category": "Build Tools",
-      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
-      "descriptionKo": "Apache Maven 프로젝트: pom.xml 가져오기와 동기화, Maven 도구 창, 골 실행, pom.xml 편집과 자동완성, 저장소와 인덱스. IntelliJ의 Maven 플러그인(Apache 2.0)을 Phantom 릴리스마다 빌드합니다. Gradle 프로젝트는 쓰지 않으므로 번들하지 않습니다. id는 org.jetbrains.idea.maven 그대로라 Maven에 의존하는 플러그인이 계속 동작합니다. Phantom이 IntelliJ Community 소스에서 빌드했으며 JetBrains가 배포하지 않습니다.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detectFiles": [
-        "pom.xml"
-      ],
-      "version": "262.261130.0",
-      "vendor": "Phantom",
-      "since": "262.261130",
-      "until": "262.*",
-      "download": "maven-262.261130/Maven-262.261130.zip"
-    },
-    {
       "id": "org.jetbrains.kotlin",
       "name": "Support for Kotlin",
       "category": "Languages",
@@ -1670,6 +1652,23 @@
       "since": "262.261202",
       "until": "262.*",
       "download": "kotlin-262.261202/Kotlin-262.261202.zip"
+    },
+    {
+      "id": "org.jetbrains.idea.maven",
+      "name": "Support for Apache Maven",
+      "category": "Build Tools",
+      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detectFiles": [
+        "pom.xml"
+      ],
+      "version": "262.261202.0",
+      "vendor": "Phantom",
+      "since": "262.261202",
+      "until": "262.*",
+      "download": "maven-262.261202/Maven-262.261202.zip"
     }
   ]
 }
