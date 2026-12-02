@@ -20,6 +20,8 @@ import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
+private val YAML_KEY_LINE = Regex("""^("[^"]*"|'[^']*'|[^:#\s][^:#]*?)\s*:(\s|$)(.*)""")
+
 /**
  * The property keys the project's Spring configuration files define, read as text from the root and `config/` folder of
  * every source and resource root (where Spring Boot looks on the classpath). Read when an inspection asks, cached until
@@ -172,7 +174,7 @@ object SpringConfigKeys {
         scalarIndent = -1
       }
       if (trimmed.startsWith("- ") || trimmed == "-") continue
-      val match = Regex("""^("[^"]*"|'[^']*'|[^:#\s][^:#]*?)\s*:(\s|$)(.*)""").find(trimmed) ?: continue
+      val match = YAML_KEY_LINE.find(trimmed) ?: continue
       val key = match.groupValues[1].trim('"', '\'')
       val rest = match.groupValues[3].trim()
       while (stack.isNotEmpty() && stack.last().first >= indent) stack.removeAt(stack.size - 1)

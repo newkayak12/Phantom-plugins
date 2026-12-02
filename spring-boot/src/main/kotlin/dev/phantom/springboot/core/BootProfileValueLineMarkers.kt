@@ -15,6 +15,10 @@ import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import javax.swing.Icon
 
+private val PARENT_KEY = Regex("^([\\w.\\-\\[\\]\"']+):(\\s*(#.*)?)?$")
+private val ANY_KEY = Regex("^([\\w.\\-\"']+):")
+private val PROFILE_NAME = Regex("[A-Za-z0-9_][\\w.-]*")
+
 /**
  * On `spring.profiles.active` / `include` / `default`, `spring.profiles.group.<name>` and
  * `spring.config.activate.on-profile`: the `application-<profile>` files of the profiles the value names.
@@ -68,9 +72,9 @@ class BootProfileValueLineMarkerProvider : LineMarkerProviderDescriptor() {
       val body = line.trim()
       if (body.isEmpty() || body.startsWith("#") || body.startsWith("-")) continue
       val indent = line.length - line.trimStart().length
-      val m = Regex("^([\\w.\\-\\[\\]\"']+):(\\s*(#.*)?)?$").find(body)
+      val m = PARENT_KEY.find(body)
       while (stack.isNotEmpty() && stack.last().first >= indent) stack.removeAt(stack.size - 1)
-      if (m == null) { Regex("^([\\w.\\-\"']+):").find(body)?.let { stack.add(indent to "\u0000") }; continue }
+      if (m == null) { ANY_KEY.find(body)?.let { stack.add(indent to "\u0000") }; continue }
       val key = m.groupValues[1].trim('"', '\'')
       val path = (stack.map { it.second } + key).joinToString(".")
       if ("\u0000" !in path) out.add(ConfigKeyOffsets.Key(ConfigNames.normalize(path), start + indent, ""))
@@ -86,7 +90,7 @@ class BootProfileValueLineMarkerProvider : LineMarkerProviderDescriptor() {
 
     /** Profile names in a value: a comma list, or a profile expression (`prod & !cloud`). */
     fun profileNames(value: String): List<String> =
-      Regex("[A-Za-z0-9_][\\w.-]*").findAll(value).map { it.value }.filter { it != "default" || value.trim() == "default" }.distinct().toList()
+      PROFILE_NAME.findAll(value).map { it.value }.filter { it != "default" || value.trim() == "default" }.distinct().toList()
 
     /** `- a` items under the key that starts at [keyStart], joined with commas. */
     fun listItems(text: CharSequence, keyStart: Int): String {

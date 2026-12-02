@@ -9,6 +9,9 @@ import java.util.Base64
 import java.util.concurrent.CancellationException
 import kotlin.math.*
 
+private val WHITESPACE = "\\s".toRegex()
+private val FLOAT_PREFIX = Regex("""^\s*[+-]?(Infinity|\d+\.?\d*(e[+-]?\d+)?|\.\d+(e[+-]?\d+)?)""", RegexOption.IGNORE_CASE)
+
 object Undefined { override fun toString() = "undefined" }
 object JsNull { override fun toString() = "null" }
 
@@ -676,7 +679,7 @@ internal object Builtins {
     g["decodeURIComponent"] = JsFunction { _, a -> URLDecoder.decode(str(a, 0).replace("+", "%2B"), Charsets.UTF_8) }
     g["btoa"] = JsFunction { _, a -> Base64.getEncoder().encodeToString(str(a, 0).toByteArray(Charsets.ISO_8859_1)) }
     g["atob"] = JsFunction { _, a ->
-      val s = str(a, 0).replace("\\s".toRegex(), "")
+      val s = str(a, 0).replace(WHITESPACE, "")
       String(Base64.getMimeDecoder().decode(s), Charsets.ISO_8859_1)
     }
     g["JSON"] = JsObject().apply {
@@ -726,7 +729,7 @@ internal object Builtins {
   }
 
   private fun parseFloat(s: String): Double {
-    val m = Regex("""^\s*[+-]?(Infinity|\d+\.?\d*(e[+-]?\d+)?|\.\d+(e[+-]?\d+)?)""", RegexOption.IGNORE_CASE).find(s) ?: return Double.NaN
+    val m = FLOAT_PREFIX.find(s) ?: return Double.NaN
     return JsValues.toNumber(m.value)
   }
 

@@ -26,7 +26,6 @@ import org.jetbrains.uast.UField
 import org.jetbrains.uast.UMethod
 import org.jetbrains.uast.UParameter
 import org.jetbrains.uast.getUParentForIdentifier
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.Icon
 
@@ -262,8 +261,6 @@ class EntityAttributeUsagesLineMarkerProvider : LineMarkerProviderDescriptor() {
     private val REPOSITORIES = Key.create<CachedValue<Map<String, List<ScannedRepository>>>>("phantom.jpa.repositoriesByEntity")
     private val KEYWORDS = setOf("where", "join", "left", "inner", "order", "group", "on", "fetch", "having")
     // Built from entity names and aliases, which repeat across queries and scans: compiled once per name.
-    private val ALIAS_PATTERNS = ConcurrentHashMap<String, Regex>()
-    private val ATTRIBUTE_PATTERNS = ConcurrentHashMap<String, Regex>()
 
     @TestOnly
     val repositoryScans: AtomicInteger = AtomicInteger()
@@ -310,6 +307,9 @@ class EntityAttributeUsagesLineMarkerProvider : LineMarkerProviderDescriptor() {
       val result = LinkedHashMap<String, MutableSet<PsiMethod>>()
       val entityName = JpaModel.entityName(entity) ?: entity.name ?: return emptyMap()
       val key = entity.qualifiedName ?: entity.name ?: return emptyMap()
+      // Compiled once per computation instead of kept in a static map, which grew with every entity name and alias seen.
+      val aliasPattern = aliasPattern(entityName)
+      val attributePatterns = HashMap<String, Regex>()
       for (repository in repositoriesByEntity(entity.project)[key].orEmpty()) {
         if (!repository.entity.isEquivalentTo(entity)) continue
         for (scanned in repository.methods) {
@@ -323,9 +323,9 @@ class EntityAttributeUsagesLineMarkerProvider : LineMarkerProviderDescriptor() {
           }
           val text = scanned.jpql ?: continue
           // `from User u` / `join u.orders o`: only aliases of this entity count
-          val aliases = aliasPattern(entityName).findAll(text).map { it.groupValues[1] }.filter { it.lowercase() !in KEYWORDS }.toSet()
+          val aliases = aliasPattern.findAll(text).map { it.groupValues[1] }.filter { it.lowercase() !in KEYWORDS }.toSet()
           for (alias in aliases) {
-            for (m in attributePattern(alias).findAll(text)) {
+            for (m in attributePatterns.getOrPut(alias) { attributePattern(alias) }.findAll(text)) {
               val attribute = m.groupValues[1]
               if (JpaModel.attribute(entity, attribute) != null) result.getOrPut(attribute) { LinkedHashSet() }.add(method)
             }
@@ -335,12 +335,9 @@ class EntityAttributeUsagesLineMarkerProvider : LineMarkerProviderDescriptor() {
       return result.mapValues { it.value.sortedBy { m -> m.name } }
     }
 
-    private fun aliasPattern(entityName: String): Regex = ALIAS_PATTERNS.computeIfAbsent(entityName) {
-      Regex("(?i)\\b(?:from|join)\\s+(?:\\w+\\.)*${Regex.escape(it)}\\s+(?:as\\s+)?(\\w+)")
-    }
+    private fun aliasPattern(entityName: String): Regex =
+      Regex("(?i)\\b(?:from|join)\\s+(?:\\w+\\.)*${Regex.escape(entityName)}\\s+(?:as\\s+)?(\\w+)")
 
-    private fun attributePattern(alias: String): Regex = ATTRIBUTE_PATTERNS.computeIfAbsent(alias) {
-      Regex("(?<![\\w.])${Regex.escape(it)}\\.(\\w+)")
-    }
+    private fun attributePattern(alias: String): Regex = Regex("(?<![\\w.])${Regex.escape(alias)}\\.(\\w+)")
   }
 }

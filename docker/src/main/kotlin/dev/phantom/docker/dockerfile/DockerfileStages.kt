@@ -41,6 +41,24 @@ class DockerfileStageGotoDeclarationHandler : GotoDeclarationHandler {
       Stage(name, at)
     }
 
+    /**
+     * First [image] in [args] not inside a longer image reference: no letter, digit or one of `_./:-` right before or
+     * after it. Searched by hand rather than with a pattern compiled per call.
+     */
+    private fun standaloneIndex(args: String, image: String): Int? {
+      var at = args.indexOf(image)
+      while (at >= 0) {
+        val end = at + image.length
+        val freeBefore = at == 0 || !isImageChar(args[at - 1])
+        val freeAfter = end == args.length || !isImageChar(args[end])
+        if (freeBefore && freeAfter) return at
+        at = args.indexOf(image, at + 1)
+      }
+      return null
+    }
+
+    private fun isImageChar(c: Char): Boolean = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "_./:-"
+
     /** The stage name under [offset] in [instruction], with its range. */
     fun nameAt(instruction: Dockerfile.Instruction, text: CharSequence, offset: Int): Pair<String, TextRange>? =
       names(instruction, text).firstOrNull { (_, range) -> offset >= range.startOffset && offset <= range.endOffset }
@@ -54,7 +72,7 @@ class DockerfileStageGotoDeclarationHandler : GotoDeclarationHandler {
           "COPY", "ADD" -> FROM_FLAG.findAll(args).forEach { add(it.groups[1]!!) }
           "RUN" -> MOUNT_FROM.findAll(args).forEach { add(it.groups[1]!!) }
           "FROM" -> instruction.operands.firstOrNull()?.let { image ->
-            Regex("""(?<![\w./:-])""" + Regex.escape(image) + """(?![\w./:-])""").find(args)?.groups?.get(0)?.let { add(it) }
+            standaloneIndex(args, image)?.let { add(MatchGroup(image, it until it + image.length)) }
           }
         }
       }

@@ -9,6 +9,16 @@ import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 
+private val APPLY_FALSE = Regex("""\bapply\s*\(?\s*false""")
+private val KOTLIN_PLUGIN = Regex("""\bkotlin\s*\(\s*"([\w.\-]+)"\s*\)""")
+private val ID_PLUGIN = Regex("""\bid\s*\(?\s*["']([\w.\-]+)["']""")
+private val PLUGIN_PROPERTY = Regex("""\bplugin\s*[=:]\s*["']([\w.\-]+)["']""")
+private val CATALOG_ALIAS = Regex("""\balias\s*\(\s*libs\.plugins\.([\w.]+)\s*\)""")
+private val ANNOTATION_CALL = Regex("""annotations?\s*\(([^)]*)\)""")
+private val QUOTED_NAME = Regex("""["']([\w.]+)["']""")
+private val CATALOG_ID = Regex("""\bid\s*=\s*"([^"]+)"""")
+private val CATALOG_NOTATION = Regex("""^\s*"([^":]+)(:[^"]*)?"""")
+
 /**
  * What the Kotlin compiler plugins of a module do to JPA classes, read from its Gradle build scripts (and the version
  * catalog behind `alias(libs.plugins.…)`). The `kotlin-jpa` plugin is a no-arg plugin for `@Entity`, `@Embeddable` and
@@ -73,11 +83,11 @@ object KotlinCompilerPlugins {
     val result = HashSet<String>()
     val code = stripComments(script)
     for (line in code.lines()) {
-      if (Regex("""\bapply\s*\(?\s*false""").containsMatchIn(line)) continue
-      Regex("""\bkotlin\s*\(\s*"([\w.\-]+)"\s*\)""").findAll(line).forEach { result.add("org.jetbrains.kotlin." + it.groupValues[1]) }
-      Regex("""\bid\s*\(?\s*["']([\w.\-]+)["']""").findAll(line).forEach { result.add(it.groupValues[1]) }
-      Regex("""\bplugin\s*[=:]\s*["']([\w.\-]+)["']""").findAll(line).forEach { result.add(it.groupValues[1]) }
-      Regex("""\balias\s*\(\s*libs\.plugins\.([\w.]+)\s*\)""").findAll(line).forEach { m ->
+      if (APPLY_FALSE.containsMatchIn(line)) continue
+      KOTLIN_PLUGIN.findAll(line).forEach { result.add("org.jetbrains.kotlin." + it.groupValues[1]) }
+      ID_PLUGIN.findAll(line).forEach { result.add(it.groupValues[1]) }
+      PLUGIN_PROPERTY.findAll(line).forEach { result.add(it.groupValues[1]) }
+      CATALOG_ALIAS.findAll(line).forEach { m ->
         catalog[normalize(m.groupValues[1])]?.let { result.add(it) }
       }
     }
@@ -100,8 +110,8 @@ object KotlinCompilerPlugins {
         i++
       }
       val body = code.substring(bodyStart, i.coerceAtMost(code.length))
-      Regex("""annotations?\s*\(([^)]*)\)""").findAll(body).forEach { call ->
-        Regex("""["']([\w.]+)["']""").findAll(call.groupValues[1]).forEach { result.add(it.groupValues[1]) }
+      ANNOTATION_CALL.findAll(body).forEach { call ->
+        QUOTED_NAME.findAll(call.groupValues[1]).forEach { result.add(it.groupValues[1]) }
       }
     }
     return result
@@ -120,8 +130,8 @@ object KotlinCompilerPlugins {
       if (!inPlugins || '=' !in line) continue
       val key = line.substringBefore('=').trim().trim('"')
       val value = line.substringAfter('=')
-      val id = Regex("""\bid\s*=\s*"([^"]+)"""").find(value)?.groupValues?.get(1)
-               ?: Regex("""^\s*"([^":]+)(:[^"]*)?"""").find(value)?.groupValues?.get(1) ?: continue
+      val id = CATALOG_ID.find(value)?.groupValues?.get(1)
+               ?: CATALOG_NOTATION.find(value)?.groupValues?.get(1) ?: continue
       result[normalize(key)] = id
     }
     return result

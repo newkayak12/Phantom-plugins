@@ -32,6 +32,8 @@ import org.jetbrains.uast.getUParentForIdentifier
 import org.jetbrains.uast.visitor.AbstractUastNonRecursiveVisitor
 import javax.swing.Icon
 
+private val IF_POINTCUT = Regex("""\bif\s*\(""")
+
 /** AspectJ annotation-style aspects, as Spring AOP and AspectJ weaving both read them. */
 object AopModel {
   private const val PACKAGE = "org.aspectj.lang.annotation"
@@ -312,7 +314,7 @@ class AopPointcutMethodInspection : AbstractBaseUastLocalInspectionTool() {
       override fun visitMethod(node: UMethod): Boolean {
         val annotation = node.findAnnotation(AopModel.POINTCUT) ?: return true
         val expression = AopModel.expressionOf(annotation)?.evaluateString().orEmpty()
-        if (Regex("""\bif\s*\(""").containsMatchIn(expression)) return true
+        if (IF_POINTCUT.containsMatchIn(expression)) return true
         val anchor = node.uastAnchor?.sourcePsi ?: return true
         if (node.returnType != com.intellij.psi.PsiTypes.voidType()) {
           holder.registerProblem(anchor, PhantomSpringBundle.message("aop.pointcut.method.not.void"))

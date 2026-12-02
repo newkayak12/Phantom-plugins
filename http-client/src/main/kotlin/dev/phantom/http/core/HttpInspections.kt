@@ -10,6 +10,10 @@ import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.PsiFile
 import org.jetbrains.annotations.NonNls
 
+private val METHOD_WORD = Regex("[A-Za-z][A-Za-z-]*")
+private val NON_SPACE_RUN = Regex("""\S+""")
+private val VARIABLE_REFERENCE = Regex("""\{\{.*?}}""")
+
 /** Checks of `.http` files; each is its own inspection so it can be turned off on its own. */
 abstract class HttpInspection : LocalInspectionTool() {
   override fun isAvailableForFile(file: PsiFile): Boolean = !GhostMode.enabled && super.isAvailableForFile(file)
@@ -50,7 +54,7 @@ class HttpCustomMethodInspection : HttpInspection() {
     if (element !is HttpRequestLine || element.node.findChildByType(HttpTokens.METHOD) != null) return
     val target = element.target ?: return
     val word = firstLineWords(target).takeIf { it.size > 1 }?.first() ?: return
-    if (!word.second.matches(Regex("[A-Za-z][A-Za-z-]*")) || word.second.contains("{{")) return
+    if (!word.second.matches(METHOD_WORD) || word.second.contains("{{")) return
     val upper = word.second.uppercase()
     val key = if (upper in HttpTokens.METHODS) "http.inspection.method.case" else "http.inspection.method.custom"
     holder.report(target, word.first, key, word.second, upper)
@@ -245,11 +249,11 @@ private fun headerValue(header: HttpHeader): String {
 /** Words of the first line of a request target, with their ranges inside it. */
 private fun firstLineWords(target: HttpRequestTarget): List<Pair<TextRange, String>> {
   val firstLine = maskVariableSpaces(target.text).substringBefore('\n')
-  return Regex("""\S+""").findAll(firstLine).map { TextRange(it.range.first, it.range.last + 1) to it.value }.toList()
+  return NON_SPACE_RUN.findAll(firstLine).map { TextRange(it.range.first, it.range.last + 1) to it.value }.toList()
 }
 
 /** `{{ name }}` with its inner spaces replaced, so the reference counts as one word. */
-private fun maskVariableSpaces(text: String): String = Regex("""\{\{.*?}}""").replace(text) { m -> m.value.replace(' ', '_').replace('\t', '_') }
+private fun maskVariableSpaces(text: String): String = VARIABLE_REFERENCE.replace(text) { m -> m.value.replace(' ', '_').replace('\t', '_') }
 
 /** A strict JSON (RFC 8259) syntax check that reports the offset of the first error. */
 object JsonCheck {
