@@ -1,6 +1,8 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.ai.terminal
 
+import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.project.Project
@@ -15,7 +17,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 import javax.swing.BoxLayout
 import javax.swing.JButton
 import javax.swing.JPanel
@@ -95,9 +96,8 @@ class ExternalTerminalStarter(
 
     /** Runs the shell line [line] (tmux new-session -d) in the user's login shell and waits for it, bounded. */
     fun runInBackground(line: String) {
-      val p = ProcessBuilder(Tmux.shellCommand(line)).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
-      p.outputStream.close()
-      if (!p.waitFor(10, TimeUnit.SECONDS)) p.destroyForcibly()
+      val command = GeneralCommandLine(Tmux.shellCommand(line)).withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+      CapturingProcessHandler(command).runProcess(10_000)
     }
 
     internal fun osascript(vararg lines: String) {

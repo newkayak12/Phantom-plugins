@@ -1,13 +1,13 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.cpu
 
+import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.SystemInfo
-import java.io.File
-import java.io.IOException
 import java.lang.management.ManagementFactory
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
@@ -311,32 +311,20 @@ class CpuSampler : Disposable {
     }
 
     /**
-     * Output of [command], or null when it fails or runs longer than [timeoutMs]. The output goes to a temporary file
-     * instead of a pipe: reading a pipe blocks until the process exits, so a hung `ps` would stall the sampling thread forever.
+     * Output of [command], or null when it fails or runs longer than [timeoutMs]. CapturingProcessHandler reads the output
+     * on pooled threads and stops waiting at the timeout, so a hung `ps` cannot stall the sampling thread.
      */
     internal fun runWithTimeout(command: List<String>, timeoutMs: Long): String? {
-      val out = try {
-        File.createTempFile("phantom-cpu-ps", ".txt")
-      }
-      catch (e: IOException) {
-        LOG.debug(e)
-        return null
-      }
       try {
-        val process = ProcessBuilder(command).redirectErrorStream(true).redirectOutput(out).start()
-        if (!process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)) {
-          process.destroyForcibly()
-          return null
-        }
-        return out.readText()
+        val commandLine = GeneralCommandLine(command).withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+          .withRedirectErrorStream(true)
+        val output = CapturingProcessHandler(commandLine).runProcess(timeoutMs.toInt())
+        return if (output.isTimeout) null else output.stdout
       }
       catch (e: Exception) {
         if (e is InterruptedException) Thread.currentThread().interrupt()
         LOG.debug(e)
         return null
-      }
-      finally {
-        out.delete()
       }
     }
   }

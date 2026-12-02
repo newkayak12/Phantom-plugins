@@ -1,6 +1,8 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.ai.terminal
 
+import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.execution.process.CapturingProcessHandler
 import dev.phantom.ai.launch.LaunchCommand.quote
 import org.jetbrains.annotations.TestOnly
 import java.io.File
@@ -39,9 +41,9 @@ object Tmux {
     if (!installing.compareAndSet(false, true)) return
     Thread({
       runCatching {
-        ProcessBuilder(brew, "install", "tmux").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD)
-          .apply { environment()["HOMEBREW_NO_AUTO_UPDATE"] = "1" }
-          .start().apply { outputStream.close(); waitFor(10, TimeUnit.MINUTES) }
+        val command = GeneralCommandLine(brew, "install", "tmux").withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+          .withEnvironment("HOMEBREW_NO_AUTO_UPDATE", "1")
+        CapturingProcessHandler(command).runProcess(TimeUnit.MINUTES.toMillis(10).toInt())
       }
     }, "Phantom AI tmux install").apply { isDaemon = true }.start()
   }
@@ -117,10 +119,8 @@ object Tmux {
 
   /** Exit code of `tmux -L phantom [args]`; null if it failed to run or did not end within 3 seconds (then it is killed). */
   private fun run(tmux: String, vararg args: String): Int? = runCatching {
-    ProcessBuilder(tmux, "-L", SOCKET, *args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().run {
-      outputStream.close()
-      if (waitFor(3, TimeUnit.SECONDS)) exitValue() else null.also { destroyForcibly() }
-    }
+    val command = GeneralCommandLine(tmux, "-L", SOCKET, *args).withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+    CapturingProcessHandler(command).runProcess(3_000).takeUnless { it.isTimeout }?.exitCode
   }.getOrNull()
 
   /** The tmux calls made on agents' sessions after they started; [replaceSessions] fakes them in tests, which need no tmux. */
