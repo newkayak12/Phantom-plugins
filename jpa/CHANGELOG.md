@@ -2,7 +2,7 @@
 
 ## 미배포
 
-- Spring Data MongoDB·Elasticsearch `@Query`의 JSON을 하이라이팅하고, 문서 타입에 없는 필드를 오류로 표시합니다
+- Spring Data MongoDB·Elasticsearch `@Query`의 JSON을 하이라이팅하고, 문서 타입에 없는 필드를 오류로 표시합니다 (#239)
 
 ## 0.7.7 (2026-12-02)
 
