@@ -76,6 +76,8 @@ class AiStateData : BaseState() {
   var dbAllowedSources by list<String>()
   /** Id of the TerminalBackend agent terminals open in; absent = automatic (the IDE's tab with tmux, else the OS terminal). */
   var terminalBackend by string()
+  /** The shell command of the custom terminal backend; {command} is the script to run, {cwd} the agent's directory. */
+  var terminalCommand by string()
   /** The worktree tree's folders, per repository, in the order they were made. */
   var worktreeFolders by list<WorktreeFolderEntry>()
   /** The user chose "Don't Ask Again" on the Ghost Mode suggestion shown when an agent session starts. */

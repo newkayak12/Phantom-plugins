@@ -21,9 +21,9 @@ import javax.swing.BoxLayout
 import javax.swing.JButton
 import javax.swing.JPanel
 
-/** Opens a terminal window outside the IDE that runs [script] (an executable shell script) and returns. */
+/** Opens a terminal window outside the IDE that runs [script] (an executable shell script that changes to [cwd]) and returns. */
 fun interface TerminalOpener {
-  fun open(script: Path)
+  fun open(script: Path, cwd: String)
 }
 
 /**
@@ -41,7 +41,7 @@ class ExternalTerminalStarter(
   override fun start(parent: Disposable, cwd: String, env: Map<String, String>, command: String): StartedTerminal {
     val tmux = tmuxBinary()
     if (tmux == null) {
-      opener.open(script(cwd, env, Tmux.plain(command)))
+      opener.open(script(cwd, env, Tmux.plain(command)), cwd)
       return StartedTerminal(placeholder(null))
     }
     val session = "phantom-" + UUID.randomUUID().toString().take(8)
@@ -51,7 +51,7 @@ class ExternalTerminalStarter(
 
   override fun attach(parent: Disposable, cwd: String, session: String): StartedTerminal {
     val tmux = tmuxBinary() ?: error("tmux is not installed")
-    val open = { opener.open(script(cwd, emptyMap(), Tmux.attach(tmux, session))) }
+    val open = { opener.open(script(cwd, emptyMap(), Tmux.attach(tmux, session)), cwd) }
     open()
     return StartedTerminal(placeholder(open), tmuxSession = session)
   }
@@ -115,7 +115,7 @@ class ITermBackend : TerminalBackend {
   override val id = "iterm"
   override val displayName = "iTerm"
   override fun isAvailable() = SystemInfo.isMac && listOf("/Applications/iTerm.app", System.getProperty("user.home") + "/Applications/iTerm.app").any { File(it).isDirectory }
-  override fun starter(project: Project): TerminalStarter = ExternalTerminalStarter(displayName, TerminalOpener { script ->
+  override fun starter(project: Project): TerminalStarter = ExternalTerminalStarter(displayName, TerminalOpener { script, _ ->
     ExternalTerminalStarter.osascript(
       "tell application \"iTerm\"",
       "activate",
@@ -130,7 +130,7 @@ class OsTerminalBackend : TerminalBackend {
   override val id = TerminalBackends.OS
   override val displayName get() = PhantomAiBundle.message("terminal.backend.os")
   override fun isAvailable() = SystemInfo.isMac || (SystemInfo.isLinux && linuxTerminal() != null)
-  override fun starter(project: Project): TerminalStarter = ExternalTerminalStarter(displayName, TerminalOpener { script ->
+  override fun starter(project: Project): TerminalStarter = ExternalTerminalStarter(displayName, TerminalOpener { script, _ ->
     if (SystemInfo.isMac) {
       // Launch Services runs the script in a new Terminal window: no Apple event, so no Automation permission to ask for
       ProcessBuilder("open", "-a", "Terminal", script.toString()).redirectErrorStream(true)
