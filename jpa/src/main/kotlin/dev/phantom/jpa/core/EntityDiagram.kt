@@ -41,6 +41,8 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.sqrt
 
+private val NON_IDENTIFIER_CHAR = Regex("[^A-Za-z0-9_]")
+
 /** One persistent attribute as the diagram shows it. */
 data class ErAttribute(val name: String, val type: String, val id: Boolean, val relation: String?)
 
@@ -56,7 +58,7 @@ class ErModel(val entities: List<ErEntity>, val relations: List<ErRelation>) {
     for (e in entities) {
       append("    ").append(e.name).append(" {\n")
       for (a in e.attributes.filter { it.relation == null }) {
-        append("        ").append(a.type.replace(Regex("[^A-Za-z0-9_]"), "_")).append(' ').append(a.name)
+        append("        ").append(a.type.replace(NON_IDENTIFIER_CHAR, "_")).append(' ').append(a.name)
         if (a.id) append(" PK")
         append('\n')
       }

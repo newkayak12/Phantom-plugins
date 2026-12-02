@@ -15,6 +15,8 @@ import com.intellij.psi.util.parentsOfType
 import org.jetbrains.uast.UClass
 import org.jetbrains.uast.toUElementOfType
 
+private val ORDER_DONE = Regex("^(.*(?:Asc|Desc))")
+
 /**
  * Completes derived query method names while they are being declared in a repository interface:
  * `findBy` → `findByRestaurantId` → `findByRestaurantIdAnd…`, `…In`, `…OrderBy…Desc`.
@@ -53,7 +55,7 @@ class DerivedQueryCompletionContributor : CompletionContributor() {
     if (orderIndex >= 0) {
       val before = head + predicate.substring(0, orderIndex + "OrderBy".length)
       val rest = predicate.substring(orderIndex + "OrderBy".length)
-      val done = Regex("^(.*(?:Asc|Desc))").find(rest)?.value.orEmpty()
+      val done = ORDER_DONE.find(rest)?.value.orEmpty()
       val current = rest.substring(done.length)
       val base = before + done
       val result = ArrayList<String>()

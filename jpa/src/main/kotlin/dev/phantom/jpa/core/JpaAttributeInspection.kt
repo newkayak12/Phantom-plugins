@@ -27,6 +27,8 @@ import org.jetbrains.uast.UClass
 import org.jetbrains.uast.UField
 import org.jetbrains.uast.visitor.AbstractUastNonRecursiveVisitor
 
+private val COLUMN_ANNOTATION = Regex("""@(?:[\w.]*\.)?Column\b""")
+
 /**
  * Attribute mappings that start but behave differently than they read:
  * - `@Column` on a `@ManyToOne`/`@OneToOne` (the join column is configured with `@JoinColumn`)
@@ -113,7 +115,7 @@ class JpaAttributeInspection : AbstractBaseUastLocalInspectionTool() {
       val document = PsiDocumentManager.getInstance(project).getDocument(file) ?: return
       val start = element.textRange.startOffset
       val text = document.charsSequence
-      val match = Regex("""@(?:[\w.]*\.)?Column\b""").find(text.subSequence(start, element.textRange.endOffset)) ?: return
+      val match = COLUMN_ANNOTATION.find(text.subSequence(start, element.textRange.endOffset)) ?: return
       val nameEnd = start + match.range.last + 1
       document.replaceString(nameEnd - "Column".length, nameEnd, "JoinColumn")
       addImport(file, document)
