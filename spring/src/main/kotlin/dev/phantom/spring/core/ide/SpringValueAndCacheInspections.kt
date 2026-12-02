@@ -17,6 +17,8 @@ import org.jetbrains.annotations.NonNls
 import org.jetbrains.uast.*
 import org.jetbrains.uast.visitor.AbstractUastNonRecursiveVisitor
 
+private val ENVIRONMENT_STYLE_KEY = Regex("[A-Z0-9_]+")
+
 /** Where in an annotation string a part of its value sits, for highlighting just that part. */
 private fun rangeOf(psi: PsiElement, part: String): TextRange? {
   val at = psi.text.indexOf("{$part").takeIf { it >= 0 }?.plus(1) ?: psi.text.indexOf(part).takeIf { it >= 0 } ?: return null
@@ -73,7 +75,7 @@ class SpringValuePlaceholderInspection : AbstractBaseUastLocalInspectionTool() {
     fun isCheckable(key: String): Boolean =
       key.isNotBlank() && !key.contains("\${") && !key.contains("#{") &&
       // environment variable style (JWT_SECRET, HOME) is read from the environment
-      !key.matches(Regex("[A-Z0-9_]+")) && BUILT_IN_PREFIXES.none { key.startsWith(it) }
+      !key.matches(ENVIRONMENT_STYLE_KEY) && BUILT_IN_PREFIXES.none { key.startsWith(it) }
 
     /** The `${…}` placeholders of a value, outermost only; `:` at the top level of one starts its default. */
     fun placeholders(text: String): List<Placeholder> {

@@ -51,6 +51,8 @@ import org.jetbrains.uast.toUElementOfType
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.Icon
 
+private val YAML_KEY = Regex("""^([^:'"]+|'[^']*'|"[^"]*"):(\s+|$)""")
+
 /** Kafka, RabbitMQ and JMS: which strings name a destination, on the sending and on the receiving side. */
 internal enum class Broker(val display: String) { KAFKA("Kafka topic"), RABBIT("RabbitMQ queue"), JMS("JMS destination") }
 
@@ -458,7 +460,7 @@ internal object ConfigPlaceholders {
       val indent = line.length - line.trimStart().length
       val content = line.trim()
       if (content.startsWith("- ")) continue
-      val colon = Regex("""^([^:'"]+|'[^']*'|"[^"]*"):(\s+|$)""").find(content) ?: continue
+      val colon = YAML_KEY.find(content) ?: continue
       val key = colon.groupValues[1].trim().trim('"', '\'')
       while (path.isNotEmpty() && path.last().first >= indent) path.removeAt(path.lastIndex)
       val value = content.substring(colon.range.last + 1).trim()

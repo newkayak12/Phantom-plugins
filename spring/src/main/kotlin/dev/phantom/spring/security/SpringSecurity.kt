@@ -38,6 +38,9 @@ import org.jetbrains.uast.getParentOfType
 import org.jetbrains.uast.getUastParentOfType
 import org.jetbrains.uast.visitor.AbstractUastNonRecursiveVisitor
 
+private val TYPED_WORD = Regex("""(#?)([A-Za-z_]\w*)?$""")
+private val QUOTED_TEXT = Regex("'[^']*'")
+
 internal object SecurityGate {
   private const val MARKER = "org.springframework.security.core.Authentication"
 
@@ -145,7 +148,7 @@ class SpringSecurityCompletionContributor : CompletionContributor() {
           return
         }
         if (MethodSecurity.annotationOf(string) == null) return
-        val word = Regex("""(#?)([A-Za-z_]\w*)?$""").find(typed) ?: return
+        val word = TYPED_WORD.find(typed) ?: return
         val words = result.withPrefixMatcher(word.groupValues[2])
         if (word.groupValues[1] == "#") {
           val method = string.host.getParentOfType<UMethod>() ?: return
@@ -367,7 +370,7 @@ class SecurityBeanReferenceInspection : AbstractBaseUastLocalInspectionTool() {
         val psi = host.psiLanguageInjectionHost
         val valueRange = ElementManipulators.getValueTextRange(psi)
         // blank out quoted text so an e-mail address in a literal is not read as a bean reference
-        val value = valueRange.substring(psi.text).replace(Regex("'[^']*'")) { " ".repeat(it.value.length) }
+        val value = valueRange.substring(psi.text).replace(QUOTED_TEXT) { " ".repeat(it.value.length) }
         for (match in BEAN_REFERENCE.findAll(value)) {
           val name = match.groupValues[1]
           val meant = dev.phantom.spring.core.ide.SpringBeanNameTypos.nearMiss(holder.project, name) ?: continue
