@@ -9,7 +9,7 @@
     {
       "id": "dev.phantom.db",
       "name": "Phantom Database Console",
-      "version": "0.25.20",
+      "version": "0.25.21",
       "source": "db",
       "description": "Connect to MySQL, MariaDB, PostgreSQL, H2, AWS JDBC Wrapper, Redshift, Athena, Oracle, SQL Server, SQLite, ClickHouse, Snowflake or any JDBC driver you add, and run SQL from the editor: highlighting for .sql files, Ctrl+Enter to run the statement at the caret, results in a sortable grid, and a lazily loaded schema tree. Drivers are data you can edit: each is found in the project's own dependencies, the local Gradle/Maven cache or jars you choose, and is downloaded from Maven only when you ask (Download, Test Connection). Nothing runs at startup. A data source in manual-commit mode keeps changes in an open transaction: review them in the Database Changes tool window and commit or roll them back; closing the project asks first. A result from one table with its primary key can be edited in the grid, and Compare With on a schema diffs two schemas and writes the SQL to make them match. SQL in Spring Data `@Query(nativeQuery = true)`, `@NativeQuery` and JdbcTemplate / JdbcClient strings is highlighted and completed like a console. JPA entities are checked against the data source's schema (tables and columns that do not exist, nullable columns mapped to non-null attributes), and @Table / @Column names complete from it. A data source can have a color (as in DataGrip): its consoles and .sql files get it as editor background and tab color, its tree rows and result tabs too. A console or .sql file can run in a chosen schema (catalog in MySQL), which unqualified table names in completion and checks also resolve against. The Database tree groups each schema's tables, views, routines, triggers and sequences in folders, can be filtered by name, and Navigate → Database Object (a Database tab in Search Everywhere) finds loaded tables, views, routines and columns without connecting. A data source can have several consoles (New Console), kept in Scratches and Consoles. In the editor: after JOIN, completion offers the tables a foreign key links to the ones in FROM with their ON clause, and after ON whole join conditions from foreign keys (then by column name); SQL (Phantom) live templates sel, selc, selw, ins, upd, del, crt; Find Usages and Rename of tables, views and columns across .sql files, consoles and SQL strings (and JPA mappings), changing SQL text only, never the database; unknown tables and columns are reported with quick fixes. Connections can go through an SSH tunnel (password, key file or OpenSSH agent; unknown host keys confirmed and added to ~/.ssh/known_hosts) and use SSL (mode, CA, client certificate and key mapped to each driver's properties), set in the SSH/SSL tab. Diagram on a schema or selected tables draws them with their foreign keys (pan, zoom, drag, PNG export); Import Data from CSV on a table maps columns by header and inserts in batches in one transaction; Explain Plan shows the plan as a tree with cost, rows and time and the costliest step highlighted. Results grid: WHERE / ORDER BY fields with column completion and history, header clicks sorting a table on the server, a Value Viewer (JSON, XML, hex, images), Transpose, selection sum/avg/min/max, pinned result tabs, and Copy/Export as TSV, CSV, JSON, SQL INSERT, Markdown or HTML (a whole table streamed to a file). 0.17.0: unreachable routine code, cursor state, routine side effects vs. NO SQL/READS SQL DATA, invalid date/time literals, LOAD DATA paths, too many joins, SQL files without a data source; CREATE TABLE to entity marker. 0.17.1: a data source entry the IDE cannot read is skipped instead of breaking the Database Changes tool window and the JPA schema checks. 0.17.2: no completion right after a number (Enter no longer turns `id = 2` into `id = 2EMAIL`); opening a table no longer logs a read-access error. 0.18.0: as in DataGrip: Make Global keeps a data source (with its passwords) in the IDE for every project; passwords saved Forever, Until restart or Never, read once per IDE run, and asked again when the database refuses them; DataGrip's shortcuts in the tree, editor and grid; grid edits wait as changes until Submit (Cmd/Ctrl+Enter) or Submit and Commit, with Revert Selected and Submit Changes Immediately; Set NULL / Set DEFAULT, Select Row / Column, Edit Filter Criteria; SQL Generator and Copy DDL; data source groups, copy, paste and duplicate; single session mode or a session per console with a session switcher, Sessions and the Services tool window; schema scope and introspection levels. 0.18.1: Add Row and Clone Row in the grid, inserted on Submit; Preview Pending Changes. 0.18.2: dates and times in the grid show as stored and save as typed (east of UTC a TIMESTAMP or TIME showed hours early and a DATE the day before); changed, new and deleted cells are colored until Submit; a row inserted on Submit shows its generated key and defaults, so it can be edited again. 0.19.0: grid changes not yet submitted are asked about (Submit, Discard, Cancel) before the result is replaced or its tab closed; Add Row starts editing the new row and shows unfilled cells as <default>; Run 'file.sql' from the project view and editor tab; Dump to File and Restore from File with mysqldump / mysql and pg_dump / psql (not over SSH); TIMESTAMP fractional seconds show in the grid. 0.19.1: MySQL's DATETIME and TIMESTAMP(n) show their fraction and open the calendar on their value; dump and restore reach localhost over TCP; all data source passwords are kept in one keychain entry, so macOS asks once, not once per data source. 0.20.0: Copy As and the grid's Data Extractor list (used by Copy, Cmd/Ctrl+C) add SQL INSERT Multirow, SQL UPDATE, One-Row, XML and Pretty; Paste of copied rows into the grid fills the cells and adds rows. 0.21.0: Filter by on a cell (=, <>, LIKE, IS NULL, IN) adds to WHERE and runs; Column Statistics; pasted text takes the column's type; Copy Table To copies a table's rows into another schema or data source, creating the table when it is missing. 0.22.0: Full-text Search on a data source or schema finds a text (or number) in every table and opens the matching rows; Export saves Excel (.xlsx) workbooks, a whole table page by page too. 0.23.0: Quick Documentation on tables and columns in SQL; Structure view of SQL files; Run Again and Auto Refresh for query results; Compare Content of two tables, with the SQL that makes one match the other. 0.24.0: a join's result is editable: each cell updates its own table by that table's primary key. 0.24.1: the format picked in the result toolbar's Copy As stays what Copy (Cmd/Ctrl+C) uses, in new results too, and is checked in the list. 0.24.2: Cmd/Ctrl+Enter runs the statement in a console or .sql file again instead of splitting the line, and the Database tree's toolbar and commands no longer hold up the IDE by reading the clipboard. 0.25.0: ERD Design (.erd files kept in git): draw tables and relations, load a schema from a data source, and get CREATE or ALTER SQL against it; the SQL editor underlines misspelled keywords, missing commas, tables and conditions, clauses out of order and unclosed parentheses and quotes as you type, with quick fixes, and marks where a failed statement went wrong; completion by clause (keywords, functions, types, subquery and CTE columns) that opens after a dot and after FROM or JOIN; colors by what a name is (Color Scheme → SQL (Phantom)); parameter info for built-in functions, column names before INSERT values, Expand * to columns, folding, paired quotes, Extend Selection by clause and parentheses, Surround With, Complete Current Statement, and a Code Style page (indent, keyword case); the Database tree's toolbar keeps Add, Refresh, New Console and Data, the rest under More. 0.25.1: Diagram and ERD Design draw tables as cards (header band, key and link icons, types aligned right) on a dotted grid, with relations between the columns they join and a crow's foot on the many side. 0.25.2: SQL that MyBatis Support injects as a whole statement shows syntax errors. 0.25.3: the syntax check is open to MyBatis Support for statements with <choose> and ${}. 0.25.4: Run and Explain take only the statement at the caret when the one above has no ; and consoles open without the Non-Project Files Protection prompt. 0.25.5: the Java and Kotlin part (SQL in strings, JPA entities against the schema) loads in Phantom again. 0.25.6: Cmd/Ctrl+click on a table or column name in SQL selects it in the Database tree also when the tool window was not open yet, and says so when the tree does not show it. 0.25.7: Copy on a Database tree node puts its name on the clipboard, not the node object. 0.25.8: Modify Table shows and edits column comments and has room for long column and index names; changing a MySQL column keeps its comment and AUTO_INCREMENT (MODIFY COLUMN restated the column without them).",
       "descriptionKo": "MySQL, MariaDB, PostgreSQL, H2, AWS JDBC Wrapper, Redshift, Athena, Oracle, SQL Server, SQLite, ClickHouse, Snowflake 또는 직접 추가한 JDBC 드라이버에 연결해 에디터에서 SQL을 실행합니다. .sql 파일 하이라이팅, 캐럿 위치의 문장을 실행하는 Ctrl+Enter, 정렬되는 결과 그리드, 필요할 때 불러오는 스키마 트리를 제공합니다. 드라이버는 고칠 수 있는 데이터입니다. 프로젝트 의존성, 로컬 Gradle/Maven 캐시, 직접 고른 jar에서 찾고, 사용자가 요청할 때만(Download, Test Connection) Maven에서 내려받습니다. 시작할 때 아무것도 실행하지 않습니다. 수동 커밋 모드의 데이터 소스는 변경을 열린 트랜잭션에 두며, Database Changes 도구 창에서 확인하고 커밋하거나 롤백합니다. 프로젝트를 닫을 때는 먼저 묻습니다. 기본 키가 있는 단일 테이블 결과는 그리드에서 편집할 수 있고, 스키마의 Compare With는 두 스키마를 비교해 맞추는 SQL을 만듭니다. Spring Data @Query(nativeQuery = true), @NativeQuery, JdbcTemplate / JdbcClient 문자열 속 SQL도 콘솔처럼 하이라이팅하고 자동완성합니다. JPA 엔티티를 데이터 소스 스키마와 대조해(없는 테이블과 컬럼, non-null 속성에 매핑된 nullable 컬럼) 검사하고, @Table / @Column 이름을 스키마에서 완성합니다. 데이터 소스에 색을 지정하면(DataGrip처럼) 콘솔과 .sql 파일의 에디터 배경과 탭, 트리 행과 결과 탭에 그 색이 쓰입니다. 콘솔이나 .sql 파일을 고른 스키마(MySQL은 카탈로그)에서 실행할 수 있고, 자동완성과 검사도 한정자 없는 테이블 이름을 그 스키마에서 찾습니다. Database 트리는 스키마별 테이블, 뷰, 루틴, 트리거, 시퀀스를 폴더로 묶고 이름으로 거를 수 있으며, Navigate → Database Object(Search Everywhere의 Database 탭)는 연결하지 않고도 불러온 테이블, 뷰, 루틴, 컬럼을 찾습니다. 데이터 소스마다 콘솔을 여러 개(New Console) 두며 Scratches and Consoles에 보관합니다. 에디터에서는 JOIN 뒤에 FROM의 테이블과 외래 키로 이어진 테이블을 ON 절과 함께 제안하고, ON 뒤에는 외래 키(그다음 컬럼 이름)로 만든 조인 조건 전체를 제안합니다. SQL (Phantom) 라이브 템플릿 sel, selc, selw, ins, upd, del, crt를 제공합니다. 테이블, 뷰, 컬럼의 Find Usages와 Rename은 .sql 파일, 콘솔, SQL 문자열(그리고 JPA 매핑)에 걸쳐 동작하며 SQL 텍스트만 바꾸고 데이터베이스는 건드리지 않습니다. 알 수 없는 테이블과 컬럼은 빠른 수정과 함께 보고합니다. 연결은 SSH 터널(비밀번호, 키 파일, OpenSSH 에이전트. 처음 보는 호스트 키는 확인 후 ~/.ssh/known_hosts에 추가)을 거칠 수 있고 SSL(모드, CA, 클라이언트 인증서와 키를 드라이버별 속성으로 매핑)을 쓸 수 있으며, SSH/SSL 탭에서 설정합니다. 스키마나 선택한 테이블의 Diagram은 외래 키와 함께 그리고(이동, 확대, 끌기, PNG 내보내기), 테이블의 Import Data from CSV는 헤더로 컬럼을 맞춰 한 트랜잭션 안에서 묶음으로 넣으며, Explain Plan은 비용, 행 수, 시간을 담은 트리로 보여 주고 가장 비싼 단계를 강조합니다. 결과 그리드: 컬럼 자동완성과 기록이 있는 WHERE / ORDER BY 입력란, 헤더 클릭으로 서버에서 테이블 정렬, Value Viewer(JSON, XML, 16진수, 이미지), Transpose, 선택 영역의 합계/평균/최소/최대, 고정 결과 탭, TSV, CSV, JSON, SQL INSERT, Markdown, HTML로 복사와 내보내기(테이블 전체는 파일로 스트리밍). 0.17.0: 도달할 수 없는 루틴 코드, 커서 상태, NO SQL/READS SQL DATA와 맞지 않는 루틴 부작용, 잘못된 날짜/시간 리터럴, LOAD DATA 경로, 너무 많은 조인, 데이터 소스 없는 SQL 파일 검사, CREATE TABLE에서 엔티티로 가는 마커. 0.17.1: IDE가 읽지 못하는 데이터 소스 항목은 Database Changes 도구 창과 JPA 스키마 검사를 깨뜨리지 않고 건너뜁니다. 0.17.2: 숫자 바로 뒤에서는 자동완성을 띄우지 않습니다(Enter가 더는 id = 2를 id = 2EMAIL로 바꾸지 않음). 테이블을 열 때 읽기 접근 오류를 기록하지 않습니다. 0.18.0: DataGrip처럼, Make Global은 데이터 소스(비밀번호 포함)를 IDE에 두어 모든 프로젝트에서 쓰게 합니다. 비밀번호는 Forever, Until restart, Never로 저장하고 IDE 실행마다 한 번 읽으며 데이터베이스가 거부하면 다시 묻습니다. 트리, 에디터, 그리드에 DataGrip 단축키. 그리드 편집은 Submit(Cmd/Ctrl+Enter)이나 Submit and Commit 전까지 변경으로 대기하며 Revert Selected와 Submit Changes Immediately가 있습니다. Set NULL / Set DEFAULT, Select Row / Column, Edit Filter Criteria, SQL Generator와 Copy DDL, 데이터 소스 그룹과 복사, 붙여넣기, 복제, 단일 세션 모드나 콘솔별 세션과 세션 전환기, Sessions와 Services 도구 창, 스키마 범위와 인트로스펙션 수준. 0.18.1: 그리드의 Add Row와 Clone Row(Submit 때 삽입), Preview Pending Changes. 0.18.2: 그리드의 날짜와 시간이 저장된 그대로 보이고 입력한 그대로 저장됩니다(UTC보다 동쪽에서 TIMESTAMP나 TIME이 몇 시간 이르게, DATE가 하루 전으로 보이던 문제). 바뀐 셀, 새 셀, 지운 셀은 Submit 전까지 색으로 표시되고, Submit으로 삽입한 행은 생성된 키와 기본값을 보여 주어 다시 편집할 수 있습니다. 0.19.0: 결과를 바꾸거나 탭을 닫기 전에 아직 제출하지 않은 그리드 변경을 묻습니다(Submit, Discard, Cancel). Add Row는 새 행 편집을 바로 시작하고 채우지 않은 셀을 default로 표시합니다. 프로젝트 뷰와 에디터 탭에서 file.sql 실행, mysqldump / mysql, pg_dump / psql로 Dump to File과 Restore from File(SSH 경유 제외), 그리드에 TIMESTAMP의 소수 초 표시. 0.19.1: MySQL DATETIME과 TIMESTAMP(n)이 소수부를 보여 주고 달력을 그 값에서 엽니다. 덤프와 복원은 localhost에 TCP로 연결합니다. 모든 데이터 소스 비밀번호를 키체인 항목 하나에 두어 macOS가 데이터 소스마다가 아니라 한 번만 묻습니다. 0.20.0: Copy As와 그리드의 Data Extractor 목록(Copy, Cmd/Ctrl+C가 사용)에 SQL INSERT Multirow, SQL UPDATE, One-Row, XML, Pretty 추가. 복사한 행을 그리드에 붙여넣으면 셀을 채우고 행을 추가합니다. 0.21.0: 셀의 Filter by(=, 같지 않음, LIKE, IS NULL, IN)는 WHERE에 조건을 더해 실행합니다. Column Statistics, 붙여넣은 텍스트는 컬럼 타입을 따릅니다. Copy Table To는 테이블 행을 다른 스키마나 데이터 소스로 복사하고 테이블이 없으면 만듭니다. 0.22.0: 데이터 소스나 스키마의 Full-text Search는 모든 테이블에서 텍스트(또는 숫자)를 찾아 일치하는 행을 엽니다. Export는 Excel(.xlsx) 통합 문서를 저장하며 테이블 전체도 페이지 단위로 저장합니다. 0.23.0: SQL 안 테이블과 컬럼의 Quick Documentation, SQL 파일 Structure 뷰, 쿼리 결과의 Run Again과 Auto Refresh, 두 테이블의 Compare Content와 한쪽을 다른 쪽에 맞추는 SQL. 0.24.0: 조인 결과를 편집할 수 있습니다. 각 셀은 그 테이블의 기본 키로 자기 테이블을 갱신합니다. 0.24.1: 결과 툴바의 Copy As에서 고른 형식이 새 결과에서도 Copy(Cmd/Ctrl+C)에 계속 쓰이고 목록에 체크로 표시됩니다. 0.24.2: Cmd/Ctrl+Enter가 콘솔이나 .sql 파일에서 줄을 나누지 않고 문장을 다시 실행하며, Database 트리의 툴바와 명령이 클립보드를 읽느라 IDE를 멈추지 않습니다. 0.25.0: ERD Design(git에 두는 .erd 파일): 테이블과 관계를 그리고, 데이터 소스에서 스키마를 불러오고, 그에 대한 CREATE나 ALTER SQL을 만듭니다. SQL 에디터는 입력하는 동안 철자가 틀린 키워드, 빠진 쉼표, 테이블과 조건, 순서가 틀린 절, 닫히지 않은 괄호와 따옴표에 밑줄을 긋고 빠른 수정을 제공하며, 실패한 문장의 오류 위치를 표시합니다. 절에 맞춘 자동완성(키워드, 함수, 타입, 서브쿼리와 CTE 컬럼)이 점 뒤와 FROM, JOIN 뒤에서 열립니다. 이름의 종류별 색(Color Scheme → SQL (Phantom)), 내장 함수의 파라미터 정보, INSERT 값 앞의 컬럼 이름, * 를 컬럼으로 펼치기, 접기, 따옴표 짝, 절과 괄호 단위 Extend Selection, Surround With, Complete Current Statement, Code Style 페이지(들여쓰기, 키워드 대소문자). Database 트리 툴바에는 Add, Refresh, New Console, Data만 두고 나머지는 More 아래로 옮겼습니다. 0.25.1: Diagram과 ERD Design이 테이블을 카드(헤더 띠, 키와 링크 아이콘, 오른쪽 정렬 타입)로 점 격자 위에 그리고, 관계는 조인하는 컬럼끼리 잇고 다(多) 쪽에 까마귀 발을 그립니다. 0.25.2: MyBatis Support가 문장 전체로 주입한 SQL의 문법 오류를 보여 줍니다. 0.25.3: choose 태그와 ${}가 있는 문장도 MyBatis Support가 문법 검사를 쓸 수 있습니다. 0.25.4: 바로 위 문장에 ;가 없을 때 Run과 Explain은 캐럿 위치의 문장만 실행하고, 콘솔은 Non-Project Files Protection 확인 없이 열립니다. 0.25.5: Java와 Kotlin 부분(문자열 속 SQL, 스키마 대비 JPA 엔티티 검사)이 Phantom에서 다시 로드됩니다. 0.25.6: SQL의 테이블이나 컬럼 이름을 Cmd/Ctrl+클릭하면 도구 창이 아직 열리지 않았어도 Database 트리에서 선택하고, 트리에 없으면 그렇다고 알립니다. 0.25.7: Database 트리 노드의 Copy는 노드 객체가 아니라 이름을 클립보드에 넣습니다. 0.25.8: Modify Table이 컬럼 주석을 보여 주고 편집하며 긴 컬럼과 인덱스 이름이 들어갈 공간이 있습니다. MySQL 컬럼을 바꿀 때 주석과 AUTO_INCREMENT를 유지합니다(MODIFY COLUMN이 이를 빼고 컬럼을 다시 정의하던 문제).",
@@ -21,7 +21,7 @@
         "com.intellij.modules.lang",
         "intellij.grid.core.plugin"
       ],
-      "download": "db-0.25.20/db-0.25.20.zip",
+      "download": "db-0.25.21/db-0.25.21.zip",
       "detect": [
         "com.mysql:mysql-connector-j",
         "mysql:mysql-connector-java",
@@ -44,7 +44,7 @@
     {
       "id": "dev.phantom.spring",
       "name": "Support for Spring",
-      "version": "0.9.11",
+      "version": "0.9.12",
       "source": "spring",
       "description": "Spring support for Java and Kotlin: bean injection navigation in both directions, an autowiring inspection, correct unused analysis for Spring-managed code, Spring MVC handlers for the Endpoints tool window, Spring Security path and expression support, and Kafka/RabbitMQ/JMS sender-receiver navigation. 0.4.0: proxy pitfalls (self-invocation of @Transactional/@Cacheable/@Async, private/final/static proxied methods, Kotlin classes not opened by kotlin-spring), @Scheduled/@Async/@EventListener contracts, field and static injection, duplicate bean names, @Scope values, @Sql paths, @DirtiesContext, publishEvent ↔ listener gutters, @Qualifier/@DependsOn bean name completion and Ctrl+B. Wave 6: @Value placeholders (follows spring.config.import), SpEL syntax, cache names, caching on interfaces, @Qualifier/@DependsOn near-miss names, MVC path variables, endpoint and AOP advice gutters, method security not enabled, pointcut syntax. Wave 7: @Cacheable+@CachePut, abstract beans, @Value literal types, @Bean method shape, scan packages, AspectJ autoproxy, @Autowired outside beans, resource locations, @TestBean factories, @Around/pointcut/argNames/@DeclareParents, Security debug/self-invocation/bean refs. Wave 8: @Bean init/destroy methods, @Lookup, Resource @Value, @Profile expressions and unknown profiles, bean name convention, argNames bindings; cache, @Scheduled and @Import gutters. Waves 9-10: @Transactional/@Async, component scan and advised-method gutters; Spring 7 API versioning checks; HTTP header and media type typos; broken @Value placeholders; JDK proxy injection. Wave 11: test transaction pitfalls, @Value with @Qualifier/@Resource, removed @Required, @Qualifier bean type, ROLE_ prefix misuse.",
       "descriptionKo": "Java와 Kotlin을 위한 Spring 지원입니다. 빈 주입을 양방향으로 탐색하고, 자동 주입 검사, Spring이 관리하는 코드의 올바른 미사용 분석, Endpoints 도구 창에 Spring MVC 핸들러, Spring Security 경로와 표현식 지원, Kafka/RabbitMQ/JMS 송신자와 수신자 사이 이동을 제공합니다. 0.4.0: 프록시 함정(@Transactional/@Cacheable/@Async 자기 호출, 프록시되는 private/final/static 메서드, kotlin-spring이 열지 않은 Kotlin 클래스), @Scheduled/@Async/@EventListener 규약, 필드와 static 주입, 중복 빈 이름, @Scope 값, @Sql 경로, @DirtiesContext, publishEvent와 리스너 사이 거터, @Qualifier/@DependsOn 빈 이름 자동완성과 Ctrl+B. Wave 6: @Value 플레이스홀더(spring.config.import를 따라감), SpEL 문법, 캐시 이름, 인터페이스에 붙은 캐싱, @Qualifier/@DependsOn의 비슷하지만 틀린 이름, MVC 경로 변수, 엔드포인트와 AOP advice 거터, 활성화되지 않은 메서드 보안, pointcut 문법. Wave 7: @Cacheable과 @CachePut 동시 사용, 추상 빈, @Value 리터럴 타입, @Bean 메서드 형태, 스캔 패키지, AspectJ 자동 프록시, 빈 밖의 @Autowired, 리소스 위치, @TestBean 팩토리, @Around/pointcut/argNames/@DeclareParents, Security 디버그/자기 호출/빈 참조. Wave 8: @Bean init/destroy 메서드, @Lookup, Resource @Value, @Profile 표현식과 알 수 없는 프로필, 빈 이름 규칙, argNames 바인딩, 캐시, @Scheduled, @Import 거터. Waves 9-10: @Transactional/@Async, 컴포넌트 스캔, advice가 적용된 메서드 거터, Spring 7 API 버전 관리 검사, HTTP 헤더와 미디어 타입 오타, 깨진 @Value 플레이스홀더, JDK 프록시 주입. Wave 11: 테스트 트랜잭션 함정, @Qualifier/@Resource와 함께 쓴 @Value, 제거된 @Required, @Qualifier 빈 타입, ROLE_ 접두어 오용.",
@@ -56,7 +56,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "spring-0.9.11/spring-0.9.11.zip",
+      "download": "spring-0.9.12/spring-0.9.12.zip",
       "detect": [
         "org.springframework:spring-context",
         "org.springframework:spring-web",
@@ -66,7 +66,7 @@
     {
       "id": "dev.phantom.spring.boot",
       "name": "Support for Spring Boot",
-      "version": "0.8.8",
+      "version": "0.8.9",
       "source": "spring-boot",
       "description": "Spring Boot support: File → New → Project → Spring Boot generates projects with Spring Initializr, and application*.yml / application*.properties get completion and quick documentation for keys and values, from library metadata and the project's own @ConfigurationProperties, in Java and Kotlin. An Actuator tab beside the console of a running app (health, beans, mappings, environment, polled only while shown; only for modules with spring-boot-starter-actuator), and completion and Ctrl+B for ${...} placeholders in @Value from the project's application.yml/properties and Spring Boot metadata. Wave 7: datasource driver missing, config key <-> @Value/@ConfigurationProperties gutters, spring.config.import files count as config. Wave 8: profile override gutters between application-<profile> and base config, @SpringBootApplication -> config files. Wave 9: @ConditionalOnProperty, @EnableConfigurationProperties, test property, @ConfigurationProperties field and profile value gutters. Wave 11: unread bootstrap.yml, Spring Cloud Stream bindings without a function bean.",
       "descriptionKo": "Spring Boot 지원입니다. File → New → Project → Spring Boot가 Spring Initializr로 프로젝트를 만들고, application*.yml / application*.properties에서 라이브러리 메타데이터와 프로젝트 자체의 @ConfigurationProperties(Java, Kotlin)를 바탕으로 키와 값의 자동완성과 빠른 문서를 제공합니다. 실행 중인 앱 콘솔 옆 Actuator 탭(health, beans, mappings, environment. 보이는 동안만 조회하며 spring-boot-starter-actuator가 있는 모듈에서만), 그리고 @Value의 ${...} 플레이스홀더를 프로젝트 application.yml/properties와 Spring Boot 메타데이터로 자동완성하고 Ctrl+B로 이동합니다. Wave 7: 데이터소스 드라이버 누락, 설정 키와 @Value/@ConfigurationProperties 사이 거터, spring.config.import 파일도 설정으로 인식. Wave 8: application-프로필 설정과 기본 설정 사이 프로필 재정의 거터, @SpringBootApplication에서 설정 파일로 이동. Wave 9: @ConditionalOnProperty, @EnableConfigurationProperties, 테스트 속성, @ConfigurationProperties 필드와 프로필 값 거터. Wave 11: 읽히지 않는 bootstrap.yml, 함수 빈이 없는 Spring Cloud Stream 바인딩.",
@@ -78,7 +78,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "spring-boot-0.8.8/spring-boot-0.8.8.zip",
+      "download": "spring-boot-0.8.9/spring-boot-0.8.9.zip",
       "detect": [
         "org.springframework.boot:spring-boot",
         "org.springframework.boot:spring-boot-autoconfigure"
@@ -87,7 +87,7 @@
     {
       "id": "dev.phantom.jpa",
       "name": "Support for JPA",
-      "version": "0.7.7",
+      "version": "0.7.8",
       "source": "jpa",
       "description": "JPA, Hibernate and Spring Data JPA for Java and Kotlin: JPQL in @Query with completion and errors, derived query method checks, a @Modifying check, entity mapping checks, and repository/entity gutter navigation. An Entity Diagram tool window: entities, columns and relations drawn from the code, copyable as a Mermaid erDiagram. 0.3.0: entity checks (several @Id, no-arg constructor, mappedBy, raw collections, converters), attribute checks (@Column on associations, LAZY on the inverse @OneToOne, @ManyToMany cascade REMOVE, unmapped entity fields, @Enumerated), Kotlin entity checks (kotlin-jpa/all-open, data class, val attributes, read-only collections), Lombok on entities, repository return and parameter types and Pageable. Wave 6: JPQL undeclared aliases and function arity, entity graph attributes, entity listener callback signatures. Wave 7: entity listener usage, named queries, JPQL in createQuery, Kotlin non-null vs nullable columns, Lombok @AllArgsConstructor without no-arg. Wave 9: derived query JPQL gutter, attribute <-> repository methods, @EntityGraph navigation. Wave 11: SQL injection through string-built JDBC/JPA queries, Criteria attribute names (check, completion, Ctrl+B), Jakarta Data repositories, Hibernate @Find, Spring Data JDBC aggregates and mappings.",
       "descriptionKo": "Java와 Kotlin을 위한 JPA, Hibernate, Spring Data JPA 지원입니다. @Query 안 JPQL의 자동완성과 오류, 파생 쿼리 메서드 검사, @Modifying 검사, 엔티티 매핑 검사, 리포지토리와 엔티티 사이 거터 이동을 제공합니다. Entity Diagram 도구 창은 코드에서 엔티티, 컬럼, 관계를 그리고 Mermaid erDiagram으로 복사할 수 있습니다. 0.3.0: 엔티티 검사(여러 개의 @Id, 인자 없는 생성자, mappedBy, 원시 컬렉션, 컨버터), 속성 검사(연관관계의 @Column, 역방향 @OneToOne의 LAZY, @ManyToMany의 cascade REMOVE, 매핑되지 않은 엔티티 필드, @Enumerated), Kotlin 엔티티 검사(kotlin-jpa/all-open, data class, val 속성, 읽기 전용 컬렉션), 엔티티의 Lombok, 리포지토리 반환 및 파라미터 타입과 Pageable. Wave 6: JPQL의 선언되지 않은 별칭과 함수 인자 수, 엔티티 그래프 속성, 엔티티 리스너 콜백 시그니처. Wave 7: 엔티티 리스너 사용, 네임드 쿼리, createQuery 안 JPQL, Kotlin의 non-null과 nullable 컬럼, 인자 없는 생성자 없이 쓴 Lombok @AllArgsConstructor. Wave 9: 파생 쿼리 JPQL 거터, 속성과 리포지토리 메서드 사이 이동, @EntityGraph 이동. Wave 11: 문자열로 만든 JDBC/JPA 쿼리를 통한 SQL 인젝션, Criteria 속성 이름(검사, 자동완성, Ctrl+B), Jakarta Data 리포지토리, Hibernate @Find, Spring Data JDBC 애그리거트와 매핑.",
@@ -99,7 +99,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "jpa-0.7.7/jpa-0.7.7.zip",
+      "download": "jpa-0.7.8/jpa-0.7.8.zip",
       "detect": [
         "org.springframework.data:spring-data-jpa",
         "org.hibernate.orm:hibernate-core",
@@ -199,7 +199,7 @@
     {
       "id": "dev.phantom.profiler",
       "name": "Phantom Profiler",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "source": "profiler",
       "description": "CPU and allocation profiling for Java and Kotlin with Java Flight Recorder: a Profile action next to Run and Debug, a Profiler tool window that records any running JVM, and a .jfr viewer with flame graph, call tree, hot methods, allocations and GC summary. Profile also works on Gradle run configurations: tests run by Gradle and applications delegated to Gradle, one recording per forked JVM.",
       "descriptionKo": "Java Flight Recorder로 Java와 Kotlin의 CPU와 메모리 할당을 프로파일링합니다. Run, Debug 옆의 Profile 동작, 실행 중인 아무 JVM이나 기록하는 Profiler 도구 창, 플레임 그래프, 호출 트리, 핫 메서드, 할당, GC 요약을 보여 주는 .jfr 뷰어를 제공합니다. Profile은 Gradle 실행 구성에서도 동작합니다. Gradle로 실행하는 테스트와 Gradle에 맡긴 애플리케이션을 포크된 JVM마다 하나씩 기록합니다.",
@@ -211,12 +211,12 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "profiler-0.2.4/profiler-0.2.4.zip"
+      "download": "profiler-0.2.5/profiler-0.2.5.zip"
     },
     {
       "id": "dev.phantom.docker",
       "name": "Support for Docker",
-      "version": "0.6.5",
+      "version": "0.6.6",
       "source": "docker",
       "description": "Docker Compose through the docker CLI: run icons on compose services, a Docker Compose run configuration shown in Services, and a Docker tool window listing containers by compose project with start, stop, restart, remove, logs and compose down. Polls only while open. 0.2.0: Compose checks (unknown keys and values, undefined services/networks/volumes with Ctrl+B and completion, missing image, unquoted base-60 ports, duplicate container names) and Dockerfile checks (continuations, argument counts, exec form, heredocs, stages, COPY/ADD paths). Wave 7: Compose pull_policy and network_mode values. Wave 8: Compose build -> Dockerfile and depends_on gutters, Dockerfile stage Ctrl+B. Wave 10: COPY/ADD here-documents BuildKit rejects. Wave 11: FROM ... AS stage to its usages marker.",
       "descriptionKo": "docker CLI로 Docker Compose를 다룹니다. compose 서비스의 실행 아이콘, Services에 보이는 Docker Compose 실행 구성, compose 프로젝트별로 컨테이너를 나열하고 시작, 중지, 재시작, 삭제, 로그, compose down을 하는 Docker 도구 창을 제공합니다. 열려 있는 동안만 조회합니다. 0.2.0: Compose 검사(알 수 없는 키와 값, Ctrl+B와 자동완성이 되는 정의되지 않은 서비스/네트워크/볼륨, 빠진 이미지, 따옴표 없는 60진수 포트, 중복된 컨테이너 이름)와 Dockerfile 검사(줄 이음, 인자 수, exec 형식, heredoc, 스테이지, COPY/ADD 경로). Wave 7: Compose pull_policy와 network_mode 값. Wave 8: Compose build에서 Dockerfile로, depends_on 거터, Dockerfile 스테이지 Ctrl+B. Wave 10: BuildKit이 거부하는 COPY/ADD here-document. Wave 11: FROM ... AS 스테이지에서 사용처로 가는 마커.",
@@ -228,7 +228,7 @@
         "com.intellij.modules.lang",
         "org.jetbrains.plugins.yaml"
       ],
-      "download": "docker-0.6.5/docker-0.6.5.zip",
+      "download": "docker-0.6.6/docker-0.6.6.zip",
       "detectFiles": [
         "compose.yaml",
         "compose.yml",
@@ -395,7 +395,7 @@
     {
       "id": "dev.phantom.http",
       "name": "Phantom HTTP Client",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "source": "http-client",
       "description": "HTTP requests in .http / .rest files, run from the editor: file and http-client.env.json environment variables, import and run lines to reuse requests from other files, a run gutter per request plus Run All, checks for common mistakes (broken JSON bodies, headers the client can't send, unknown methods, missing ###, broken {{}}, plain http to remote hosts), and a response view with status, headers and a formatted body. Moved out of the Phantom core so it updates like any other plugin. 0.2.0: auth ids from Security.Auths (resolution, Ctrl+B, unknown id and configuration checks), URL scheme and encoding checks.",
       "descriptionKo": "에디터에서 실행하는 .http / .rest 파일의 HTTP 요청입니다. 파일과 http-client.env.json 환경 변수, 다른 파일의 요청을 다시 쓰는 import와 run 줄, 요청마다 실행 거터와 Run All, 흔한 실수 검사(깨진 JSON 본문, 클라이언트가 보낼 수 없는 헤더, 알 수 없는 메서드, 빠진 ###, 깨진 이중 중괄호, 원격 호스트로 가는 평문 http), 상태, 헤더, 정리된 본문을 보여 주는 응답 뷰를 제공합니다. Phantom 코어에서 빠져나와 다른 플러그인처럼 업데이트됩니다. 0.2.0: Security.Auths의 인증 id(해석, Ctrl+B, 알 수 없는 id와 설정 검사), URL 스킴과 인코딩 검사.",
@@ -406,7 +406,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "http-client-0.2.5/http-client-0.2.5.zip",
+      "download": "http-client-0.2.6/http-client-0.2.6.zip",
       "detect": [],
       "detectFiles": [
         "http-client.env.json",
@@ -510,7 +510,7 @@
     {
       "id": "dev.phantom.ai",
       "name": "Phantom AI Integration",
-      "version": "0.7.6",
+      "version": "0.7.7",
       "source": "ai-integrations",
       "description": "Claude Code and Codex next to your projects (0.3.16): a tree of the current project's worktrees and agent sessions beside the agent terminals in one tool window, a board editor tab, an agent dashboard, usage in the status bar and opt-in remote control from another device's browser. Select code in the editor and type an AI command to leave an AI memo (kept in memory only, following its code as lines move), then send the checked memos to a session as one prompt, queued while that session is busy. Agents open files at a line in the editor and read what you are looking at through Phantom's own MCP server, with no setup. A small public API, dev.phantom.ai.api, lets other plugins read sessions (with the subagents each started, since 0.3.1, and what each is doing right now, since 0.3.8) and worktrees and focus or start a session. Agents keep running in tmux when their project window closes and reattach when it reopens. Needs Phantom Workspaces. 0.3.22: agents read one declaration (read_symbol), replace one or insert next to it (replace_symbol, insert_code) as undoable IDE edits, and read the end of a Run console filtered by a pattern (get_run_output). 0.3.23: with Phantom Database Console, agents list its data sources, tables and columns and run read-only queries (list_databases, list_tables, describe_table, query_database); passwords stay in Phantom. 0.3.24: agent teams, detached-session reattach, the hook server and Remote Control wait until they are needed. 0.3.25: agents draft changes with draft_sql, which writes the SQL into the data source's console in the editor and never runs it; reads stay read-only and rolled back. 0.7.0: needs Phantom Local Shared Index, which answers find_symbol, find_usages, file_outline and get_file_problems and adds search_text (text through Find in Files, with the lines around each match).",
       "descriptionKo": "프로젝트 옆의 Claude Code와 Codex입니다(0.3.16). 한 도구 창에서 에이전트 터미널 옆에 현재 프로젝트의 워크트리와 에이전트 세션 트리, 보드 에디터 탭, 에이전트 대시보드, 상태 표시줄의 사용량, 다른 기기 브라우저에서 쓰는 선택형 원격 제어를 제공합니다. 에디터에서 코드를 고르고 AI 명령을 입력하면 AI 메모가 남고(메모리에만 두며 줄이 움직이면 코드를 따라감), 체크한 메모를 한 프롬프트로 세션에 보냅니다. 세션이 바쁘면 대기열에 넣습니다. 에이전트는 Phantom 자체 MCP 서버로, 설정 없이 에디터에서 파일을 특정 줄로 열고 사용자가 보고 있는 것을 읽습니다. 작은 공개 API dev.phantom.ai.api로 다른 플러그인이 세션(0.3.1부터 각 세션이 시작한 서브에이전트, 0.3.8부터 지금 하는 일 포함)과 워크트리를 읽고 세션에 포커스하거나 시작할 수 있습니다. 프로젝트 창을 닫아도 에이전트는 tmux에서 계속 돌고, 다시 열면 다시 붙습니다. Phantom Workspaces가 필요합니다. 0.3.22: 에이전트가 선언 하나를 읽고(read_symbol), 바꾸거나 그 옆에 넣으며(replace_symbol, insert_code) 되돌릴 수 있는 IDE 편집으로 처리하고, Run 콘솔 끝부분을 패턴으로 걸러 읽습니다(get_run_output). 0.3.23: Phantom Database Console이 있으면 에이전트가 데이터 소스, 테이블, 컬럼을 나열하고 읽기 전용 쿼리를 실행합니다(list_databases, list_tables, describe_table, query_database). 비밀번호는 Phantom 안에 남습니다. 0.3.24: 에이전트 팀, 분리된 세션 다시 붙기, 훅 서버, Remote Control은 필요할 때까지 기다립니다. 0.3.25: 에이전트가 draft_sql로 변경 초안을 만들면 에디터의 데이터 소스 콘솔에 SQL을 쓰기만 하고 실행하지 않습니다. 읽기는 읽기 전용이며 롤백됩니다. 0.7.0: Phantom Local Shared Index가 필요하며, 이것이 find_symbol, find_usages, file_outline, get_file_problems에 답하고 search_text(Find in Files로 찾은 텍스트와 앞뒤 줄)를 더합니다.",
@@ -526,7 +526,7 @@
         "Git4Idea",
         "org.jetbrains.plugins.github"
       ],
-      "download": "ai-integrations-0.7.6/ai-integrations-0.7.6.zip",
+      "download": "ai-integrations-0.7.7/ai-integrations-0.7.7.zip",
       "versions": [
         {
           "version": "0.6.0",
@@ -704,7 +704,7 @@
     {
       "id": "dev.phantom.office-viewer",
       "name": "Phantom Office Viewer",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "office-viewer",
       "description": "Opens Word, Excel and PowerPoint files (xlsx, xls, docx, doc, pptx, ppt) read-only in an editor tab: one table per sheet with values formatted as in Excel, paragraphs, tables and images of documents, and slide pictures with their text. Read with Apache POI in the background; files are never saved.",
       "descriptionKo": "Word, Excel, PowerPoint 파일(xlsx, xls, docx, doc, pptx, ppt)을 에디터 탭에서 읽기 전용으로 엽니다. 시트마다 Excel과 같은 형식의 표, 문서의 문단·표·이미지, 슬라이드 그림과 텍스트를 보여 줍니다. Apache POI로 백그라운드에서 읽고 파일은 저장하지 않습니다.",
@@ -713,7 +713,7 @@
       "since": "262",
       "until": "262.*",
       "depends": [],
-      "download": "office-viewer-0.1.0/office-viewer-0.1.0.zip",
+      "download": "office-viewer-0.1.1/office-viewer-0.1.1.zip",
       "detect": []
     },
     {
@@ -736,7 +736,7 @@
     {
       "id": "dev.phantom.cpu",
       "name": "Phantom CPU Indicator",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "cpu",
       "description": "CPU use of the IDE and the whole machine in the status bar: a one-minute graph and the current numbers, highlighted while the IDE stays busy. Hover it to see what used the IDE's CPU in the last ten seconds (indexing, Kotlin/Java code analysis, GC, JIT, other), the three busiest processes and a thread dump link. Draws without offscreen images and repaints only on change; per-thread analysis and ps run only while hovered or busy. Replaces krasa.cpu.",
       "descriptionKo": "상태 표시줄에 IDE와 컴퓨터 전체의 CPU 사용량을 보여 줍니다. 1분 그래프와 현재 수치를 표시하며 IDE가 계속 바쁘면 강조합니다. 마우스를 올리면 지난 10초 동안 IDE CPU를 쓴 것(인덱싱, Kotlin/Java 코드 분석, GC, JIT, 기타), 가장 바쁜 프로세스 세 개, 스레드 덤프 링크를 보여 줍니다. 오프스크린 이미지 없이 그리고 바뀔 때만 다시 그립니다. 스레드별 분석과 ps는 마우스를 올렸거나 바쁠 때만 실행합니다. krasa.cpu를 대신합니다.",
@@ -747,7 +747,7 @@
       "depends": [
         "com.intellij.modules.platform"
       ],
-      "download": "cpu-0.1.4/cpu-0.1.4.zip"
+      "download": "cpu-0.1.5/cpu-0.1.5.zip"
     },
     {
       "id": "dev.phantom.logs",
@@ -877,7 +877,7 @@
     {
       "id": "dev.phantom.toml",
       "name": "Phantom TOML",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "toml",
       "description": "TOML files: highlighting, formatting, folding, references, JSON Schema completion and documentation; Gradle version catalogs build on it. Based on the upstream platform's TOML plugin (Apache 2.0); org.toml.lang stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "TOML 파일: 하이라이팅, 포매팅, 접기, 참조, JSON Schema 자동완성과 문서. Gradle 버전 카탈로그가 이것을 바탕으로 합니다. 상위 플랫폼의 TOML 플러그인(Apache 2.0)을 바탕으로 합니다. org.toml.lang는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -888,7 +888,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "toml-0.1.0/toml-0.1.0.zip",
+      "download": "toml-0.1.1/toml-0.1.1.zip",
       "detect": [],
       "aliases": [
         "org.toml.lang"
@@ -897,7 +897,7 @@
     {
       "id": "dev.phantom.yaml",
       "name": "Phantom YAML",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "yaml",
       "description": "YAML files: highlighting, formatting, structure view, anchors and aliases, inspections, and JSON Schema completion, validation and documentation; Phantom's docker, kubernetes, openapi and migrations plugins depend on it. Based on the upstream platform's YAML plugin (Apache 2.0); org.jetbrains.plugins.yaml stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "YAML 파일: 하이라이팅, 포매팅, 구조 뷰, 앵커와 별칭, 인스펙션, JSON Schema 자동완성, 검증, 문서. Phantom의 docker, kubernetes, openapi, migrations 플러그인이 이것에 의존합니다. 상위 플랫폼의 YAML 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.yaml는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -908,7 +908,7 @@
       "depends": [
         "com.intellij.modules.json"
       ],
-      "download": "yaml-0.1.0/yaml-0.1.0.zip",
+      "download": "yaml-0.1.1/yaml-0.1.1.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.plugins.yaml"
@@ -917,7 +917,7 @@
     {
       "id": "dev.phantom.sh",
       "name": "Phantom Shell Script",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "sh",
       "description": "Shell scripts: highlighting, completion, rename, a run configuration, ShellCheck and shfmt, shell blocks in Markdown and the terminal. Based on the upstream platform's Shell Script plugin (Apache 2.0); com.jetbrains.sh stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "셸 스크립트: 하이라이팅, 자동완성, 이름 바꾸기, 실행 구성, ShellCheck와 shfmt, Markdown과 터미널의 셸 블록. 상위 플랫폼의 Shell Script 플러그인(Apache 2.0)을 바탕으로 합니다. com.jetbrains.sh는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -928,7 +928,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "sh-0.1.0/sh-0.1.0.zip",
+      "download": "sh-0.1.1/sh-0.1.1.zip",
       "detect": [],
       "aliases": [
         "com.jetbrains.sh"
@@ -959,7 +959,7 @@
     {
       "id": "dev.phantom.decompiler",
       "name": "Phantom Bytecode Decompiler for Java",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "decompiler",
       "description": "Opening a .class file without sources shows Java source decompiled by Fernflower instead of a stub, with the debugger mapping its lines back; Kotlin's bytecode decompiler builds on it. Based on the upstream platform's Java Bytecode Decompiler plugin (Apache 2.0); org.jetbrains.java.decompiler stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "소스 없는 .class 파일을 열면 스텁 대신 Fernflower가 디컴파일한 Java 소스를 보여 주고, 디버거가 그 줄을 원래 줄에 맞춥니다. Kotlin 바이트코드 디컴파일러가 이것을 바탕으로 합니다. 상위 플랫폼의 Java Bytecode Decompiler 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.java.decompiler는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -970,7 +970,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "decompiler-0.1.2/decompiler-0.1.2.zip",
+      "download": "decompiler-0.1.3/decompiler-0.1.3.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -986,7 +986,7 @@
     {
       "id": "dev.phantom.coverage",
       "name": "Phantom Code Coverage for Java",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "coverage",
       "description": "Run with Coverage for Java run configurations, with the upstream or the JaCoCo runner: the Coverage tool window, line and branch marks in the editor and the Project view, HTML reports and imported reports. Based on the upstream platform's Code Coverage for Java plugin (Apache 2.0); Coverage stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java 실행 구성을 상위 러너나 JaCoCo 러너로 Run with Coverage 합니다. Coverage 도구 창, 에디터와 Project 뷰의 줄과 분기 표시, HTML 보고서와 보고서 가져오기를 제공합니다. 상위 플랫폼의 Code Coverage for Java 플러그인(Apache 2.0)을 바탕으로 합니다. Coverage는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -997,7 +997,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "coverage-0.1.4/coverage-0.1.4.zip",
+      "download": "coverage-0.1.5/coverage-0.1.5.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -1093,7 +1093,7 @@
     {
       "id": "dev.phantom.copyright",
       "name": "Phantom Copyright",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "copyright",
       "description": "Copyright notices: profiles with Velocity templates applied to scopes, per-language comment formatting, Update and Generate Copyright actions, updating on save and before commit, and profiles imported from Gradle; Shell Script, Java, Kotlin and others add their file types through it. Based on the upstream platform's Copyright plugin (Apache 2.0); com.intellij.copyright stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "저작권 표시: 범위에 적용하는 Velocity 템플릿 프로필, 언어별 주석 형식, Update와 Generate Copyright 동작, 저장할 때와 커밋 전 갱신, Gradle에서 가져온 프로필. Shell Script, Java, Kotlin 등이 이것으로 자기 파일 형식을 더합니다. 상위 플랫폼의 Copyright 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.copyright는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1105,7 +1105,7 @@
         "com.intellij.modules.lang",
         "com.intellij.modules.xml"
       ],
-      "download": "copyright-0.1.0/copyright-0.1.0.zip",
+      "download": "copyright-0.1.1/copyright-0.1.1.zip",
       "detect": [],
       "aliases": [
         "com.intellij.copyright"
@@ -1114,7 +1114,7 @@
     {
       "id": "dev.phantom.htmltools",
       "name": "Phantom HTML Tools",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "htmltools",
       "description": "HTML editing: inspections for deprecated tags and attributes, accessibility (missing alt, lang, title, form labels), image sizes and unreachable web links, with quick fixes; Update Image Size, table column actions and cell navigation, Go to Symbol for element ids, Extract Include, and image drag and drop. Based on the upstream platform's HTML Tools plugin (Apache 2.0); HtmlTools stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "HTML 편집: 폐기된 태그와 속성, 접근성(빠진 alt, lang, title, 폼 레이블), 이미지 크기, 도달할 수 없는 웹 링크 인스펙션과 빠른 수정, Update Image Size, 표 열 동작과 셀 이동, 요소 id의 Go to Symbol, Extract Include, 이미지 끌어다 놓기. 상위 플랫폼의 HTML Tools 플러그인(Apache 2.0)을 바탕으로 합니다. HtmlTools는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1125,7 +1125,7 @@
       "depends": [
         "com.intellij.platform.images"
       ],
-      "download": "htmltools-0.1.0/htmltools-0.1.0.zip",
+      "download": "htmltools-0.1.1/htmltools-0.1.1.zip",
       "detect": [],
       "aliases": [
         "HtmlTools"
@@ -1156,7 +1156,7 @@
     {
       "id": "dev.phantom.java-i18n",
       "name": "Phantom Internationalization for Java",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "java-i18n",
       "description": "Java internationalization: inspections for hard-coded strings, unresolved property keys, message format parameters, inconsistent resource bundles and title capitalization; I18nize to move literals into properties files; folding of message calls to their text; references, find usages and rename between Java and properties keys. Based on the upstream platform's Java Internationalization plugin (Apache 2.0); com.intellij.java-i18n stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java 국제화: 하드코딩된 문자열, 해석되지 않는 속성 키, 메시지 형식 파라미터, 일관되지 않은 리소스 번들, 제목 대소문자 인스펙션, 리터럴을 properties 파일로 옮기는 I18nize, 메시지 호출을 텍스트로 접기, Java와 properties 키 사이 참조, 사용처 찾기, 이름 바꾸기. 상위 플랫폼의 Java Internationalization 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.java-i18n는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1168,7 +1168,7 @@
         "com.intellij.java",
         "com.intellij.properties"
       ],
-      "download": "java-i18n-0.1.0/java-i18n-0.1.0.zip",
+      "download": "java-i18n-0.1.1/java-i18n-0.1.1.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -1184,7 +1184,7 @@
     {
       "id": "dev.phantom.terminal",
       "name": "Phantom Terminal",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "source": "terminal",
       "description": "The integrated terminal: Bash, Zsh, Fish, PowerShell and cmd sessions in tabs and split panes, shell integration (command blocks, prompt, working directory tracking), command completion from bundled command specs, clickable file links, and commands that open in the IDE; Shell Script and others build on it. Based on the upstream platform's Terminal plugin (Apache 2.0); org.jetbrains.plugins.terminal stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "통합 터미널: 탭과 분할 창에서 Bash, Zsh, Fish, PowerShell, cmd 세션, 셸 통합(명령 블록, 프롬프트, 작업 디렉터리 추적), 내장 명령 스펙으로 명령 자동완성, 클릭할 수 있는 파일 링크, IDE에서 열리는 명령. Shell Script 등이 이것을 바탕으로 합니다. 상위 플랫폼의 Terminal 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.terminal는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1195,7 +1195,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "terminal-0.3.0/terminal-0.3.0.zip",
+      "download": "terminal-0.3.1/terminal-0.3.1.zip",
       "versions": [
         {
           "version": "0.2.0",
@@ -1233,7 +1233,7 @@
     {
       "id": "dev.phantom.properties",
       "name": "Phantom Properties",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "properties",
       "description": "Properties files: highlighting, formatting, folding, completion, find usages and rename of keys, the Resource Bundle editor, inspections for unused, duplicate, incomplete and unsorted properties, structural search, properties-aware diff and merge, XML properties files and copyright headers; Java I18n, Spring Boot, Grazie, Groovy, Gradle and Maven build on it. Based on the upstream platform's Properties plugin (Apache 2.0); com.intellij.properties stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Properties 파일: 하이라이팅, 포매팅, 접기, 자동완성, 키의 사용처 찾기와 이름 바꾸기, Resource Bundle 에디터, 미사용, 중복, 불완전, 정렬되지 않은 속성 인스펙션, 구조 검색, properties를 이해하는 diff와 병합, XML properties 파일, 저작권 헤더. Java I18n, Spring Boot, Grazie, Groovy, Gradle, Maven이 이것을 바탕으로 합니다. 상위 플랫폼의 Properties 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.properties는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1244,7 +1244,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "properties-0.1.0/properties-0.1.0.zip",
+      "download": "properties-0.1.1/properties-0.1.1.zip",
       "detect": [],
       "aliases": [
         "com.intellij.properties"
@@ -1277,7 +1277,7 @@
     {
       "id": "dev.phantom.repository-search",
       "name": "Phantom Repository Search",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "repository-search",
       "description": "Dependency completion for Apache Maven pom.xml and Gradle build scripts (group, artifact and version suggestions from the local Maven index, Gradle caches and project modules) and the repository search API Maven and Gradle build on; the vendor's Package Search service is never called and no usage statistics are collected. Based on the upstream platform's Repository Search plugin (Apache 2.0); org.jetbrains.idea.reposearch stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Apache Maven pom.xml과 Gradle 빌드 스크립트의 의존성 자동완성(로컬 Maven 인덱스, Gradle 캐시, 프로젝트 모듈에서 그룹, 아티팩트, 버전 제안)과 Maven, Gradle이 바탕으로 하는 저장소 검색 API입니다. 벤더의 Package Search 서비스는 호출하지 않으며 사용 통계를 모으지 않습니다. 상위 플랫폼의 Repository Search 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.idea.reposearch는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1288,7 +1288,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "repository-search-0.1.2/repository-search-0.1.2.zip",
+      "download": "repository-search-0.1.3/repository-search-0.1.3.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.idea.reposearch"
@@ -1297,7 +1297,7 @@
     {
       "id": "dev.phantom.json",
       "name": "Phantom JSON",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "json",
       "description": "JSON, JSON5 and JSON Lines files: highlighting, formatting, folding, structure view, Copy JSON Pointer, and JSON Schema mappings, the schemastore.org catalog, completion, validation, documentation and quick fixes; YAML, TOML, OpenAPI and others build on it. Based on the upstream platform's JSON plugin (Apache 2.0); com.intellij.modules.json stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "JSON, JSON5, JSON Lines 파일: 하이라이팅, 포매팅, 접기, 구조 뷰, Copy JSON Pointer, JSON Schema 매핑, schemastore.org 카탈로그, 자동완성, 검증, 문서, 빠른 수정. YAML, TOML, OpenAPI 등이 이것을 바탕으로 합니다. 상위 플랫폼의 JSON 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.modules.json는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1308,7 +1308,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "json-0.1.2/json-0.1.2.zip",
+      "download": "json-0.1.3/json-0.1.3.zip",
       "detect": [],
       "aliases": [
         "com.intellij.modules.json"
@@ -1414,7 +1414,7 @@
     {
       "id": "dev.phantom.images",
       "name": "Phantom Images",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "images",
       "description": "Image files open in a viewer with zoom, grid, transparency chessboard, thumbnails, Set Background Image, external editor and a scientific view (channels, grayscale, binarize, normalize, rotate); SVG files are XML with a preview and Convert SVG to PNG. Based on the upstream platform's Images plugin (Apache 2.0), without its usage statistics; com.intellij.platform.images stays as an alias, so plugins depending on it (htmltools, markdown, webp and others) keep working. Bundled with Phantom from build 262.261117; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "이미지 파일을 확대, 격자, 투명 체스판, 썸네일, Set Background Image, 외부 에디터, 과학 뷰(채널, 회색조, 이진화, 정규화, 회전)가 있는 뷰어로 엽니다. SVG 파일은 미리보기가 있는 XML로 열리며 Convert SVG to PNG를 제공합니다. 상위 플랫폼의 Images 플러그인(Apache 2.0)을 사용 통계 없이 바탕으로 합니다. com.intellij.platform.images는 별칭으로 남아 있어 이에 의존하는 플러그인(htmltools, markdown, webp 등)이 계속 동작합니다. Phantom 빌드 262.261117부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1425,7 +1425,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "images-0.1.0/images-0.1.0.zip",
+      "download": "images-0.1.1/images-0.1.1.zip",
       "detect": [],
       "aliases": [
         "com.intellij.platform.images"
