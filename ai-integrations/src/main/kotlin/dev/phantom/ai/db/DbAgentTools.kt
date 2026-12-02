@@ -286,7 +286,10 @@ internal object DbRows {
   }
 }
 
-/** On the EDT, over whatever dialog is open: may agents read [ds]? Its results go to the agent's AI provider. */
+/**
+ * On the EDT: may agents read [ds]? Its results go to the agent's AI provider. The MCP thread has no modality, so the
+ * question waits for open modal dialogs to close; ModalityState.any() is meant for reads, not for showing a dialog.
+ */
 private fun askUser(project: Project, ds: DbDataSource): Boolean {
   var answer = false
   ApplicationManager.getApplication().invokeAndWait({
@@ -295,6 +298,6 @@ private fun askUser(project: Project, ds: DbDataSource): Boolean {
       dev.phantom.ai.core.PhantomAiBundle.message("db.consent.title"),
       dev.phantom.ai.core.PhantomAiBundle.message("db.consent.allow"), dev.phantom.ai.core.PhantomAiBundle.message("db.consent.deny"),
       com.intellij.openapi.ui.Messages.getWarningIcon()) == com.intellij.openapi.ui.Messages.YES
-  }, ModalityState.any())
+  }, ModalityState.defaultModalityState())
   return answer
 }
