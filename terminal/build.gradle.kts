@@ -6,7 +6,7 @@ plugins {
   id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-version = "0.3.0"
+version = "0.3.1"
 
 // The Java support modules (phantom.terminal.java.*) moved here from the IDE core. The core of earlier Phantom builds still
 // has them, so an installed zip must not load there
@@ -93,4 +93,4 @@ tasks.withType<PrepareSandboxTask>().configureEach {
 
 // The IDE the tests run in still bundles IntelliJ's Terminal, which claims the id this plugin keeps as an alias
 tasks.prepareTestSandbox {
-  disabledPlugins.add("org.jetbrains.plugins.terminal")}
+  disabledPlugins.add("org.jetbrains.plugins.terminal") }
