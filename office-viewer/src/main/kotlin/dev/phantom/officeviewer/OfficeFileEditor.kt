@@ -62,8 +62,19 @@ class OfficeFileEditor(private val file: VirtualFile) : UserDataHolderBase(), Fi
 
   private fun workbook(workbook: OfficeDocument.Workbook): JComponent {
     val tabs = JBTabbedPane(SwingConstants.BOTTOM)
-    workbook.sheets.forEach { tabs.addTab(it.name, JBScrollPane(table(it.rows))) }
+    workbook.sheets.forEach { tabs.addTab(it.name, sheet(it)) }
     return tabs
+  }
+
+  private fun sheet(sheet: OfficeDocument.Sheet): JComponent {
+    val scroll = JBScrollPane(table(sheet.rows))
+    if (sheet.totalRows <= sheet.rows.size) return scroll
+    val note = JBLabel(OfficeViewerBundle.message("editor.rows.truncated", sheet.rows.size, sheet.totalRows))
+    note.border = JBUI.Borders.empty(4, 8)
+    return JPanel(BorderLayout()).apply {
+      add(note, BorderLayout.NORTH)
+      add(scroll, BorderLayout.CENTER)
+    }
   }
 
   private fun table(rows: List<List<String>>): JBTable {

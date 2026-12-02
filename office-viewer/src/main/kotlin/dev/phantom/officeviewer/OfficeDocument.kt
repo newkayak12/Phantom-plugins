@@ -7,8 +7,11 @@ import java.awt.image.BufferedImage
 sealed interface OfficeDocument {
   data class Workbook(val sheets: List<Sheet>) : OfficeDocument
 
-  /** [rows] hold each cell's value as Excel displays it; short rows are padded to the widest one. */
-  data class Sheet(val name: String, val rows: List<List<String>>)
+  /**
+   * [rows] hold each cell's value as Excel displays it; short rows are padded to the widest one. [totalRows] counts the
+   * sheet's rows before [OfficeParser.MAX_SHEET_ROWS] cut them.
+   */
+  data class Sheet(val name: String, val rows: List<List<String>>, val totalRows: Int = rows.size)
 
   data class TextDocument(val blocks: List<Block>) : OfficeDocument
 
