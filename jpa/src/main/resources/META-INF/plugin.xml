@@ -18,5 +18,6 @@
 
   <content namespace="jetbrains">
     <module name="phantom.jpa.core"/>
+    <module name="phantom.jpa.json"/>
   </content>
 </idea-plugin>
