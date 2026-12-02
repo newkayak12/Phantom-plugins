@@ -85,12 +85,44 @@ jobs:
                   summary.write('Shared build configuration changed: all normally registered plugins are selected; Strings runs in analysis CI. Conditional real-IDE probes are excluded.\n')
           PY
 
-  test:
-    name: Plugin tests (${{ matrix.plugin }})
+  # Every matrix job resolving the IntelliJ platform and Maven dependencies at once gets HTTP 429 from Maven Central
+  # and the JetBrains repositories. This job resolves them once and saves the Gradle cache; the matrix jobs restore
+  # it read-only through the shared cache key below.
+  warmup:
+    name: Resolve plugin dependencies
     needs: detect
     if: needs.detect.outputs.has_plugins == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
+    steps:
+      - uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: false
+      - name: Resolve dependencies of the affected plugins
+        env:
+          MATRIX: ${{ needs.detect.outputs.matrix }}
+        run: |
+          mapfile -t tasks < <(jq -r '.include[].plugin | ":" + . + ":dependencies"' <<< "$MATRIX")
+          ./gradlew --no-configuration-cache -PplatformFromRepository=true \
+            -Porg.gradle.java.installations.paths="$JAVA_HOME" "${tasks[@]}" > /dev/null
+
+  test:
+    name: Plugin tests (${{ matrix.plugin }})
+    needs: [detect, warmup]
+    if: needs.detect.outputs.has_plugins == 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
@@ -103,6 +135,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
       - name: Test affected plugin
         id: tests
         env:
