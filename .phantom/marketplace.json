@@ -1500,7 +1500,8 @@
         "gradlew"
       ],
       "aliases": [
-        "com.intellij.gradle"
+        "com.intellij.gradle",
+        "intellij.gradle"
       ]
     },
     {
@@ -1529,7 +1530,8 @@
       "aliases": [
         "org.jetbrains.plugins.gradle",
         "com.intellij.modules.gradle.java",
-        "org.jetbrains.plugins.gradle.java"
+        "org.jetbrains.plugins.gradle.java",
+        "intellij.gradle.java"
       ]
     },
     {
