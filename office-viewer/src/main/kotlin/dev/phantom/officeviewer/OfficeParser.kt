@@ -23,9 +23,12 @@ object OfficeParser {
   /** Slides are drawn this wide; the height follows the slide's aspect ratio. */
   private const val SLIDE_WIDTH = 960
 
-  fun parse(extension: String, input: InputStream, renderSlides: Boolean = true): OfficeDocument =
+  /** Rows shown per sheet. JBTable keeps every row in memory, so a sheet with a million rows would exhaust the heap. */
+  const val MAX_SHEET_ROWS = 10_000
+
+  fun parse(extension: String, input: InputStream, renderSlides: Boolean = true, maxSheetRows: Int = MAX_SHEET_ROWS): OfficeDocument =
     when (extension.lowercase()) {
-      "xlsx", "xls" -> parseWorkbook(input)
+      "xlsx", "xls" -> parseWorkbook(input, maxSheetRows)
       "docx" -> XWPFDocument(input).use(::parseDocx)
       "doc" -> HWPFDocument(input).use(::parseDoc)
       "pptx" -> XMLSlideShow(input).use { parseSlides(it, renderSlides) }
@@ -33,12 +36,13 @@ object OfficeParser {
       else -> throw IllegalArgumentException("Not an Office extension: $extension")
     }
 
-  private fun parseWorkbook(input: InputStream): OfficeDocument.Workbook = WorkbookFactory.create(input).use { workbook ->
+  private fun parseWorkbook(input: InputStream, maxRows: Int): OfficeDocument.Workbook = WorkbookFactory.create(input).use { workbook ->
     val formatter = DataFormatter()
     val evaluator = workbook.creationHelper.createFormulaEvaluator()
     OfficeDocument.Workbook(
       workbook.map { sheet ->
-        val rows = (0..sheet.lastRowNum).map { index ->
+        val totalRows = sheet.lastRowNum + 1
+        val rows = (0 until totalRows.coerceAtMost(maxRows)).map { index ->
           val row = sheet.getRow(index)
           if (row == null || row.lastCellNum < 0) {
             emptyList()
@@ -47,7 +51,7 @@ object OfficeParser {
           }
         }
         val width = rows.maxOfOrNull { it.size } ?: 0
-        OfficeDocument.Sheet(sheet.sheetName, rows.map { it + List(width - it.size) { "" } })
+        OfficeDocument.Sheet(sheet.sheetName, rows.map { it + List(width - it.size) { "" } }, totalRows)
       },
     )
   }

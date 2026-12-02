@@ -49,6 +49,21 @@ class OfficeParserTest {
 
     assertEquals(listOf("Prices", "Empty"), document.sheets.map { it.name })
     assertEquals(listOf(listOf("Item", "Price", ""), listOf("Tea", "1,234.50", "2469")), document.sheets[0].rows)
+    assertEquals(2, document.sheets[0].totalRows)
+  }
+
+  @Test
+  fun `sheet rows are capped`() {
+    val bytes = XSSFWorkbook().use {
+      val sheet = it.createSheet("Big")
+      repeat(5) { index -> sheet.createRow(index).createCell(0).setCellValue("r$index") }
+      ByteArrayOutputStream().also(it::write).toByteArray()
+    }
+
+    val sheet = (OfficeParser.parse("xlsx", ByteArrayInputStream(bytes), maxSheetRows = 3) as OfficeDocument.Workbook).sheets.single()
+
+    assertEquals(listOf(listOf("r0"), listOf("r1"), listOf("r2")), sheet.rows)
+    assertEquals(5, sheet.totalRows)
   }
 
   @Test
