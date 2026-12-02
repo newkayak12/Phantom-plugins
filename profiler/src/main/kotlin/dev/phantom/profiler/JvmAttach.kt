@@ -1,6 +1,8 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.profiler
 
+import com.intellij.execution.configurations.GeneralCommandLine
+import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
@@ -11,9 +13,7 @@ import com.intellij.psi.search.ProjectScope
 import com.intellij.util.concurrency.AppExecutorUtil
 import java.io.IOException
 import java.nio.file.Path
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import kotlin.io.path.exists
 
 /** A JVM running on this machine, as `jcmd -l` lists it. */
@@ -82,16 +82,14 @@ object JvmAttach {
   }
 
   private fun run(command: List<String>): String {
-    val process = ProcessBuilder(command).redirectErrorStream(true).start()
-    val output = CompletableFuture.supplyAsync({ process.inputStream.readBytes().toString(Charsets.UTF_8) }, AppExecutorUtil.getAppExecutorService())
-    if (!process.waitFor(30, TimeUnit.SECONDS)) {
-      process.destroyForcibly()
-      throw IOException(PhantomProfilerBundle.message("attach.timeout", command.drop(1).joinToString(" ")))
-    }
-    val text = output.get(5, TimeUnit.SECONDS)
+    val commandLine = GeneralCommandLine(command).withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.SYSTEM)
+      .withRedirectErrorStream(true).withCharset(Charsets.UTF_8)
+    val output = CapturingProcessHandler(commandLine).runProcess(30_000)
+    if (output.isTimeout) throw IOException(PhantomProfilerBundle.message("attach.timeout", command.drop(1).joinToString(" ")))
+    val text = output.stdout
     // jcmd reports most failures on stdout with a zero exit code
-    if (process.exitValue() != 0 || text.lineSequence().any { it.startsWith("Could not") || "Exception" in it }) {
-      throw IOException(text.trim().lines().lastOrNull { it.isNotBlank() } ?: "jcmd exited with ${process.exitValue()}")
+    if (output.exitCode != 0 || text.lineSequence().any { it.startsWith("Could not") || "Exception" in it }) {
+      throw IOException(text.trim().lines().lastOrNull { it.isNotBlank() } ?: "jcmd exited with ${output.exitCode}")
     }
     return text
   }
