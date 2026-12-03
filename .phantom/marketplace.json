@@ -575,7 +575,7 @@
     {
       "id": "dev.phantom.workspaces",
       "name": "Phantom Workspaces",
-      "version": "0.7.10",
+      "version": "0.7.11",
       "source": "workspaces",
       "description": "All open projects in one window. With no project open, Home opens as a project window (the upstream platform's non-modal welcome screen, without vendor content); the Projects and Files view, selectable in every project window, lists open and recent projects by repository, worktrees under their main checkout (also ones not opened yet), with × on open ones: click to switch or open as a tab. Only the project in front has a window on screen; projects share size, position, full screen and tool window layout; detach a project or show two side by side from the list's context menu. Closing the last project brings Home back in place. Off in Settings | Advanced Settings | Phantom Workspaces, which returns the modal welcome frame; installing or removing it needs a restart.",
       "descriptionKo": "열린 모든 프로젝트를 한 창에서 봅니다. 열린 프로젝트가 없으면 Home이 프로젝트 창으로 열립니다(상위 플랫폼의 비모달 시작 화면, 벤더 콘텐츠 제외). 모든 프로젝트 창에서 고를 수 있는 Projects and Files 뷰는 열린 프로젝트와 최근 프로젝트를 저장소별로, 워크트리를 메인 체크아웃 아래에(아직 열지 않은 것도) 나열하고 열린 것에는 × 를 붙입니다. 클릭하면 전환하거나 탭으로 엽니다. 앞에 있는 프로젝트만 화면에 창을 가지며, 프로젝트들은 크기, 위치, 전체 화면, 도구 창 배치를 공유합니다. 목록의 컨텍스트 메뉴에서 프로젝트를 떼어 내거나 두 개를 나란히 볼 수 있습니다. 마지막 프로젝트를 닫으면 그 자리에 Home이 돌아옵니다. Settings | Advanced Settings | Phantom Workspaces에서 끄면 모달 시작 창으로 돌아갑니다. 설치와 제거에는 재시작이 필요합니다.",
@@ -586,7 +586,7 @@
       "depends": [
         "com.intellij.modules.platform"
       ],
-      "download": "workspaces-0.7.10/workspaces-0.7.10.zip",
+      "download": "workspaces-0.7.11/workspaces-0.7.11.zip",
       "versions": [
         {
           "version": "0.6.3",
