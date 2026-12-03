@@ -81,4 +81,26 @@ class BookmarksTest : BasePlatformTestCase() {
     runWriteAction { other.delete(this) }
     assertTrue(isStale(gone))
   }
+
+  fun testExportedGroupImportsWithNotes() {
+    myFixture.configureByText("a.txt", "one\ntwo\n")
+    val bookmark = bookmark(1)
+    manager.addGroup("Review", false)!!.add(bookmark, com.intellij.ide.bookmark.BookmarkType.DEFAULT, "look here")
+    val json = exportGroup(project, manager.getGroup("Review")!!)
+    assertTrue(json, json.contains("\"look here\""))
+
+    manager.getGroup("Review")!!.remove()
+    assertNull(manager.getGroup("Review"))
+
+    assertEquals(1, importGroup(project, json))
+    val group = manager.getGroup("Review")!!
+    val imported = group.getBookmarks().single() as LineBookmark
+    assertEquals(1, imported.line)
+    assertEquals(myFixture.file.virtualFile, imported.file)
+    assertEquals("look here", group.getDescription(imported))
+  }
+
+  fun testImportRejectsOtherJson() {
+    assertThrows(IllegalArgumentException::class.java) { importGroup(project, "{\"bookmarks\": []}") }
+  }
 }
