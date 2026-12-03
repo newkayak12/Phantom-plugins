@@ -87,15 +87,18 @@ jobs:
 
   # Every matrix job resolving the IntelliJ platform and Maven dependencies at once gets HTTP 429 from Maven Central
   # and the JetBrains repositories. This job resolves them once and saves the Gradle cache; the matrix jobs restore
-  # it read-only through the shared cache key below.
+  # it read-only through the shared cache key below. The `dependencies` report resolves graphs only, so the init script
+  # also downloads the Kotlin compiler tool classpaths (kotlinBuildToolsApiClasspath and others) that compileKotlin needs.
   warmup:
     name: Resolve plugin dependencies
     needs: detect
     if: needs.detect.outputs.has_plugins == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # The same job instance in every job that shares the cache, so the key does not differ by job name or matrix entry.
     env:
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: plugin-dependencies
     steps:
       - uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0
         with:
@@ -111,8 +114,8 @@ jobs:
         env:
           MATRIX: ${{ needs.detect.outputs.matrix }}
         run: |
-          mapfile -t tasks < <(jq -r '.include[].plugin | ":" + . + ":dependencies"' <<< "$MATRIX")
-          ./gradlew --no-configuration-cache -PplatformFromRepository=true \
+          mapfile -t tasks < <(jq -r '.include[].plugin | ":" + . + ":dependencies", ":" + . + ":resolveKotlinToolClasspaths"' <<< "$MATRIX")
+          ./gradlew --no-configuration-cache -PplatformFromRepository=true -I .github/resolve-kotlin-tool-classpaths.gradle \
             -Porg.gradle.java.installations.paths="$JAVA_HOME" "${tasks[@]}" > /dev/null
 
   test:
@@ -121,10 +124,15 @@ jobs:
     if: needs.detect.outputs.has_plugins == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # The same job instance in every job that shares the cache, so the key does not differ by job name or matrix entry.
     env:
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: plugin-dependencies
     strategy:
       fail-fast: false
+      # A shared build change selects every plugin; fewer jobs at once keeps the downloads missing from the cache under
+      # the repositories' rate limits.
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
     steps:
       - uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v5.0.0

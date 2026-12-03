@@ -38,6 +38,7 @@ jobs:
     # release jobs of one push do not all download the platform and Maven dependencies at once and get HTTP 429.
     env:
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: plugin-dependencies
     outputs:
       tag: ${{ steps.plugin.outputs.tag }}
     steps:
@@ -80,8 +81,8 @@ jobs:
           PLUGIN: ${{ steps.plugin.outputs.dir }}
         run: |
           for attempt in 1 2 3; do
-            ./gradlew --no-configuration-cache -PplatformFromRepository=true \
-              -Porg.gradle.java.installations.paths="$JAVA_HOME" ":$PLUGIN:dependencies" > /dev/null && exit 0
+            ./gradlew --no-configuration-cache -PplatformFromRepository=true -I .github/resolve-kotlin-tool-classpaths.gradle \
+              -Porg.gradle.java.installations.paths="$JAVA_HOME" ":$PLUGIN:dependencies" ":$PLUGIN:resolveKotlinToolClasspaths" > /dev/null && exit 0
             if (( attempt < 3 )); then echo "::warning::dependency resolution failed (attempt $attempt), retrying"; sleep $((attempt * 60)); fi
           done
           exit 1

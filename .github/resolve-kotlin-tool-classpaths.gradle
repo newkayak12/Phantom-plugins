@@ -1,0 +1,18 @@
+// Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
+// Init script for CI (plugin-tests.yml warmup, plugin-release.yml). The `dependencies` report resolves only dependency
+// graphs, not files, and the Kotlin Gradle plugin's compiler tool classpaths are resolved only when compileKotlin runs,
+// so without this every matrix job downloads them itself and many get HTTP 429 at kotlinBuildToolsApiClasspath.
+// They are the same for every plugin, so resolving them here once fills the shared Gradle cache.
+allprojects {
+  tasks.register('resolveKotlinToolClasspaths') {
+    doLast {
+      project.configurations.matching {
+        it.canBeResolved && (it.name.startsWith('kotlinBuildToolsApiClasspath') ||
+          it.name.startsWith('kotlinCompilerPluginClasspath') ||
+          it.name in ['kotlinCompilerClasspath', 'kotlinKlibCommonizerClasspath'])
+      }.each { configuration ->
+        logger.lifecycle("${project.path}: ${configuration.name} (${configuration.files.size()} files)")
+      }
+    }
+  }
+}
