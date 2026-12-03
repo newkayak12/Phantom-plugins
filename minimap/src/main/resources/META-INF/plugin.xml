@@ -1,0 +1,24 @@
+<idea-plugin>
+  <id>dev.phantom.minimap</id>
+  <name>Phantom Minimap</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Editor</category>
+  <idea-version since-build="262"/>
+  <description><![CDATA[
+  A scaled-down picture of the file beside each editor, in the colors of the editor's color scheme, with the visible
+  area marked. Click or drag on it to scroll. Errors, warnings, search results and other marks the editor's scrollbar
+  shows appear along it. Width, side and the largest file it is drawn for are under Settings | Editor | Phantom Minimap.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+  </dependencies>
+
+  <resource-bundle>messages.MinimapBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <editorFactoryListener implementation="dev.phantom.minimap.MinimapEditorListener"/>
+    <applicationConfigurable parentId="editor" id="dev.phantom.minimap" instance="dev.phantom.minimap.MinimapConfigurable"
+                             key="settings.title"/>
+  </extensions>
+</idea-plugin>
