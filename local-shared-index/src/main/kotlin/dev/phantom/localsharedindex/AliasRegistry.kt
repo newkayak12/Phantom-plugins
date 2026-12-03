@@ -118,6 +118,24 @@ internal class IndexAliases {
     AliasRegistry.changed()
   }
 
+  /**
+   * [alias], but only while [donor] is still recorded under [key] (its content or git blob key). Between looking a donor
+   * up and linking to it, the donor can be indexed with other content on another thread; linking then would serve its new
+   * stub tree for this file's text (StubTextInconsistencyException).
+   */
+  fun aliasIfDonor(fileId: Int, donor: Int, key: ByteArray): Boolean {
+    val linked = write {
+      val recorded = keyOfDonor.get(donor)?.contentEquals(key) == true || blobKeyOfDonor.get(donor)?.contentEquals(key) == true
+      if (recorded) link(fileId, donor)
+      recorded
+    }
+    if (linked) {
+      epoch.incrementAndGet()
+      AliasRegistry.changed()
+    }
+    return linked
+  }
+
   // Restoring a saved alias goes through here only: it is no change against the saved list.
   private fun link(fileId: Int, donor: Int) {
     donorOfAlias.put(fileId, donor)
