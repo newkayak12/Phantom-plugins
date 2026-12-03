@@ -151,6 +151,7 @@ class WorktreeTreePanel(
         when {
           e.keyCode == KeyEvent.VK_ENTER -> activateSelected()
           e.keyCode == KeyEvent.VK_F2 -> renameSelected()
+          e.keyCode == KeyEvent.VK_DELETE || e.keyCode == KeyEvent.VK_BACK_SPACE -> removeSelectedSessions()
           // the menu from the keyboard too: the context-menu key or Shift+F10, at the selected row
           e.keyCode == KeyEvent.VK_CONTEXT_MENU || (e.keyCode == KeyEvent.VK_F10 && e.isShiftDown) -> showMenuForSelection()
         }
@@ -352,6 +353,7 @@ class WorktreeTreePanel(
     is SessionRow -> menu(
       PhantomAiBundle.message("action.resume") to (if (actions.canActivate(o.session)) ({ actions.activate(o.session); Unit }) else null),
       PhantomAiBundle.message("sidebar.rename") to { renameSession(o) },
+      PhantomAiBundle.message("sidebar.session.remove") to { removeSelectedSessions() },
     )
     else -> null
   }
@@ -387,6 +389,18 @@ class WorktreeTreePanel(
       is WorktreeNode -> renameWorktree(o)
       is SessionRow -> renameSession(o)
     }
+  }
+
+  @TestOnly internal fun removeSelectedSessionsForTest() = removeSelectedSessions()
+
+  /** Removes every selected session row; asks once when any of them is still running. Other selected rows are left alone. */
+  private fun removeSelectedSessions() {
+    val rows = tree.selectionPaths.orEmpty().mapNotNull { nodeObject(it) as? SessionRow }
+    if (rows.isEmpty()) return
+    val running = rows.count { SessionRemoval.isRunning(it.session) }
+    if (running > 0 && Messages.showYesNoDialog(project, PhantomAiBundle.message("sidebar.session.remove.confirm", running),
+        PhantomAiBundle.message("sidebar.session.remove"), null) != Messages.YES) return
+    SessionRemoval.remove(rows.map { it.session })
   }
 
   private fun showMenuForSelection() {
