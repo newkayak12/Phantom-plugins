@@ -82,6 +82,8 @@ class AiStateData : BaseState() {
   var worktreeFolders by list<WorktreeFolderEntry>()
   /** The user chose "Don't Ask Again" on the Ghost Mode suggestion shown when an agent session starts. */
   var ghostModeDeclined by property(false)
+  /** The user chose "Don't Show Again" on the tmux hint shown when an agent session starts without tmux. */
+  var tmuxHintDeclined by property(false)
 }
 
 /** The user's answer to changing the agents' own config files: not asked yet, allowed, or refused. */

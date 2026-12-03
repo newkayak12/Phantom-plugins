@@ -249,6 +249,7 @@ class AgentTerminalService(private val project: Project) {
       McpConfigFiles.delete(tabId)
     } else {
       GhostModeSuggestion.offer(project)
+      TmuxHint.offer(project)
     }
     return tabId.takeIf { shown }
   }
