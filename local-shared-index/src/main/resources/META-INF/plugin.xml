@@ -26,6 +26,7 @@
   <extensions defaultExtensionNs="com.intellij">
     <fileBasedIndexInfrastructureExtension implementation="dev.phantom.localsharedindex.LocalSharedIndexExtension"/>
     <registryKey key="phantom.localsharedindex.alias" defaultValue="true" description="Phantom Local Shared Index: skip content-only indexes and stubs of files whose content another checkout indexed, answering from that file (prototype)"/>
+    <registryKey key="phantom.localsharedindex.stubs" defaultValue="false" description="Phantom Local Shared Index: reuse stubs from the cache and from other checkouts (off: restored stubs did not always match the text)"/>
     <registryKey key="phantom.localsharedindex.verify.one.in" defaultValue="0" description="Phantom Local Shared Index: recompute every Nth cache hit and compare (0 = off)"/>
     <projectIndexingActivityHistoryListener implementation="dev.phantom.localsharedindex.LocalSharedIndexHistoryListener"/>
     <advancedSetting id="phantom.localsharedindex.max.size.mb" default="2048" bundle="messages.PhantomLocalSharedIndexBundle" groupKey="advanced.settings.phantom.localsharedindex"/>

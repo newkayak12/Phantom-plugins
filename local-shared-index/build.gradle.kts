@@ -32,6 +32,8 @@ dependencies {
 }
 
 tasks.named<Test>("test") {
+  // Stubs reuse is off by default (registry key phantom.localsharedindex.stubs); the tests cover it switched on.
+  systemProperty("phantom.localsharedindex.stubs", "true")
   if (!kotlinBundled) {
     filter {
       excludeTestsMatching("dev.phantom.localsharedindex.LocalSharedIndexAllowlistKotlinTest")
