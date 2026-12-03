@@ -34,6 +34,10 @@ jobs:
     # groovy runs about 7,100 tests, a third of the time in its compiler tests (each starts a JPS build with groovyc or
     # Greclipse); they took 40 minutes on an 8-core Mac and didn't finish in 60 on the runner
     timeout-minutes: 150
+    # Restores the Gradle cache that plugin-tests.yml's warmup job saves on main (read-only on a tag), so the up to three
+    # release jobs of one push do not all download the platform and Maven dependencies at once and get HTTP 429.
+    env:
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: plugin-dependencies
     outputs:
       tag: ${{ steps.plugin.outputs.tag }}
     steps:
@@ -66,6 +70,21 @@ jobs:
           java-version: '25'
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      # Dependencies missing from the cache can still meet HTTP 429; resolving them up to three times with a pause
+      # keeps a rate limit from failing the release, while test failures in the next step are not retried.
+      - name: Resolve dependencies
+        env:
+          PLUGIN: ${{ steps.plugin.outputs.dir }}
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --no-configuration-cache -PplatformFromRepository=true \
+              -Porg.gradle.java.installations.paths="$JAVA_HOME" ":$PLUGIN:dependencies" > /dev/null && exit 0
+            if (( attempt < 3 )); then echo "::warning::dependency resolution failed (attempt $attempt), retrying"; sleep $((attempt * 60)); fi
+          done
+          exit 1
 
       - name: Test and build
         id: tests
