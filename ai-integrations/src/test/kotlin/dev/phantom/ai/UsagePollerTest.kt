@@ -101,4 +101,19 @@ class UsagePollerTest {
     assertEquals(30.0, p.snapshot.claude!!.session!!.usedPercent, 0.0001)
     assertEquals(7L, p.snapshot.claude!!.updatedAtMs)
   }
+
+  @Test fun codexTimerStopsWithoutCodexSession() {
+    var inUse = true
+    val p = UsagePoller(Fake { null }, { null }, { 0L }, 300, { true }, { inUse }, { false })
+    try {
+      p.startCodexTimer()
+      p.tick()
+      assertTrue("a Codex session keeps the timer", p.isCodexStarted)
+      inUse = false
+      p.tick()
+      assertFalse("the last Codex session ended", p.isCodexStarted)
+    } finally {
+      p.stop()
+    }
+  }
 }

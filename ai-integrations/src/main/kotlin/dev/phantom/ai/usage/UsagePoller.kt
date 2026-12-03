@@ -75,9 +75,15 @@ class UsagePoller(
    * A Codex session exists or the widget was clicked: the Codex timer starts once; no-op in unit-test mode. The first
    * look waits a little: a Codex session that just started is busy.
    */
-  @Synchronized
   fun startCodex() {
-    if (ApplicationManager.getApplication()?.isUnitTestMode != false || task != null) return
+    if (ApplicationManager.getApplication()?.isUnitTestMode != false) return
+    startCodexTimer()
+  }
+
+  /** [startCodex] without the unit-test guard. */
+  @Synchronized
+  internal fun startCodexTimer() {
+    if (task != null) return
     task = AppExecutorUtil.getAppScheduledExecutorService()
       .scheduleWithFixedDelay({ if (!Unloading.inProgress) tick() }, FIRST_LOOK_SECONDS, periodSeconds, TimeUnit.SECONDS)
   }
@@ -122,11 +128,17 @@ class UsagePoller(
 
   /**
    * One timer tick. Each look starts a `codex app-server` process, so none while no IDE window is active, no widget
-   * shows, no Codex session runs or Codex is not installed; the last value stays shown.
+   * shows, no Codex session runs or Codex is not installed; the last value stays shown. With no Codex session left the
+   * timer stops; [UsageStarter] starts it again with the next one.
    */
   fun tick() {
+    if (!codexInUse()) {
+      // checked again under the lock, so a Codex session that started since this look keeps the timer
+      synchronized(this) { if (!codexInUse()) stop() }
+      return
+    }
     if (!active() || listeners.isEmpty()) return
-    if (codexInUse() && codexInstalled()) pollOnce()
+    if (codexInstalled()) pollOnce()
   }
 
   private fun publish() {
