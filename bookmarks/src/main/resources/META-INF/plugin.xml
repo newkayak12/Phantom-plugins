@@ -15,4 +15,27 @@
   <depends>intellij.bookmarks.plugin</depends>
 
   <resource-bundle>messages.BookmarksBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <editorFactoryListener implementation="dev.phantom.bookmarks.NoteInlayEditorListener"/>
+  </extensions>
+
+  <projectListeners>
+    <listener class="dev.phantom.bookmarks.NoteInlayRefresher" topic="com.intellij.ide.bookmark.BookmarksListener"/>
+  </projectListeners>
+
+  <actions resource-bundle="messages.BookmarksBundle">
+    <group id="PhantomBookmarks">
+      <separator/>
+      <action id="PhantomBookmarks.EditNote" class="dev.phantom.bookmarks.EditBookmarkNoteAction">
+        <add-to-group group-id="EditorGutterPopupMenu" anchor="last"/>
+      </action>
+      <action id="PhantomBookmarks.Search" class="dev.phantom.bookmarks.SearchBookmarksAction"/>
+      <action id="PhantomBookmarks.NextInFile" class="dev.phantom.bookmarks.NextBookmarkInFileAction"/>
+      <action id="PhantomBookmarks.PreviousInFile" class="dev.phantom.bookmarks.PreviousBookmarkInFileAction"/>
+      <action id="PhantomBookmarks.NextInProject" class="dev.phantom.bookmarks.NextBookmarkInProjectAction"/>
+      <action id="PhantomBookmarks.PreviousInProject" class="dev.phantom.bookmarks.PreviousBookmarkInProjectAction"/>
+      <add-to-group group-id="Bookmarks" anchor="last"/>
+    </group>
+  </actions>
 </idea-plugin>
