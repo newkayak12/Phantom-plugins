@@ -66,4 +66,13 @@ class WorkspaceListTest {
     assertEquals(rows, WorkspaceList.filtered(rows, "  "))
     assertTrue(WorkspaceList.filtered(rows, "nothing").isEmpty())
   }
+
+  @Test
+  fun `only an open row under the mouse or selected shows its close button`() {
+    val (open, closed) = WorkspaceList.rows(listOf(shop, blog), current = null, userHome = home)
+    assertTrue(WorkspaceList.showsClose(open, hovered = true, selected = false))
+    assertTrue(WorkspaceList.showsClose(open, hovered = false, selected = true))
+    assertFalse(WorkspaceList.showsClose(open, hovered = false, selected = false))
+    assertFalse(WorkspaceList.showsClose(closed, hovered = true, selected = true))
+  }
 }

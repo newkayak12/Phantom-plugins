@@ -75,6 +75,9 @@ object WorkspaceList {
     return if (kept >= 0) kept else shown.indexOfFirst { it.isCurrent }
   }
 
+  /** Whether [row] shows its ×: an open project, under the mouse or selected, as the close button of an editor tab. */
+  fun showsClose(row: WorkspaceRow, hovered: Boolean, selected: Boolean): Boolean = row.isOpen && (hovered || selected)
+
   private fun row(project: KnownProject, indented: Boolean, current: Any?, home: String) = WorkspaceRow(
     path = project.path,
     name = project.name,

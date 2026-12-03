@@ -27,6 +27,7 @@ import com.intellij.ui.SearchTextField
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBList
+import com.intellij.ui.hover.ListHoverListener
 import com.intellij.util.SystemProperties
 import com.intellij.util.concurrency.annotations.RequiresEdt
 import com.intellij.util.ui.JBUI
@@ -37,6 +38,7 @@ import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
+import java.awt.event.MouseMotionAdapter
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -76,6 +78,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   // repositories whose main checkout has worktrees under it in the list: its row gets the home icon
   private var withWorktrees: Set<String> = emptySet()
   private var loading: Job? = null
+
+  // the row whose × is under the mouse, -1 for none
+  private var closeHovered = -1
   private var disposed = false
 
   init {
@@ -104,6 +109,15 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
           SwingUtilities.isLeftMouseButton(e) && e.clickCount == 1 -> activate(row)
         }
       }
+    })
+    // the × of an open project shows only on the row under the mouse and the selected one, as on editor tabs, and turns
+    // into its hovered form under the mouse; ListHoverListener repaints the rows the mouse enters and leaves
+    ListHoverListener.DEFAULT.addTo(list)
+    list.addMouseMotionListener(object : MouseMotionAdapter() {
+      override fun mouseMoved(e: MouseEvent) = hoverClose(indexAt(e.point)?.takeIf { isOnClose(e.point, it) } ?: -1)
+    })
+    list.addMouseListener(object : MouseAdapter() {
+      override fun mouseExited(e: MouseEvent) = hoverClose(-1)
     })
     list.addKeyListener(object : KeyAdapter() {
       override fun keyPressed(e: KeyEvent) {
@@ -199,6 +213,12 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     return point.x >= bounds.x + bounds.width - JBUI.scale(CLOSE_WIDTH)
   }
 
+  private fun hoverClose(index: Int) {
+    if (index == closeHovered) return
+    closeHovered = index
+    list.repaint()
+  }
+
   private fun showMenu(point: Point) {
     val index = indexAt(point) ?: return
     list.selectedIndex = index
@@ -236,9 +256,14 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
       list: JList<out WorkspaceRow>, row: WorkspaceRow, index: Int, selected: Boolean, focus: Boolean,
     ): Component {
       val content = text.getListCellRendererComponent(list, row, index, selected, focus)
+      val hovered = index == ListHoverListener.getHoveredIndex(list)
       panel.removeAll()
       panel.add(content, BorderLayout.CENTER)
-      if (row.isOpen) panel.add(close, BorderLayout.EAST)
+      if (WorkspaceList.showsClose(row, hovered, selected)) {
+        close.icon = if (index == closeHovered) AllIcons.Actions.CloseHovered else AllIcons.Actions.Close
+        panel.add(close, BorderLayout.EAST)
+      }
+      if (hovered && !selected) content.background = JBUI.CurrentTheme.List.Hover.background(list.hasFocus())
       panel.background = content.background
       panel.toolTipText = listOfNotNull(row.path, row.branch).joinToString(" · ")
       return panel
