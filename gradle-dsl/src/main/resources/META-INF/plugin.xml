@@ -46,4 +46,8 @@
     <module name="intellij.android.gradle.dsl.toml"/>
     <module name="intellij.android.gradle.dsl.android"/>
   </content>
+  <!-- phantom-idea: declared here because this plugin is built apart from the Android plugin that declares it upstream; the Kotlin DSL module reads Kotlin PSI only, so it runs under K2 -->
+  <extensions defaultExtensionNs="org.jetbrains.kotlin">
+    <supportsKotlinPluginMode supportsK2="true"/>
+  </extensions>
 </idea-plugin>
