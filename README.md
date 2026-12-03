@@ -54,6 +54,7 @@ Public repositories need no token.
 | Support for Terraform | [terraform](./terraform/README.md) · [한국어](./terraform/KOR.md) | `.tf`/`.tfvars` editing: highlighting, syntax errors, formatting, structure view, navigation, Find Usages and rename for variables, locals, modules and resources, unresolved reference warnings |
 | Support for Gradle Version Catalogs | [version-catalog](./version-catalog/README.md) · [한국어](./version-catalog/KOR.md) | Checks `*.versions.toml` libraries for newer versions on Maven Central, only when you run the action, and updates the chosen ones |
 | Phantom String Helpers | [string-helpers](./string-helpers/README.md) · [한국어](./string-helpers/KOR.md) | Spring and Quartz cron expressions: validation and the next runs in the gutter; regex tester popup |
+| Phantom Bookmarks | [bookmarks](./bookmarks/README.md) · [한국어](./bookmarks/KOR.md) | Notes after bookmarked lines, search over all bookmark lists, next/previous in file or project, stale cleanup, JSON export/import |
 | Phantom JSON Tools | [json-tools](./json-tools/README.md) · [한국어](./json-tools/KOR.md) | DTO from JSON: Java records or Kotlin data classes with Jackson names; Jackson `@JsonProperty` conflict checks |
 | Phantom Icon Pack | [icons](./icons/README.md) · [한국어](./icons/KOR.md) | Material file and folder icons; Java cup and Kotlin logo on their files, Java classes by kind |
 | Phantom Tab Groups | [tabs](./tabs/README.md) · [한국어](./tabs/KOR.md) | Editor tab groups as in a browser: name, color, collapse to the first tab, drag in and out, per split |
