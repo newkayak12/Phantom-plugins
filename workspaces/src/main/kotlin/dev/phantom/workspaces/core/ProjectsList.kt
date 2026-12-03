@@ -24,9 +24,11 @@ import com.intellij.ui.CollectionListModel
 import com.intellij.ui.ColoredListCellRenderer
 import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.SearchTextField
+import com.intellij.ui.SimpleColoredComponent
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBList
+import com.intellij.ui.components.panels.HorizontalLayout
 import com.intellij.ui.hover.ListHoverListener
 import com.intellij.util.SystemProperties
 import com.intellij.util.concurrency.annotations.RequiresEdt
@@ -55,6 +57,7 @@ import kotlinx.coroutines.withContext
 
 private const val CLOSE_WIDTH = 24
 private const val INDENT = 20
+private const val GAP = 8
 
 /**
  * The list in the Projects and Files view of [project]'s frame: the open projects and the recent ones, grouped by
@@ -266,11 +269,19 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
         }
         ipad = JBUI.insetsLeft(if (row.isIndented) INDENT else 0)
         append(row.name, if (row.isOpen) SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES else SimpleTextAttributes.REGULAR_ATTRIBUTES)
-        row.branch?.takeIf { it != row.name }?.let { append("  $it", SimpleTextAttributes.GRAYED_ATTRIBUTES) }
-        append("  ${row.location}", SimpleTextAttributes.GRAYED_SMALL_ATTRIBUTES)
       }
     }
+
+    // branch and location in their own components, so the gaps between them are JBUI gaps and not spaces in the text
+    private val branchText = SimpleColoredComponent().apply { isOpaque = false; ipad = JBUI.emptyInsets() }
+    private val locationText = SimpleColoredComponent().apply { isOpaque = false; ipad = JBUI.emptyInsets() }
+    private val line = JPanel(HorizontalLayout(JBUI.scale(GAP))).apply {
+      isOpaque = false
+      add(branchText)
+      add(locationText)
+    }
     private val close = JBLabel(AllIcons.Actions.Close).apply { border = JBUI.Borders.emptyRight(4) }
+    private val body = JPanel(BorderLayout()).apply { isOpaque = false }
     private val panel = JPanel(BorderLayout())
 
     override fun getListCellRendererComponent(
@@ -278,14 +289,26 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     ): Component {
       val content = text.getListCellRendererComponent(list, row, index, selected, focus)
       val hovered = index == ListHoverListener.getHoveredIndex(list)
+      val background = if (hovered && !selected) JBUI.CurrentTheme.List.Hover.background(list.hasFocus()) else content.background
+      text.isOpaque = false
+      // on the focused selection the gray of secondary text is hard to read: it takes the selection foreground instead
+      val gray = if (selected && list.hasFocus()) SimpleTextAttributes(SimpleTextAttributes.STYLE_PLAIN, list.selectionForeground)
+      else SimpleTextAttributes.GRAYED_ATTRIBUTES
+      branchText.clear()
+      row.branch?.takeIf { it != row.name }?.let { branchText.append(it, gray) }
+      branchText.isVisible = branchText.fragmentCount > 0
+      locationText.clear()
+      locationText.append(WorkspaceList.locationText(row.location), gray.derive(SimpleTextAttributes.STYLE_SMALLER, null, null, null))
       panel.removeAll()
-      panel.add(content, BorderLayout.CENTER)
+      body.removeAll()
+      body.add(content, BorderLayout.WEST)
+      body.add(line, BorderLayout.CENTER)
+      panel.add(body, BorderLayout.CENTER)
       if (WorkspaceList.showsClose(row, hovered, selected)) {
         close.icon = if (index == closeHovered) AllIcons.Actions.CloseHovered else AllIcons.Actions.Close
         panel.add(close, BorderLayout.EAST)
       }
-      if (hovered && !selected) content.background = JBUI.CurrentTheme.List.Hover.background(list.hasFocus())
-      panel.background = content.background
+      panel.background = background
       panel.toolTipText = listOfNotNull(row.path, row.branch).joinToString(" · ")
       return panel
     }

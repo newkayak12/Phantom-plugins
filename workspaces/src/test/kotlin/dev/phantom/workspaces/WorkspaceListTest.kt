@@ -75,4 +75,15 @@ class WorkspaceListTest {
     assertFalse(WorkspaceList.showsClose(open, hovered = false, selected = false))
     assertFalse(WorkspaceList.showsClose(closed, hovered = true, selected = true))
   }
+
+  @Test
+  fun `a long location is shortened in the middle, a short one kept`() {
+    assertEquals("~/blog", WorkspaceList.locationText("~/blog"))
+    val long = "~/work/clients/some-company/projects/2026/backend/services/payments-gateway"
+    val shown = WorkspaceList.locationText(long)
+    assertTrue(shown.length < long.length)
+    assertTrue(shown.startsWith("~/work"))
+    assertTrue(shown.endsWith("payments-gateway"))
+    assertTrue(shown.contains("…"))
+  }
 }

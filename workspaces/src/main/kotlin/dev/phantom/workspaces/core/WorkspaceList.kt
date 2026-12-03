@@ -1,6 +1,8 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.workspaces.core
 
+import com.intellij.openapi.util.text.StringUtil
+
 /**
  * A project folder the Projects and Files list knows of: an open project ([key] is its
  * [com.intellij.openapi.project.Project]), a recent one, or a checkout of a repository one of those belongs to (a worktree
@@ -32,6 +34,8 @@ data class WorkspaceRow(
 ) {
   val isOpen: Boolean get() = key != null
 }
+
+private const val MAX_LOCATION = 48
 
 /** What the Projects and Files list shows. No UI and no platform state, so it is tested as is. */
 object WorkspaceList {
@@ -76,6 +80,9 @@ object WorkspaceList {
     val kept = if (selectedPath == null) -1 else shown.indexOfFirst { it.path == selectedPath }
     return if (kept >= 0) kept else shown.indexOfFirst { it.isCurrent }
   }
+
+  /** [location] as the list shows it: a long path shortened in the middle, so its start and its folder name stay. */
+  fun locationText(location: String): String = StringUtil.shortenPathWithEllipsis(location, MAX_LOCATION, true)
 
   /** Whether [row] shows its ×: an open project, under the mouse or selected, as the close button of an editor tab. */
   fun showsClose(row: WorkspaceRow, hovered: Boolean, selected: Boolean): Boolean = row.isOpen && (hovered || selected)
