@@ -117,6 +117,8 @@ class WorktreeTreePanel(
     tree.isRootVisible = false
     tree.showsRootHandles = true
     tree.cellRenderer = Renderer { hoveredRow }
+    // JTree asks the renderer for a row's tooltip only once registered: a long session name shows whole on hover
+    javax.swing.ToolTipManager.sharedInstance().registerComponent(tree)
     tree.dragEnabled = true
     tree.dropMode = DropMode.ON
     tree.transferHandler = FolderDrag()
@@ -597,6 +599,7 @@ class WorktreeTreePanel(
       chip.foreground = dim
       elapsed.foreground = dim
       listOf(hint, pill, chip, elapsed).forEach { it.text = ""; it.isVisible = false }
+      toolTipText = null
       val o0 = (value as? DefaultMutableTreeNode)?.userObject
       plus.isVisible = row == hovered() && hasPlus(o0)
       when (val o = (value as? DefaultMutableTreeNode)?.userObject) {
@@ -616,6 +619,7 @@ class WorktreeTreePanel(
         }
         is SessionRow -> {
           title.text = o.title
+          toolTipText = o.tooltip ?: o.title
           icon.icon = Dot(SidebarColors.dot(o.statusKey))
           chip.icon = dev.phantom.ai.core.AgentIcons.of(o.session.kind)
           chip.toolTipText = o.session.kind.displayName

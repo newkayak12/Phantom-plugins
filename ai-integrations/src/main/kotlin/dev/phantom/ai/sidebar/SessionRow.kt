@@ -2,8 +2,14 @@
 package dev.phantom.ai.sidebar
 
 import dev.phantom.ai.core.AgentSession
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
-/** A session line of the sidebar: title (user title > first prompt > agent name), icon keys and elapsed time. */
+/**
+ * A session line of the sidebar: title (user title > first prompt > agent name and start time), the full name for its
+ * tooltip, icon keys and elapsed time.
+ */
 data class SessionRow(
   val session: AgentSession,
   val title: String,
@@ -12,20 +18,42 @@ data class SessionRow(
   /** claude | codex. */
   val agentIconKey: String,
   val elapsed: String?,
+  /** The whole user title or first prompt, which the row cuts to its first line; null when the title is all there is. */
+  val tooltip: String? = null,
 ) {
   companion object {
-    fun of(session: AgentSession, now: Long): SessionRow = SessionRow(
+    fun of(session: AgentSession, now: Long, zone: ZoneId = ZoneId.systemDefault()): SessionRow = SessionRow(
       session,
-      title(session),
+      label(session, now, zone),
       session.status?.name?.lowercase() ?: "launched",
       session.kind.name.lowercase(),
       elapsed(session.startedAt, now),
+      fullName(session),
     )
 
     fun title(s: AgentSession): String =
       s.userTitle?.trim()?.takeIf { it.isNotEmpty() }
         ?: s.firstPrompt?.trim()?.takeIf { it.isNotEmpty() }?.lineSequence()?.first()
         ?: s.kind.displayName
+
+    /**
+     * The sidebar's name of [s]: its [title], but with the start time after the agent name when that is all it has, so
+     * several unnamed sessions of one worktree are told apart ("Claude 14:05", "Claude 12-02 09:30" on another day).
+     */
+    fun label(s: AgentSession, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+      val title = title(s)
+      if (title != s.kind.displayName || s.startedAt <= 0) return title
+      val start = Instant.ofEpochMilli(s.startedAt).atZone(zone)
+      val sameDay = start.toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+      return "$title " + start.format(if (sameDay) TIME else DAY_TIME)
+    }
+
+    /** The untrimmed-to-one-line user title or first prompt; null when there is none. */
+    fun fullName(s: AgentSession): String? =
+      s.userTitle?.trim()?.takeIf { it.isNotEmpty() } ?: s.firstPrompt?.trim()?.takeIf { it.isNotEmpty() }
+
+    private val TIME = DateTimeFormatter.ofPattern("HH:mm")
+    private val DAY_TIME = DateTimeFormatter.ofPattern("MM-dd HH:mm")
 
     /** 45s, 12m, 3h 5m, 2d; null when the start is unknown (<= 0). */
     fun elapsed(startedAt: Long, now: Long): String? {

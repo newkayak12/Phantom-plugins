@@ -6,6 +6,8 @@ import dev.phantom.ai.core.AgentSession
 import dev.phantom.ai.core.AgentStatus
 import dev.phantom.ai.sidebar.SessionRow
 import junit.framework.TestCase
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 class SessionRowTest : TestCase() {
   private fun s(kind: AgentKind = AgentKind.CLAUDE, status: AgentStatus? = null, user: String? = null, first: String? = null) =
@@ -14,7 +16,23 @@ class SessionRowTest : TestCase() {
   fun testTitleUserThenFirstPromptThenAgentName() {
     assertEquals("mine", SessionRow.of(s(user = "mine", first = "hello"), 2_000).title)
     assertEquals("hello", SessionRow.of(s(first = "hello\nsecond line"), 2_000).title)
-    assertEquals("Codex", SessionRow.of(s(kind = AgentKind.CODEX), 2_000).title)
+    assertEquals("Codex", SessionRow.title(s(kind = AgentKind.CODEX)))
+  }
+
+  fun testUnnamedSessionsShowTheirStartTime() {
+    val start = LocalDateTime.of(2026, 12, 3, 14, 5).toInstant(ZoneOffset.UTC).toEpochMilli()
+    fun row(now: Long, first: String? = null) =
+      SessionRow.of(AgentSession("t", "/w", AgentKind.CLAUDE, firstPrompt = first, startedAt = start), now, ZoneOffset.UTC)
+    assertEquals("Claude 14:05", row(start + 60_000).title)
+    assertEquals("Claude 12-03 14:05", row(start + 86_400_000L).title)
+    assertEquals("fix the build", row(start, "fix the build\nthen test").title)
+    // a remembered session without a start keeps the agent name
+    assertEquals("Claude", SessionRow.of(AgentSession("t", "/w", AgentKind.CLAUDE, startedAt = 0), start, ZoneOffset.UTC).title)
+  }
+
+  fun testTooltipHoldsTheWholeName() {
+    assertEquals("fix the build\nthen test", SessionRow.of(s(first = "fix the build\nthen test"), 2_000).tooltip)
+    assertNull(SessionRow.of(s(), 2_000).tooltip)
   }
 
   fun testStatusAndAgentIconKeys() {
