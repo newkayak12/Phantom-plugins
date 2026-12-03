@@ -1,0 +1,18 @@
+<idea-plugin>
+  <id>dev.phantom.bookmarks</id>
+  <name>Phantom Bookmarks</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Navigation</category>
+  <description><![CDATA[
+  Adds to the IDE's own bookmarks without replacing them. A bookmark's note (its description) shows after the line in
+  the editor; a popup searches the bookmarks of all lists by note, file and line text; next and previous bookmark in the
+  file or the project; stale bookmarks (file gone, line gone) are listed and removed in one action; a bookmark list is
+  exported to and imported from JSON. Works offline; nothing runs at startup.
+  ]]></description>
+
+  <depends>com.intellij.modules.lang</depends>
+  <!-- The Bookmarks Manager plugin implements BookmarksManager and the line bookmarks -->
+  <depends>intellij.bookmarks.plugin</depends>
+
+  <resource-bundle>messages.BookmarksBundle</resource-bundle>
+</idea-plugin>
