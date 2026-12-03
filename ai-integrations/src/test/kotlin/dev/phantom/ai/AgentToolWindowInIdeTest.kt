@@ -2,12 +2,14 @@ package dev.phantom.ai
 
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindowType
 import com.intellij.testFramework.DisposableRule
 import com.intellij.testFramework.EdtRule
 import com.intellij.testFramework.ProjectRule
 import com.intellij.testFramework.RunsInEdt
+import com.intellij.testFramework.TestActionEvent
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -129,12 +131,12 @@ class AgentToolWindowInIdeTest {
     type = ToolWindowType.DOCKED
     val p = panel()
     assertFalse(p.topRowForTest().isVisible)
-    assertTrue(p.treeHeaderForTest().isVisible)
-    assertSame(p.treeHeaderForTest(), p.buttonForTest("btn.claude").parent)
-    assertSame(p.treeHeaderForTest(), p.buttonForTest("btn.codex").parent)
+    // the new-session icons share the tree column's title bar with its fold button instead of a row of their own
+    assertSame(p.foldButtonForTest().parent, p.newSessionsForTest().component.parent)
+    assertTrue(p.treeColumnForTest().isAncestorOf(p.newSessionsForTest().component))
     assertSame(p.buttonForTest("btn.board").parent, p.buttonForTest("btn.dashboard").parent)
-    assertNotSame(p.treeHeaderForTest(), p.buttonForTest("btn.board").parent)
-    assertEquals("+ Claude", p.buttonForTest("btn.claude").text)
+    assertEquals(listOf("New Claude Session", "New Codex Session"), p.newSessionActionsForTest().map { it.templatePresentation.text })
+    assertNotNull(p.newSessionActionsForTest()[0].templatePresentation.icon)
     assertTrue(p.treeColumnForTest().isAncestorOf(p.buttonForTest("btn.board")))
     assertSame("the memo send button sits with Board and Dashboard", p.buttonForTest("btn.board").parent, p.buttonForTest("btn.memoSend").parent)
   }
@@ -143,12 +145,12 @@ class AgentToolWindowInIdeTest {
     type = ToolWindowType.FLOATING
     val p = panel()
     assertTrue(p.topRowForTest().isVisible)
-    listOf("btn.claude", "btn.codex", "btn.board", "btn.dashboard", "btn.memoSend").forEach { assertSame(it, p.topRowForTest(), p.buttonForTest(it).parent) }
-    assertFalse(p.treeHeaderForTest().isVisible)
+    listOf("btn.board", "btn.dashboard", "btn.memoSend").forEach { assertSame(it, p.topRowForTest(), p.buttonForTest(it).parent) }
+    assertSame(p.topRowForTest(), p.newSessionsForTest().component.parent)
     type = ToolWindowType.DOCKED
     p.relayout()
     assertFalse(p.topRowForTest().isVisible)
-    assertSame(p.treeHeaderForTest(), p.buttonForTest("btn.claude").parent)
+    assertSame(p.foldButtonForTest().parent, p.newSessionsForTest().component.parent)
   }
 
   @Test fun floatingSplitReorientsWithSize() {
@@ -172,8 +174,7 @@ class AgentToolWindowInIdeTest {
 
   @Test fun buttonsStartAgentsAndRunActions() {
     val p = panel()
-    p.buttonForTest("btn.claude").doClick()
-    p.buttonForTest("btn.codex").doClick()
+    p.newSessionActionsForTest().forEach { ActionUtil.performAction(it, TestActionEvent.createTestEvent(it)) }
     p.buttonForTest("btn.board").doClick()
     p.buttonForTest("btn.dashboard").doClick()
     val base = project.basePath

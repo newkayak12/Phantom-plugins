@@ -5,11 +5,15 @@ import com.intellij.icons.AllIcons
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionToolbar
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.ActionUiKind
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindow
@@ -37,7 +41,8 @@ import javax.swing.JPanel
 
 /**
  * The one panel of the tool window (mockups B and D): the worktree tree column and the agent terminal tabs, side by side
- * when docked; floating or windowed, side by side when wide and stacked when narrow. Docked, + Claude / + Codex head the tree column and Board / Dashboard (and the AI memo send button) end it;
+ * when docked; floating or windowed, side by side when wide and stacked when narrow. Docked, the new Claude / Codex session
+ * icons sit in the tree column's title bar and Board / Dashboard (and the AI memo send button) end the column;
  * floating, windowed, or with the tree hidden, one full-width row above the split holds them all. The tree folds into a thin
  * "Worktrees" strip (its « button or the title bar toggle) and a click on the strip unfolds it.
  */
@@ -56,16 +61,17 @@ class AgentToolWindowPanel(
 ) : JPanel(BorderLayout()) {
   private val fold = TreeFold(hidden = props.getBoolean(SplitLayout.KEY_TREE_HIDDEN, false))
   private val topRow = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply { name = "toolwindow.topRow" }
-  private val treeHeader = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply { name = "toolwindow.treeHeader" }
   private val treeFooter = JPanel(FlowLayout(FlowLayout.LEFT, 6, 4)).apply { name = "toolwindow.treeFooter" }
   private val treeColumn = JPanel(BorderLayout()).apply { name = "toolwindow.treeColumn" }
   private val foldButton = InplaceButton(PhantomAiBundle.message("toolwindow.hide.tree"), AllIcons.General.ChevronLeft) { toggleTree() }
     .apply { name = "btn.foldTree" }
+  /** The title bar's right end: the new-session icons (docked) and the fold button. */
+  private val treeTitleEnd = JPanel(FlowLayout(FlowLayout.RIGHT, 0, 0)).apply { isOpaque = false }
   private val treeTitle = JPanel(BorderLayout()).apply {
     name = "toolwindow.treeTitle"
     border = JBUI.Borders.empty(4, 8, 0, 6)
     add(JLabel(PhantomAiBundle.message("toolwindow.tree.title")), BorderLayout.CENTER)
-    add(foldButton, BorderLayout.EAST)
+    add(treeTitleEnd, BorderLayout.EAST)
   }
   private val strip = FoldStrip(PhantomAiBundle.message("toolwindow.tree.title"), PhantomAiBundle.message("toolwindow.show.tree")) { toggleTree() }
   private val center = JPanel(BorderLayout())
@@ -73,23 +79,24 @@ class AgentToolWindowPanel(
   private var orientation: SplitOrientation? = null
   private var laidOut: Triple<Boolean, Boolean, SplitOrientation>? = null
 
-  private val claudeButton = button("toolwindow.new.claude", "btn.claude") { newSession(AgentKind.CLAUDE) }.apply {
-    icon = dev.phantom.ai.core.AgentIcons.CLAUDE
-    putClientProperty("JButton.buttonType", "default")
-    putClientProperty("DefaultButton", true)
-  }
-  private val codexButton = button("toolwindow.new.codex", "btn.codex") { newSession(AgentKind.CODEX) }.apply { icon = dev.phantom.ai.core.AgentIcons.CODEX }
+  private val newClaude = newSessionAction(AgentKind.CLAUDE, "action.new.claude", dev.phantom.ai.core.AgentIcons.CLAUDE, "dev.phantom.ai.NewClaudeSession")
+  private val newCodex = newSessionAction(AgentKind.CODEX, "action.new.codex", dev.phantom.ai.core.AgentIcons.CODEX, "dev.phantom.ai.NewCodexSession")
+  /** Icon buttons in place of two wide "+ Claude" / "+ Codex" buttons, which took a whole row above the tree. */
+  private val newSessions: ActionToolbar = ActionManager.getInstance()
+    .createActionToolbar("PhantomAiToolWindow", DefaultActionGroup(newClaude, newCodex), true)
+    .apply {
+      targetComponent = this@AgentToolWindowPanel
+      component.name = "toolwindow.newSessions"
+      component.isOpaque = false
+      component.border = JBUI.Borders.empty()
+    }
   private val boardButton = button("toolwindow.board", "btn.board") { openAction(BOARD_ACTION) }
   private val dashboardButton = button("toolwindow.dashboard", "btn.dashboard") { openAction(DASHBOARD_ACTION) }
 
   val treeHidden: Boolean get() = fold.hidden
 
   init {
-    treeColumn.add(JPanel().apply {
-      layout = BoxLayout(this, BoxLayout.Y_AXIS)
-      add(treeTitle)
-      add(treeHeader)
-    }, BorderLayout.NORTH)
+    treeColumn.add(treeTitle, BorderLayout.NORTH)
     treeColumn.add(tree, BorderLayout.CENTER)
     treeColumn.add(JPanel().apply {
       layout = BoxLayout(this, BoxLayout.Y_AXIS)
@@ -129,16 +136,16 @@ class AgentToolWindowPanel(
     if (splitter != null && key == laidOut) return
     laidOut = key
     topRow.removeAll()
-    treeHeader.removeAll()
+    treeTitleEnd.removeAll()
     treeFooter.removeAll()
     if (inHeader) {
-      listOf(claudeButton, codexButton, boardButton, dashboardButton, memoList.sendButton).forEach(topRow::add)
+      listOf(newSessions.component, boardButton, dashboardButton, memoList.sendButton).forEach(topRow::add)
+      treeTitleEnd.add(foldButton)
     } else {
-      listOf(claudeButton, codexButton).forEach(treeHeader::add)
+      listOf(newSessions.component, foldButton).forEach(treeTitleEnd::add)
       listOf(boardButton, dashboardButton, memoList.sendButton).forEach(treeFooter::add)
     }
     topRow.isVisible = inHeader
-    treeHeader.isVisible = !inHeader
     treeFooter.isVisible = !inHeader
     treeColumn.isVisible = !fold.hidden
     strip.isVisible = fold.hidden
@@ -173,6 +180,18 @@ class AgentToolWindowPanel(
     launch(path, kind)
   }
 
+  /**
+   * Starts [kind] in the selected worktree. It takes the keyboard shortcut a user gave the registered action [shortcutOf]
+   * in the keymap, so the icon-only toolbar keeps a key binding while the tool window has focus.
+   */
+  private fun newSessionAction(kind: AgentKind, textKey: String, icon: javax.swing.Icon, shortcutOf: String): AnAction =
+    object : DumbAwareAction(PhantomAiBundle.message(textKey), null, icon) {
+      override fun actionPerformed(e: AnActionEvent) = newSession(kind)
+    }.apply {
+      ActionManager.getInstance().getAction(shortcutOf)?.let { copyShortcutFrom(it) }
+      registerCustomShortcutSet(shortcutSet, this@AgentToolWindowPanel)
+    }
+
   private fun button(key: String, name: String, run: () -> Unit) =
     JButton(PhantomAiBundle.message(key)).apply {
       this.name = name
@@ -188,7 +207,9 @@ class AgentToolWindowPanel(
 
   @TestOnly internal fun treeColumnForTest(): JPanel = treeColumn
 
-  @TestOnly internal fun treeHeaderForTest(): JPanel = treeHeader
+  @TestOnly internal fun newSessionsForTest(): ActionToolbar = newSessions
+
+  @TestOnly internal fun newSessionActionsForTest(): List<AnAction> = listOf(newClaude, newCodex)
 
   @TestOnly internal fun stripForTest(): FoldStrip = strip
 
@@ -196,7 +217,7 @@ class AgentToolWindowPanel(
 
   @TestOnly internal fun centerForTest(): JPanel = center
 
-  @TestOnly internal fun buttonForTest(name: String): JButton = listOf(claudeButton, codexButton, boardButton, dashboardButton, memoList.sendButton).first { it.name == name }
+  @TestOnly internal fun buttonForTest(name: String): JButton = listOf(boardButton, dashboardButton, memoList.sendButton).first { it.name == name }
 
   companion object {
     const val BOARD_ACTION = "dev.phantom.ai.OpenBoard"

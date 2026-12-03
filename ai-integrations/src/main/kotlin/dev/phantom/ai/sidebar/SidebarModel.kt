@@ -59,7 +59,7 @@ data class SidebarModel(val repos: List<RepoNode>) {
   /** This model with every session's elapsed time at [now]; nothing else is looked up again. */
   fun withElapsed(now: Long): SidebarModel = copy(
     repos = repos.map { r ->
-      r.copy(worktrees = r.worktrees.map { w -> w.copy(sessions = w.sessions.map { it.copy(elapsed = SessionRow.elapsed(it.session.startedAt, now)) }) })
+      r.copy(worktrees = r.worktrees.map { w -> w.copy(sessions = w.sessions.map { it.copy(elapsed = SessionRow.elapsedOf(it.session, now)) }) })
     },
   )
 
