@@ -4,12 +4,12 @@
 
 - Projects and Files 목록이 다시 읽힐 때(다른 창, IDE가 앞으로 올 때) 고른 줄이 현재 프로젝트로 튀지 않고 그대로 남는다. (#264)
 - Projects and Files 목록에서 글자를 치면 검색 칸으로 들어가 바로 걸러지고, Shift+F10·메뉴 키로 줄의 메뉴를 연다. (#264)
-- Projects and Files 줄의 메뉴가 액션 그룹(`PhantomWorkspaces.ProjectsListPopup`)이 되어 다른 플러그인이 항목을 더할 수 있고 단축키가 보인다. Delete 키는 확인을 거쳐 worktree를 지운다. (#PR)
-- Projects and Files에서 열린 프로젝트의 × 버튼은 마우스가 올라간 줄과 선택한 줄에만 보이고, 마우스가 올라간 줄은 강조된다. (#PR)
-- Projects and Files 메뉴를 열 때 EDT에서 폴더가 있는지 디스크를 읽지 않는다. 목록을 읽을 때 백그라운드에서 함께 확인한 값을 쓴다. (#PR)
-- IDE가 앞으로 올 때 Projects and Files는 목록의 저장소 `.git`이나 폴더가 바뀐 경우에만 다시 읽는다. (#PR)
-- Projects and Files의 긴 경로는 가운데를 줄여(…) 앞부분과 폴더 이름이 보이고, 브랜치·경로는 회색 보조 글자로 일정한 간격을 두고 표시된다. (#PR)
-- Select In(⌥F1)에 Projects and Files가 생겨, 현재 프로젝트의 줄을 골라 보여 준다. (#PR)
+- Projects and Files 줄의 메뉴가 액션 그룹(`PhantomWorkspaces.ProjectsListPopup`)이 되어 다른 플러그인이 항목을 더할 수 있고 단축키가 보인다. Delete 키는 확인을 거쳐 worktree를 지운다. (#265)
+- Projects and Files에서 열린 프로젝트의 × 버튼은 마우스가 올라간 줄과 선택한 줄에만 보이고, 마우스가 올라간 줄은 강조된다. (#265)
+- Projects and Files 메뉴를 열 때 EDT에서 폴더가 있는지 디스크를 읽지 않는다. 목록을 읽을 때 백그라운드에서 함께 확인한 값을 쓴다. (#265)
+- IDE가 앞으로 올 때 Projects and Files는 목록의 저장소 `.git`이나 폴더가 바뀐 경우에만 다시 읽는다. (#265)
+- Projects and Files의 긴 경로는 가운데를 줄여(…) 앞부분과 폴더 이름이 보이고, 브랜치·경로는 회색 보조 글자로 일정한 간격을 두고 표시된다. (#265)
+- Select In(⌥F1)에 Projects and Files가 생겨, 현재 프로젝트의 줄을 골라 보여 준다. (#265)
 
 ## 0.7.10 (2026-12-02)
 
