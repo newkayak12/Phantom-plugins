@@ -74,7 +74,7 @@ class AiStateData : BaseState() {
   var prTitles by property(false)
   /** Ids of the data sources the user allowed agents to read (asked once per data source); cleared when [dbTools] goes off. */
   var dbAllowedSources by list<String>()
-  /** Id of the TerminalBackend agent terminals open in; absent = automatic (the IDE's tab with tmux, else the OS terminal). */
+  /** Id of the TerminalBackend agent terminals open in; absent = automatic (the IDE's tab). */
   var terminalBackend by string()
   /** The shell command of the custom terminal backend; {command} is the script to run, {cwd} the agent's directory. */
   var terminalCommand by string()
