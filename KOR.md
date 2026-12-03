@@ -137,6 +137,10 @@ python3 tools/release.py db                 # 빌드, 테스트, marketplace.jso
 python3 tools/release.py db --publish       # 위 작업에 더해 zip을 담은 GitHub 릴리스 생성
 ```
 
+버전 올림이 이미 main에 merge된 플러그인은 `tools/release.sh <folder>...`로 릴리스합니다. `<folder>-<version>` 태그를
+한 번에 세 개씩 push하고, `plugin-release.yml` 실행을 기다려 실패하면 세 번까지 다시 돌리고, 각 릴리스에 zip이 있는지
+확인한 뒤 `.phantom/marketplace.json`을 고치는 pull request를 엽니다. `--dry-run`은 할 일만 출력합니다.
+
 릴리스한 뒤에는 `.phantom/marketplace.json`을 브랜치에 커밋하고 pull request로 merge합니다. `main`은 pull request로만
 바뀝니다(CLAUDE.md → Git).
 

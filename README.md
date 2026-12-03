@@ -164,6 +164,10 @@ python3 tools/release.py db                 # build, test, update marketplace.js
 python3 tools/release.py db --publish       # also create the GitHub release with the zip
 ```
 
+To release plugins whose version bump is already merged, `tools/release.sh <folder>...` pushes the
+`<folder>-<version>` tags (three per push), waits for `plugin-release.yml` and reruns failures up to three times, checks
+each release for its zip and opens a pull request updating `.phantom/marketplace.json`. `--dry-run` prints the steps.
+
 After publishing, commit `.phantom/marketplace.json` on a branch and merge it with a pull request: `main` takes
 changes only through pull requests (CLAUDE.md → Git).
 
