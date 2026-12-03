@@ -1,7 +1,13 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.workspaces
 
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.DefaultActionGroup
+import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.keymap.KeymapManager
 import com.intellij.openapi.util.io.FileUtil
+import com.intellij.testFramework.TestActionEvent
 import com.intellij.openapi.wm.IdeRootPaneNorthExtension
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -73,5 +79,27 @@ class ProjectsListTest : BasePlatformTestCase() {
     assertTrue(list.shownRows.isEmpty())
     list.searchField.text = ""
     assertTrue(list.shownRows.any { it.key === project })
+  }
+
+  fun testTheRowMenuIsAnActionGroupWithTheDeleteShortcut() {
+    val manager = ActionManager.getInstance()
+    val group = manager.getAction(ProjectsList.MENU_GROUP) as DefaultActionGroup
+    val ids = group.childActionsOrStubs.mapNotNull { manager.getId(it) }
+    assertTrue(ids.containsAll(listOf("PhantomWorkspaces.ProjectsList.Detach", "PhantomWorkspaces.ProjectsList.Delete")))
+    val delete = KeymapManager.getInstance().activeKeymap.getShortcuts("PhantomWorkspaces.ProjectsList.Delete")
+    assertTrue(delete.toList().containsAll(KeymapManager.getInstance().activeKeymap.getShortcuts(IdeActions.ACTION_DELETE).toList()))
+    assertTrue(delete.isNotEmpty())
+  }
+
+  fun testTheOpenProjectRowOffersDetachButNotDelete() {
+    strip = (IdeRootPaneNorthExtension.EP_NAME.extensionList.single { it.key == ProjectTabs.EXTENSION_KEY }
+      .createComponent(project, isDocked = false) as ProjectTabStrip).also { it.attach() }
+    val list = ProjectsList(project, testRootDisposable)
+    PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.list.selectedValue?.key === project }, 10)
+    val context = SimpleDataContext.getSimpleContext(ProjectsList.KEY, list)
+    fun presentation(id: String) = TestActionEvent.createTestEvent(context).also { ActionManager.getInstance().getAction(id).update(it) }.presentation
+    assertTrue(presentation("PhantomWorkspaces.ProjectsList.Detach").isVisible)
+    assertFalse(presentation("PhantomWorkspaces.ProjectsList.Delete").isVisible)
+    assertFalse(presentation("PhantomWorkspaces.ProjectsList.Rename").isVisible)
   }
 }

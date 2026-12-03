@@ -55,6 +55,18 @@
     <action id="PhantomWorkspaces.AttachProject" class="dev.phantom.workspaces.core.AttachProjectAction">
       <add-to-group group-id="WindowMenu" anchor="last"/>
     </action>
+    <!-- the context menu of a row in the Projects and Files list (ProjectsList); other plugins can add to it -->
+    <group id="PhantomWorkspaces.ProjectsListPopup" popup="false">
+      <action id="PhantomWorkspaces.ProjectsList.Detach" class="dev.phantom.workspaces.core.ProjectsListDetachAction"/>
+      <separator/>
+      <action id="PhantomWorkspaces.ProjectsList.OpenSideBySide" class="dev.phantom.workspaces.core.ProjectsListOpenSideBySideAction"/>
+      <action id="PhantomWorkspaces.ProjectsList.ExitSideBySide" class="dev.phantom.workspaces.core.ProjectsListExitSideBySideAction"/>
+      <separator/>
+      <action id="PhantomWorkspaces.ProjectsList.Rename" class="dev.phantom.workspaces.core.ProjectsListRenameWorktreeAction"
+              use-shortcut-of="RenameElement"/>
+      <action id="PhantomWorkspaces.ProjectsList.Delete" class="dev.phantom.workspaces.core.ProjectsListDeleteAction"
+              use-shortcut-of="$Delete"/>
+    </group>
   </actions>
   <applicationListeners>
     <listener class="dev.phantom.workspaces.core.ProjectSwitchActionListener" topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>

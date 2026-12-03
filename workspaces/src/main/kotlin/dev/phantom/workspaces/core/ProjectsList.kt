@@ -5,14 +5,17 @@ import com.intellij.icons.AllIcons
 import com.intellij.ide.RecentProjectsManager
 import com.intellij.ide.RecentProjectsManagerBase
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.actionSystem.ActionGroup
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.DataKey
+import com.intellij.openapi.actionSystem.DataSink
+import com.intellij.openapi.actionSystem.UiDataProvider
 import com.intellij.openapi.application.ApplicationActivationListener
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.asContextElement
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.JBMenuItem
-import com.intellij.openapi.ui.JBPopupMenu
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.wm.IdeFrame
@@ -54,13 +57,17 @@ private const val INDENT = 20
 /**
  * The list in the Projects and Files view of [project]'s frame: the open projects and the recent ones, grouped by
  * repository with every worktree of it ([WorkspaceList]). A click switches to an open project, or opens one as a tab of
- * the window (in Home's place when [project] is Home); the × of an open project closes it; its context menu detaches it
- * or shows it side by side. [searchField] filters by name, location and branch. Reloaded when projects open, close, are
+ * the window (in Home's place when [project] is Home); the × of an open project closes it; its context menu ([MENU_GROUP])
+ * detaches it, shows it side by side, renames or deletes it. [searchField] filters by name, location and branch. Reloaded when projects open, close, are
  * reordered or switch branch ([ProjectTabsService]), when the recent projects change and when the IDE comes back to front.
  */
-class ProjectsList(private val project: Project, parent: Disposable) {
+class ProjectsList(internal val project: Project, parent: Disposable) {
   val searchField: SearchTextField = SearchTextField(false)
-  val list: JBList<WorkspaceRow> = JBList<WorkspaceRow>()
+  val list: JBList<WorkspaceRow> = object : JBList<WorkspaceRow>(), UiDataProvider {
+    override fun uiDataSnapshot(sink: DataSink) {
+      sink[KEY] = this@ProjectsList
+    }
+  }
 
   private val model = CollectionListModel<WorkspaceRow>()
   private val service: ProjectTabsService get() = ProjectTabsService.getInstance()
@@ -195,67 +202,18 @@ class ProjectsList(private val project: Project, parent: Disposable) {
   private fun showMenu(point: Point) {
     val index = indexAt(point) ?: return
     list.selectedIndex = index
-    val row = model.getElementAt(index)
-    val other = row.key as? Project
-    if (other == null) {
-      showDeleteMenu(row, point)
-      return
-    }
-    val menu = JBPopupMenu()
-    val detach = JBMenuItem(PhantomWorkspacesBundle.message("action.PhantomWorkspaces.DetachProject.text"))
-    detach.isEnabled = service.canDetach(other)
-    detach.addActionListener { service.detachProject(other) }
-    menu.add(detach)
-    menu.addSeparator()
-    val sideBySide = JBMenuItem(PhantomWorkspacesBundle.message("tab.menu.open.side.by.side"))
-    sideBySide.isEnabled = service.canOpenSideBySide(project, other)
-    sideBySide.addActionListener { service.openSideBySide(project, other) }
-    menu.add(sideBySide)
-    if (service.sideBySide().isNotEmpty()) {
-      val exit = JBMenuItem(PhantomWorkspacesBundle.message("tab.menu.exit.side.by.side"))
-      // the window whose list it is chosen in stays
-      exit.addActionListener { service.exitSideBySide(project) }
-      menu.add(exit)
-    }
-    addDelete(menu, row)
-    addRename(menu, row)
-    menu.show(list, point.x, point.y)
+    val group = ActionManager.getInstance().getAction(MENU_GROUP) as? ActionGroup ?: return
+    val menu = ActionManager.getInstance().createActionPopupMenu(MENU_PLACE, group)
+    menu.setTargetComponent(list)
+    menu.component.show(list, point.x, point.y)
   }
 
-  // an open worktree is deleted too, closed first (WorktreeActions.delete); other open folders are not
-  private fun addDelete(menu: JBPopupMenu, row: WorkspaceRow) {
-    if (FolderDeletion.of(row, row.repository in withWorktrees) != FolderDeletion.WORKTREE) return
-    val delete = JBMenuItem(PhantomWorkspacesBundle.message("list.delete.worktree"))
-    delete.addActionListener { deleteFolder(project, row, FolderDeletion.WORKTREE) { reload() } }
-    menu.addSeparator()
-    menu.add(delete)
-  }
+  /** The selected row, which the actions of [MENU_GROUP] act on. */
+  internal val selectedRow: WorkspaceRow? get() = list.selectedValue
 
-  // a folder that is not open: delete it (a worktree through git, anything else to the Trash)
-  private fun showDeleteMenu(row: WorkspaceRow, point: Point) {
-    val kind = FolderDeletion.of(row, row.repository in withWorktrees, Files.isDirectory(Path.of(row.path)))
-    val menu = JBPopupMenu()
-    val label = when (kind) {
-      FolderDeletion.WORKTREE -> "list.delete.worktree"
-      FolderDeletion.MISSING -> "list.delete.missing"
-      else -> "list.delete.folder"
-    }
-    val delete = JBMenuItem(PhantomWorkspacesBundle.message(label))
-    delete.isEnabled = kind != FolderDeletion.NONE
-    delete.addActionListener { deleteFolder(project, row, kind) { reload() } }
-    menu.add(delete)
-    addRename(menu, row)
-    menu.show(list, point.x, point.y)
-  }
-
-  // a linked worktree: its folder is renamed with git; an open one is closed, moved and opened again
-  private fun addRename(menu: JBPopupMenu, row: WorkspaceRow) {
-    if (!row.isIndented || row.isMain || row.repository == null) return
-    val rename = JBMenuItem(PhantomWorkspacesBundle.message("list.rename.worktree"))
-    rename.addActionListener { WorktreeRename.rename(project, row.path) { reload() } }
-    menu.addSeparator()
-    menu.add(rename)
-  }
+  /** How [row]'s folder would be deleted. */
+  internal fun deletion(row: WorkspaceRow): FolderDeletion =
+    FolderDeletion.of(row, row.repository in withWorktrees, Files.isDirectory(Path.of(row.path)))
 
   private inner class Renderer : ListCellRenderer<WorkspaceRow> {
     private val text = object : ColoredListCellRenderer<WorkspaceRow>() {
@@ -288,6 +246,13 @@ class ProjectsList(private val project: Project, parent: Disposable) {
   }
 
   companion object {
+    /** The list a row's action is invoked in. */
+    internal val KEY: DataKey<ProjectsList> = DataKey.create("PhantomWorkspaces.ProjectsList")
+
+    /** The row context menu's action group, registered in plugin.xml. */
+    const val MENU_GROUP: String = "PhantomWorkspaces.ProjectsListPopup"
+    private const val MENU_PLACE = "PhantomWorkspaces.ProjectsList"
+
     /**
      * The open projects ([open]: key, base path, name), the [recent] ones (path, name) and the other checkouts of the
      * repositories they belong to: the main checkout and every worktree git lists. Paths are real (a symbolic link
