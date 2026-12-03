@@ -37,18 +37,17 @@ class TerminalBackendInIdeTest : BasePlatformTestCase() {
     }
   }
 
-  fun testAutomaticIsTheIdeTabWithTmuxElseTheOsTerminal() {
-    val all = listOf(ide, iterm, os)
-    assertSame(ide, TerminalBackends.current(null, all, tmuxInstalled = true))
-    assertSame(os, TerminalBackends.current(null, all, tmuxInstalled = false))
-    // no OS terminal here (Windows): the IDE tab
-    assertSame(ide, TerminalBackends.current(null, listOf(ide, iterm), tmuxInstalled = false))
+  fun testAutomaticIsTheIdeTabEvenWhereTmuxIsNotFound() {
+    // regression: automatic opened the OS terminal (a new window) whenever the tmux lookup found nothing
+    assertSame(ide, TerminalBackends.current(null, listOf(os, iterm, ide)))
+    assertSame(ide, TerminalBackends.current("", listOf(os, iterm, ide)))
   }
 
   fun testTheChosenBackendWhileItIsAvailable() {
-    assertSame(iterm, TerminalBackends.current("iterm", listOf(ide, iterm, os), tmuxInstalled = true))
+    assertSame(iterm, TerminalBackends.current("iterm", listOf(ide, iterm, os)))
+    assertSame(os, TerminalBackends.current("os", listOf(ide, iterm, os)))
     // iTerm uninstalled since: automatic
-    assertSame(os, TerminalBackends.current("iterm", listOf(ide, os), tmuxInstalled = false))
+    assertSame(ide, TerminalBackends.current("iterm", listOf(ide, os)))
   }
 
   fun testBuiltInBackendsRegistered() {

@@ -35,17 +35,16 @@ object TerminalBackends {
   fun available(): List<TerminalBackend> = TerminalBackend.EP_NAME.extensionList.filter { it.isAvailable() }
 
   /**
-   * The backend to use: the one chosen in the settings while it is available, else automatic: the IDE's tab where tmux is
-   * installed (the agent outlives the window there), the OS terminal where it is not, the IDE's tab where neither runs.
+   * The backend to use: the one chosen in the settings while it is available, else automatic, which is always the IDE's
+   * tab. Automatic used to pick the OS terminal when [Tmux.binary] found no tmux, so a missed tmux lookup opened every new
+   * agent in a separate Terminal window; a window outside the IDE is now only used when the user chose one.
    */
   fun current(
     chosen: String? = AiState.getInstance().state.terminalBackend,
     backends: List<TerminalBackend> = available(),
-    tmuxInstalled: Boolean = Tmux.binary() != null,
   ): TerminalBackend? {
     chosen?.ifBlank { null }?.let { id -> backends.firstOrNull { it.id == id }?.let { return it } }
-    val auto = if (tmuxInstalled) IDE else OS
-    return backends.firstOrNull { it.id == auto } ?: backends.firstOrNull { it.id == IDE }
+    return backends.firstOrNull { it.id == IDE }
   }
 }
 
