@@ -44,7 +44,7 @@
     {
       "id": "dev.phantom.spring",
       "name": "Support for Spring",
-      "version": "0.9.12",
+      "version": "0.9.13",
       "source": "spring",
       "description": "Spring support for Java and Kotlin: bean injection navigation in both directions, an autowiring inspection, correct unused analysis for Spring-managed code, Spring MVC handlers for the Endpoints tool window, Spring Security path and expression support, and Kafka/RabbitMQ/JMS sender-receiver navigation. 0.4.0: proxy pitfalls (self-invocation of @Transactional/@Cacheable/@Async, private/final/static proxied methods, Kotlin classes not opened by kotlin-spring), @Scheduled/@Async/@EventListener contracts, field and static injection, duplicate bean names, @Scope values, @Sql paths, @DirtiesContext, publishEvent ↔ listener gutters, @Qualifier/@DependsOn bean name completion and Ctrl+B. Wave 6: @Value placeholders (follows spring.config.import), SpEL syntax, cache names, caching on interfaces, @Qualifier/@DependsOn near-miss names, MVC path variables, endpoint and AOP advice gutters, method security not enabled, pointcut syntax. Wave 7: @Cacheable+@CachePut, abstract beans, @Value literal types, @Bean method shape, scan packages, AspectJ autoproxy, @Autowired outside beans, resource locations, @TestBean factories, @Around/pointcut/argNames/@DeclareParents, Security debug/self-invocation/bean refs. Wave 8: @Bean init/destroy methods, @Lookup, Resource @Value, @Profile expressions and unknown profiles, bean name convention, argNames bindings; cache, @Scheduled and @Import gutters. Waves 9-10: @Transactional/@Async, component scan and advised-method gutters; Spring 7 API versioning checks; HTTP header and media type typos; broken @Value placeholders; JDK proxy injection. Wave 11: test transaction pitfalls, @Value with @Qualifier/@Resource, removed @Required, @Qualifier bean type, ROLE_ prefix misuse.",
       "descriptionKo": "Java와 Kotlin을 위한 Spring 지원입니다. 빈 주입을 양방향으로 탐색하고, 자동 주입 검사, Spring이 관리하는 코드의 올바른 미사용 분석, Endpoints 도구 창에 Spring MVC 핸들러, Spring Security 경로와 표현식 지원, Kafka/RabbitMQ/JMS 송신자와 수신자 사이 이동을 제공합니다. 0.4.0: 프록시 함정(@Transactional/@Cacheable/@Async 자기 호출, 프록시되는 private/final/static 메서드, kotlin-spring이 열지 않은 Kotlin 클래스), @Scheduled/@Async/@EventListener 규약, 필드와 static 주입, 중복 빈 이름, @Scope 값, @Sql 경로, @DirtiesContext, publishEvent와 리스너 사이 거터, @Qualifier/@DependsOn 빈 이름 자동완성과 Ctrl+B. Wave 6: @Value 플레이스홀더(spring.config.import를 따라감), SpEL 문법, 캐시 이름, 인터페이스에 붙은 캐싱, @Qualifier/@DependsOn의 비슷하지만 틀린 이름, MVC 경로 변수, 엔드포인트와 AOP advice 거터, 활성화되지 않은 메서드 보안, pointcut 문법. Wave 7: @Cacheable과 @CachePut 동시 사용, 추상 빈, @Value 리터럴 타입, @Bean 메서드 형태, 스캔 패키지, AspectJ 자동 프록시, 빈 밖의 @Autowired, 리소스 위치, @TestBean 팩토리, @Around/pointcut/argNames/@DeclareParents, Security 디버그/자기 호출/빈 참조. Wave 8: @Bean init/destroy 메서드, @Lookup, Resource @Value, @Profile 표현식과 알 수 없는 프로필, 빈 이름 규칙, argNames 바인딩, 캐시, @Scheduled, @Import 거터. Waves 9-10: @Transactional/@Async, 컴포넌트 스캔, advice가 적용된 메서드 거터, Spring 7 API 버전 관리 검사, HTTP 헤더와 미디어 타입 오타, 깨진 @Value 플레이스홀더, JDK 프록시 주입. Wave 11: 테스트 트랜잭션 함정, @Qualifier/@Resource와 함께 쓴 @Value, 제거된 @Required, @Qualifier 빈 타입, ROLE_ 접두어 오용.",
@@ -56,7 +56,7 @@
         "com.intellij.modules.lang",
         "com.intellij.java"
       ],
-      "download": "spring-0.9.12/spring-0.9.12.zip",
+      "download": "spring-0.9.13/spring-0.9.13.zip",
       "detect": [
         "org.springframework:spring-context",
         "org.springframework:spring-web",
@@ -493,7 +493,7 @@
     {
       "id": "dev.phantom.iconpack",
       "name": "Phantom Icon Pack",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "source": "icons",
       "description": "Colored file and folder icons by name and extension from the Material Icon Theme (Philipp Kief, MIT). Java files show the Java cup and Kotlin files the Kotlin logo, also where a file shows as its class (Project view, navigation bar, editor tabs); Java classes show Material icons by kind. Source, test and resource roots get their own folder colors. Moved out of the Phantom bundle (Phantom File Icons, dev.phantom.icons): turn that one off if your Phantom still bundles it.",
       "descriptionKo": "Material Icon Theme(Philipp Kief, MIT)의 색깔 있는 파일과 폴더 아이콘을 이름과 확장자에 따라 보여 줍니다. Java 파일은 Java 컵, Kotlin 파일은 Kotlin 로고로 보이며 파일이 클래스로 보이는 곳(Project 뷰, 내비게이션 바, 에디터 탭)에서도 그렇습니다. Java 클래스는 종류별 Material 아이콘으로 보입니다. 소스, 테스트, 리소스 루트는 각자 폴더 색을 가집니다. Phantom 번들(Phantom File Icons, dev.phantom.icons)에서 옮겨 왔습니다. 사용하는 Phantom이 아직 그것을 번들한다면 꺼 주세요.",
@@ -504,13 +504,13 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "icons-0.3.7/icons-0.3.7.zip",
+      "download": "icons-0.3.8/icons-0.3.8.zip",
       "detect": []
     },
     {
       "id": "dev.phantom.ai",
       "name": "Phantom AI Integration",
-      "version": "0.7.7",
+      "version": "0.7.8",
       "source": "ai-integrations",
       "description": "Claude Code and Codex next to your projects (0.3.16): a tree of the current project's worktrees and agent sessions beside the agent terminals in one tool window, a board editor tab, an agent dashboard, usage in the status bar and opt-in remote control from another device's browser. Select code in the editor and type an AI command to leave an AI memo (kept in memory only, following its code as lines move), then send the checked memos to a session as one prompt, queued while that session is busy. Agents open files at a line in the editor and read what you are looking at through Phantom's own MCP server, with no setup. A small public API, dev.phantom.ai.api, lets other plugins read sessions (with the subagents each started, since 0.3.1, and what each is doing right now, since 0.3.8) and worktrees and focus or start a session. Agents keep running in tmux when their project window closes and reattach when it reopens. Needs Phantom Workspaces. 0.3.22: agents read one declaration (read_symbol), replace one or insert next to it (replace_symbol, insert_code) as undoable IDE edits, and read the end of a Run console filtered by a pattern (get_run_output). 0.3.23: with Phantom Database Console, agents list its data sources, tables and columns and run read-only queries (list_databases, list_tables, describe_table, query_database); passwords stay in Phantom. 0.3.24: agent teams, detached-session reattach, the hook server and Remote Control wait until they are needed. 0.3.25: agents draft changes with draft_sql, which writes the SQL into the data source's console in the editor and never runs it; reads stay read-only and rolled back. 0.7.0: needs Phantom Local Shared Index, which answers find_symbol, find_usages, file_outline and get_file_problems and adds search_text (text through Find in Files, with the lines around each match).",
       "descriptionKo": "프로젝트 옆의 Claude Code와 Codex입니다(0.3.16). 한 도구 창에서 에이전트 터미널 옆에 현재 프로젝트의 워크트리와 에이전트 세션 트리, 보드 에디터 탭, 에이전트 대시보드, 상태 표시줄의 사용량, 다른 기기 브라우저에서 쓰는 선택형 원격 제어를 제공합니다. 에디터에서 코드를 고르고 AI 명령을 입력하면 AI 메모가 남고(메모리에만 두며 줄이 움직이면 코드를 따라감), 체크한 메모를 한 프롬프트로 세션에 보냅니다. 세션이 바쁘면 대기열에 넣습니다. 에이전트는 Phantom 자체 MCP 서버로, 설정 없이 에디터에서 파일을 특정 줄로 열고 사용자가 보고 있는 것을 읽습니다. 작은 공개 API dev.phantom.ai.api로 다른 플러그인이 세션(0.3.1부터 각 세션이 시작한 서브에이전트, 0.3.8부터 지금 하는 일 포함)과 워크트리를 읽고 세션에 포커스하거나 시작할 수 있습니다. 프로젝트 창을 닫아도 에이전트는 tmux에서 계속 돌고, 다시 열면 다시 붙습니다. Phantom Workspaces가 필요합니다. 0.3.22: 에이전트가 선언 하나를 읽고(read_symbol), 바꾸거나 그 옆에 넣으며(replace_symbol, insert_code) 되돌릴 수 있는 IDE 편집으로 처리하고, Run 콘솔 끝부분을 패턴으로 걸러 읽습니다(get_run_output). 0.3.23: Phantom Database Console이 있으면 에이전트가 데이터 소스, 테이블, 컬럼을 나열하고 읽기 전용 쿼리를 실행합니다(list_databases, list_tables, describe_table, query_database). 비밀번호는 Phantom 안에 남습니다. 0.3.24: 에이전트 팀, 분리된 세션 다시 붙기, 훅 서버, Remote Control은 필요할 때까지 기다립니다. 0.3.25: 에이전트가 draft_sql로 변경 초안을 만들면 에디터의 데이터 소스 콘솔에 SQL을 쓰기만 하고 실행하지 않습니다. 읽기는 읽기 전용이며 롤백됩니다. 0.7.0: Phantom Local Shared Index가 필요하며, 이것이 find_symbol, find_usages, file_outline, get_file_problems에 답하고 search_text(Find in Files로 찾은 텍스트와 앞뒤 줄)를 더합니다.",
@@ -526,7 +526,7 @@
         "Git4Idea",
         "org.jetbrains.plugins.github"
       ],
-      "download": "ai-integrations-0.7.7/ai-integrations-0.7.7.zip",
+      "download": "ai-integrations-0.7.8/ai-integrations-0.7.8.zip",
       "versions": [
         {
           "version": "0.6.0",
@@ -1317,7 +1317,7 @@
     {
       "id": "dev.phantom.gradle-dsl",
       "name": "Support for Gradle DSL",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "gradle-dsl",
       "description": "A technical plugin with no UI of its own: an API that reads Gradle build files (Groovy, Kotlin script, version catalog TOML) as a model and edits them in place — dependencies, plugins, repositories, ext properties, Android blocks; Gradle-Java's dependency updater and build analysis use it. The Kotlin script parser switches on only with the Kotlin plugin installed. Based on the upstream platform's Gradle DSL API plugin (Apache 2.0); org.jetbrains.idea.gradle.dsl stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "자체 화면이 없는 기술 플러그인입니다. Gradle 빌드 파일(Groovy, Kotlin 스크립트, 버전 카탈로그 TOML)을 모델로 읽고 그 자리에서 고치는 API로, 의존성, 플러그인, 저장소, ext 속성, Android 블록을 다룹니다. Gradle-Java의 의존성 업데이트와 빌드 분석이 이것을 씁니다. Kotlin 스크립트 파서는 Kotlin 플러그인이 설치되어 있을 때만 켜집니다. 상위 플랫폼의 Gradle DSL API 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.idea.gradle.dsl는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1329,7 +1329,7 @@
         "com.intellij.java",
         "com.intellij.gradle"
       ],
-      "download": "gradle-dsl-0.1.4/gradle-dsl-0.1.4.zip",
+      "download": "gradle-dsl-0.1.5/gradle-dsl-0.1.5.zip",
       "detect": [],
       "detectFiles": [
         "build.gradle",
@@ -1434,7 +1434,7 @@
     {
       "id": "dev.phantom.local-shared-index",
       "name": "Phantom Local Shared Index",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "local-shared-index",
       "description": "Reuses index data between checkouts of the same project on this machine, so a new worktree or clone does not index files that another checkout already indexed. Nothing leaves the machine. Turn it off by disabling the plugin. 0.2.0: answers the IDE index tools that Phantom AI Integration gives its agents over MCP (find_symbol, find_usages, search_text, file_outline, get_file_problems).",
       "descriptionKo": "이 컴퓨터에 있는 같은 프로젝트의 체크아웃끼리 인덱스 데이터를 재사용해, 새 워크트리나 클론이 다른 체크아웃에서 이미 인덱싱한 파일을 다시 인덱싱하지 않게 합니다. 아무것도 컴퓨터 밖으로 나가지 않습니다. 끄려면 플러그인을 비활성화합니다. 0.2.0: Phantom AI Integration이 MCP로 에이전트에게 주는 IDE 인덱스 도구(find_symbol, find_usages, search_text, file_outline, get_file_problems)에 답합니다.",
@@ -1445,7 +1445,7 @@
       "depends": [
         "com.intellij.modules.platform"
       ],
-      "download": "local-shared-index-0.2.2/local-shared-index-0.2.2.zip",
+      "download": "local-shared-index-0.2.3/local-shared-index-0.2.3.zip",
       "detect": []
     },
     {
@@ -1669,6 +1669,36 @@
       "since": "262.261202",
       "until": "262.*",
       "download": "maven-262.261202/Maven-262.261202.zip"
+    },
+    {
+      "id": "dev.phantom.bookmarks",
+      "name": "Phantom Bookmarks",
+      "version": "0.1.0",
+      "source": "bookmarks",
+      "description": "Adds to the IDE's own bookmarks (Bookmarks tool window, F11) without replacing them. Bookmarks, lists and notes stay where the IDE stores them; this plugin keeps no data of its own. Works offline; nothing runs at startup. The actions are at the end of Edit | Bookmarks and have no shortcut by default; assign one under Settings | Keymap.",
+      "descriptionKo": "IDE의 북마크(Bookmarks 도구 창, F11)를 대체하지 않고 기능을 더합니다. 북마크, 목록, 메모는 IDE가 저장하는 곳에 그대로 있고 이 플러그인은 따로 데이터를 저장하지 않습니다. 오프라인으로 동작하며 시작할 때 아무것도 실행하지 않습니다. 동작은 Edit | Bookmarks 끝에 있으며 기본 단축키는 없습니다. Settings | Keymap에서 지정하세요.",
+      "vendor": "Phantom",
+      "category": "Editor",
+      "since": "262",
+      "until": "262.*",
+      "depends": [],
+      "download": "bookmarks-0.1.0/bookmarks-0.1.0.zip",
+      "detect": []
+    },
+    {
+      "id": "dev.phantom.minimap",
+      "name": "Phantom Minimap",
+      "version": "0.1.0",
+      "source": "minimap",
+      "description": "A scaled-down picture of the whole file beside each editor, one pixel per column and up to two per line, in the colors of the editor's color scheme. A translucent band shows the visible area; click or drag on the minimap to scroll there. Marks the editor's scrollbar shows (errors, warnings, search results and others) appear as ticks along its outer edge.",
+      "descriptionKo": "에디터마다 옆에 파일 전체를 줄여 그린 미니맵을 보여 줍니다. 한 열이 1픽셀, 한 줄이 최대 2픽셀이며 에디터 색 구성표의 색을 씁니다. 반투명한 띠가 지금 보이는 영역을 나타내고, 미니맵을 클릭하거나 끌면 그 위치로 스크롤됩니다. 에디터 스크롤바에 나오는 표시(오류, 경고, 검색 결과 등)는 미니맵 바깥쪽 가장자리에 눈금으로 나옵니다.",
+      "vendor": "Phantom",
+      "category": "Editor",
+      "since": "262",
+      "until": "262.*",
+      "depends": [],
+      "download": "minimap-0.1.0/minimap-0.1.0.zip",
+      "detect": []
     }
   ]
 }
