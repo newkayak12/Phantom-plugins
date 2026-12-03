@@ -66,4 +66,24 @@ class WorkspaceListTest {
     assertEquals(rows, WorkspaceList.filtered(rows, "  "))
     assertTrue(WorkspaceList.filtered(rows, "nothing").isEmpty())
   }
+
+  @Test
+  fun `only an open row under the mouse or selected shows its close button`() {
+    val (open, closed) = WorkspaceList.rows(listOf(shop, blog), current = null, userHome = home)
+    assertTrue(WorkspaceList.showsClose(open, hovered = true, selected = false))
+    assertTrue(WorkspaceList.showsClose(open, hovered = false, selected = true))
+    assertFalse(WorkspaceList.showsClose(open, hovered = false, selected = false))
+    assertFalse(WorkspaceList.showsClose(closed, hovered = true, selected = true))
+  }
+
+  @Test
+  fun `a long location is shortened in the middle, a short one kept`() {
+    assertEquals("~/blog", WorkspaceList.locationText("~/blog"))
+    val long = "~/work/clients/some-company/projects/2026/backend/services/payments-gateway"
+    val shown = WorkspaceList.locationText(long)
+    assertTrue(shown.length < long.length)
+    assertTrue(shown.startsWith("~/work"))
+    assertTrue(shown.endsWith("payments-gateway"))
+    assertTrue(shown.contains("…"))
+  }
 }

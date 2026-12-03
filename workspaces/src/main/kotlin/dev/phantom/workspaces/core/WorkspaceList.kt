@@ -1,11 +1,13 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.workspaces.core
 
+import com.intellij.openapi.util.text.StringUtil
+
 /**
  * A project folder the Projects and Files list knows of: an open project ([key] is its
  * [com.intellij.openapi.project.Project]), a recent one, or a checkout of a repository one of those belongs to (a worktree
  * nobody opened, a main checkout). [repository] is the repository's `.git` directory, shared by its main checkout
- * ([isMain]) and its worktrees.
+ * ([isMain]) and its worktrees. [exists]: its folder was there when it was read, so the EDT need not look.
  */
 data class KnownProject(
   val path: String,
@@ -14,6 +16,7 @@ data class KnownProject(
   val branch: String? = null,
   val isMain: Boolean = false,
   val key: Any? = null,
+  val exists: Boolean = true,
 )
 
 /** One line of the list. [isIndented]: a worktree under its main checkout. [key]: the open project, null when not open. */
@@ -27,9 +30,12 @@ data class WorkspaceRow(
   val isMain: Boolean,
   val key: Any?,
   val isCurrent: Boolean,
+  val exists: Boolean = true,
 ) {
   val isOpen: Boolean get() = key != null
 }
+
+private const val MAX_LOCATION = 48
 
 /** What the Projects and Files list shows. No UI and no platform state, so it is tested as is. */
 object WorkspaceList {
@@ -75,6 +81,12 @@ object WorkspaceList {
     return if (kept >= 0) kept else shown.indexOfFirst { it.isCurrent }
   }
 
+  /** [location] as the list shows it: a long path shortened in the middle, so its start and its folder name stay. */
+  fun locationText(location: String): String = StringUtil.shortenPathWithEllipsis(location, MAX_LOCATION, true)
+
+  /** Whether [row] shows its ×: an open project, under the mouse or selected, as the close button of an editor tab. */
+  fun showsClose(row: WorkspaceRow, hovered: Boolean, selected: Boolean): Boolean = row.isOpen && (hovered || selected)
+
   private fun row(project: KnownProject, indented: Boolean, current: Any?, home: String) = WorkspaceRow(
     path = project.path,
     name = project.name,
@@ -85,5 +97,6 @@ object WorkspaceList {
     isMain = project.isMain,
     key = project.key,
     isCurrent = project.key != null && project.key == current,
+    exists = project.exists,
   )
 }

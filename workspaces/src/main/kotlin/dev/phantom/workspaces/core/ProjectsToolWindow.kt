@@ -34,6 +34,7 @@ class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
     }
     val content = toolWindow.contentManager.factory.createContent(panel, null, false)
     content.preferredFocusableComponent = list.searchField.textEditor
+    content.putUserData(ProjectsList.CONTENT_KEY, list)
     toolWindow.contentManager.addContent(content)
     // the number of open projects beside the title; the list read again whenever the tool window is shown, so folders
     // deleted outside the IDE drop out
