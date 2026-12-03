@@ -35,6 +35,7 @@
       <action id="PhantomBookmarks.PreviousInFile" class="dev.phantom.bookmarks.PreviousBookmarkInFileAction"/>
       <action id="PhantomBookmarks.NextInProject" class="dev.phantom.bookmarks.NextBookmarkInProjectAction"/>
       <action id="PhantomBookmarks.PreviousInProject" class="dev.phantom.bookmarks.PreviousBookmarkInProjectAction"/>
+      <action id="PhantomBookmarks.CleanStale" class="dev.phantom.bookmarks.CleanStaleBookmarksAction"/>
       <add-to-group group-id="Bookmarks" anchor="last"/>
     </group>
   </actions>

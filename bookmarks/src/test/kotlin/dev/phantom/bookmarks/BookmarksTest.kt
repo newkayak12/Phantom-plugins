@@ -3,6 +3,8 @@ package dev.phantom.bookmarks
 
 import com.intellij.ide.bookmark.BookmarksManager
 import com.intellij.ide.bookmark.LineBookmark
+import com.intellij.openapi.application.runWriteAction
+import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.components.service
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -63,5 +65,20 @@ class BookmarksTest : BasePlatformTestCase() {
     assertEquals(Spot("a", 2), nextSpot(spots, Spot("a", 5), forward = false))
     assertEquals(Spot("a", 2), nextSpot(spots, Spot("", -1), forward = true))
     assertNull(nextSpot(listOf(Spot("a", 1)), Spot("a", 1), forward = true))
+  }
+
+  fun testBookmarkOnARemovedLineOrFileIsStale() {
+    myFixture.configureByText("a.txt", "one\ntwo\nthree")
+    val last = bookmark(2)
+    val first = bookmark(0)
+    assertFalse(isStale(last))
+    WriteCommandAction.runWriteCommandAction(project) { myFixture.editor.document.setText("one") }
+    assertTrue(isStale(last))
+    assertFalse(isStale(first))
+
+    val other = myFixture.addFileToProject("b.txt", "x").virtualFile
+    val gone = createLineBookmark(project, other, 0)!!
+    runWriteAction { other.delete(this) }
+    assertTrue(isStale(gone))
   }
 }
