@@ -1,6 +1,7 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.workspaces
 
+import com.intellij.ide.SelectInTarget
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.actionSystem.IdeActions
@@ -14,6 +15,8 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.phantom.workspaces.core.ProjectTabStrip
 import dev.phantom.workspaces.core.ProjectTabs
 import dev.phantom.workspaces.core.ProjectsList
+import dev.phantom.workspaces.core.ProjectsSelectInTarget
+import dev.phantom.workspaces.core.ProjectsToolWindow
 import dev.phantom.workspaces.core.WorkspaceList
 import java.nio.file.Files
 import java.nio.file.Path
@@ -128,5 +131,22 @@ class ProjectsListTest : BasePlatformTestCase() {
 
     FileUtil.delete(repo)
     assertTrue(ProjectsList.changed(ProjectsList.stamps(known), rows))
+  }
+
+  fun testSelectInSelectsTheProjectRowEvenWhenASearchHidesIt() {
+    strip = (IdeRootPaneNorthExtension.EP_NAME.extensionList.single { it.key == ProjectTabs.EXTENSION_KEY }
+      .createComponent(project, isDocked = false) as ProjectTabStrip).also { it.attach() }
+    val list = ProjectsList(project, testRootDisposable)
+    PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.shownRows.any { it.key === project } }, 10)
+    list.searchField.text = "no project is called like this"
+    list.list.clearSelection()
+    list.select(project)
+    assertEquals("", list.searchField.text)
+    assertSame(project, list.list.selectedValue?.key)
+  }
+
+  fun testSelectInIsOfferedForAnOrdinaryProject() {
+    val target = SelectInTarget.EP_NAME.getExtensions(project).single { it is ProjectsSelectInTarget }
+    assertEquals(ProjectsToolWindow.ID, target.toolWindowId)
   }
 }

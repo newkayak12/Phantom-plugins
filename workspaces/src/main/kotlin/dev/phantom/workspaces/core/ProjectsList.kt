@@ -17,6 +17,7 @@ import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.asContextElement
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.util.Key
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.wm.IdeFrame
 import com.intellij.openapi.wm.ex.WelcomeScreenProjectProvider
@@ -85,6 +86,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
 
   // GitCheckouts.stamp of each listed repository when the list was read
   private var stamps: Map<String, Long> = emptyMap()
+
+  // the open project Select In asked for before the list was read: selected once it is
+  private var pendingSelect: Any? = null
 
   // the row whose × is under the mouse, -1 for none
   private var closeHovered = -1
@@ -189,9 +193,30 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
           rows = WorkspaceList.rows(known, project, SystemProperties.getUserHome())
           withWorktrees = rows.filter { it.isIndented }.mapNotNullTo(HashSet()) { it.repository }
           show()
+          pendingSelect?.let {
+            pendingSelect = null
+            select(it)
+          }
         }
       }
     }
+  }
+
+  /**
+   * Selects the row of the open project [key] and scrolls to it, clearing a search that hides it. Before the list is read,
+   * selects it once it is.
+   */
+  @RequiresEdt
+  fun select(key: Any) {
+    if (rows.none { it.key === key }) {
+      pendingSelect = key
+      return
+    }
+    if (model.items.none { it.key === key }) searchField.text = ""
+    val index = model.items.indexOfFirst { it.key === key }
+    if (index < 0) return
+    list.selectedIndex = index
+    list.ensureIndexIsVisible(index)
   }
 
   /** Reads the list again ([reload]) if a listed repository or folder changed on disk since it was read ([changed]). */
@@ -317,6 +342,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   companion object {
     /** The list a row's action is invoked in. */
     internal val KEY: DataKey<ProjectsList> = DataKey.create("PhantomWorkspaces.ProjectsList")
+
+    /** The list of the Projects and Files tool window's content, for Select In ([ProjectsSelectInTarget]). */
+    internal val CONTENT_KEY: Key<ProjectsList> = Key.create("PhantomWorkspaces.ProjectsList")
 
     /** The row context menu's action group, registered in plugin.xml. */
     const val MENU_GROUP: String = "PhantomWorkspaces.ProjectsListPopup"
