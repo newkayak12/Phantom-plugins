@@ -2976,6 +2976,7 @@
     <ID>TooManyFunctions:TomlPsiFactory.kt:TomlPsiFactory</ID>
     <ID>TooManyFunctions:TomlVisitor.kt:TomlVisitor : PsiElementVisitor</ID>
     <ID>TooManyFunctions:TransformationContextImpl.kt:TransformationContextImpl : TransformationContext</ID>
+    <ID>TooManyFunctions:UsagePoller.kt:UsagePoller : Disposable</ID>
     <ID>TooManyFunctions:UseJunitEngineModelImpl.kt:UseJunitEngineModelImpl : GradleDslBlockModelUseJunitEngineModel</ID>
     <ID>TooManyFunctions:Utils.kt:Utils</ID>
     <ID>TooManyFunctions:VerticalBarPresentation.kt:VerticalBarPresentation : BasePresentation</ID>
