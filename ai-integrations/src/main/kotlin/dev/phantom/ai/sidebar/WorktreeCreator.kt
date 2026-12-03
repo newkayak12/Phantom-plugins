@@ -37,9 +37,6 @@ object WorktreeNames {
   fun sanitize(name: String): String =
     name.trim().replace(Regex("[^\\p{L}\\p{N}._-]+"), "-").replace(Regex("\\.{2,}"), ".").trim('.', '-')
 
-  /** `<prefix>/<name>`, or just the name without a prefix. */
-  fun branch(prefix: String?, name: String): String = prefix?.let(::sanitize)?.takeIf { it.isNotEmpty() }?.let { "$it/$name" } ?: name
-
   /** [name], else `name-2`, `name-3`, … : the first whose directory and branch are both free. */
   fun free(name: String, taken: (String) -> Boolean): String =
     generateSequence(1) { it + 1 }.map { if (it == 1) name else "$name-$it" }.first { !taken(it) }
@@ -49,9 +46,10 @@ object WorktreeNames {
 data class CreatedWorktree(val path: String, val branch: String, val base: String)
 
 /**
- * A worktree per task, as Orca's "New workspace": under `~/orca/workspaces/<repo>/<name>` on a new branch
- * `<git user>/<name>` from the remote's default branch (fetched first), with the ignored files `.worktreeinclude` lists
- * copied over. Removal leaves an unmerged branch alone. Blocking: off the EDT.
+ * A worktree per task, as Orca's "New workspace": under `~/orca/workspaces/<repo>/<name>` on a new branch of the
+ * same name, with no git user or login prefix (the typed name, sanitized only), from the remote's default branch
+ * (fetched first), with the ignored files `.worktreeinclude` lists copied over. Removal leaves an unmerged branch
+ * alone. Blocking: off the EDT.
  */
 class WorktreeCreator(
   private val git: GitRun = Git4IdeaRun(),
@@ -69,11 +67,10 @@ class WorktreeCreator(
     git.run(repo, GitCommand.FETCH, listOf("--quiet", "origin"))
     val from = base?.trim()?.takeIf { it.isNotEmpty() } ?: defaultBase(repo)
       ?: return Result.failure(IllegalStateException("No branch to start from"))
-    val prefix = line(repo, GitCommand.CONFIG, "--get", "user.name")
     val branches = git.run(repo, GitCommand.BRANCH, listOf("--list", "--format=%(refname:short)")).lines.map { it.trim() }.toSet()
     val dir = File(root, File(repo).name)
-    val unique = WorktreeNames.free(clean) { File(dir, it).exists() || WorktreeNames.branch(prefix, it) in branches }
-    val branch = WorktreeNames.branch(prefix, unique)
+    val unique = WorktreeNames.free(clean) { File(dir, it).exists() || it in branches }
+    val branch = unique
     val path = File(dir, unique).path
     dir.mkdirs()
     val add = git.run(repo, GitCommand.WORKTREE, listOf("add", "--no-track", "-b", branch, path, from))

@@ -98,7 +98,8 @@ class NewWorktreeInIdeTest : BasePlatformTestCase() {
     waitFor { created("task-a").isDirectory && p.treeForTest().rowCount > 1 }
     assertEquals(listOf("app" to "origin/main"), asked)
     assertTrue(git(repo, "worktree", "list").contains(created("task-a").path))
-    assertTrue(git(repo, "branch", "--list").contains("Tester/task-a"))
+    // the branch is the typed name, without the git user ("Tester") in front
+    assertEquals("task-a", git(repo, "branch", "--list", "--format=%(refname:short)", "*task-a").trim())
     // the agent starts in this window, then the worktree opens as its own project
     assertEquals(created("task-a").path, dev.phantom.ai.core.SessionStore.getInstance().all().single().worktree)
     assertEquals(listOf(created("task-a").path), opened)

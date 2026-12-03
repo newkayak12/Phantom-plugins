@@ -61,16 +61,16 @@ class WorktreeCreatorInIdeTest : BasePlatformTestCase() {
 
     val first = offEdt { creator.create(repo.path, "Fix login!", null) }.getOrThrow()
     assertEquals(File(base, "workspaces/app/Fix-login").path, first.path)
-    assertEquals("Tester-X/Fix-login", first.branch)
+    assertEquals("Fix-login", first.branch)
     assertEquals("origin/main", first.base)
     assertEquals("SECRET=1\n", File(first.path, ".env").readText())
-    assertEquals("origin/main", git(repo, "config", "--get", "branch.Tester-X/Fix-login.base").trim())
+    assertEquals("origin/main", git(repo, "config", "--get", "branch.Fix-login.base").trim())
 
     // the same name again: the next free one
     val second = offEdt { creator.create(repo.path, "Fix login", null) }.getOrThrow()
-    assertEquals("Tester-X/Fix-login-2", second.branch)
+    assertEquals("Fix-login-2", second.branch)
     val listed = offEdt { GitWorktreeSource(project).list(repo.path) }.map { it.branch }
-    assertEquals(listOf("main", "Tester-X/Fix-login", "Tester-X/Fix-login-2"), listed)
+    assertEquals(listOf("main", "Fix-login", "Fix-login-2"), listed)
   }
 
   fun testRemoveRefusesChangedFilesUntilForcedAndDeletesAMergedBranch() {
@@ -101,8 +101,6 @@ class WorktreeCreatorInIdeTest : BasePlatformTestCase() {
   fun testNames() {
     assertEquals("a-b.c_d", WorktreeNames.sanitize("  a b..c_d ! "))
     assertEquals("한글-이름", WorktreeNames.sanitize("한글 이름"))
-    assertEquals("x", WorktreeNames.branch(null, "x"))
-    assertEquals("x", WorktreeNames.branch("", "x"))
     assertEquals("t-3", WorktreeNames.free("t") { it == "t" || it == "t-2" })
   }
 }
