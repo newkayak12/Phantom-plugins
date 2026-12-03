@@ -95,6 +95,32 @@ object GitCheckouts {
     }
   }
 
+  /**
+   * When the repository whose `.git` directory is [commonDir] last changed what the list shows: the modification times of
+   * its HEAD, of its `worktrees` folder (a worktree added, moved or removed) and of each worktree's folder and HEAD there
+   * (a branch switched). A few file stats, no reading: cheap enough to check every repository when the IDE comes to front.
+   * 0 when nothing can be read. Not on the EDT.
+   */
+  fun stamp(commonDir: Path): Long {
+    val worktrees = commonDir.resolve(WORKTREES)
+    val folders = try {
+      Files.list(worktrees).use { s -> s.toList() }
+    }
+    catch (_: IOException) {
+      emptyList()
+    }
+    val files = listOf(commonDir.resolve("HEAD"), worktrees) + folders.flatMap { listOf(it, it.resolve("HEAD")) }
+    return files.fold(17L) { hash, file ->
+      val time = try {
+        Files.getLastModifiedTime(file).toMillis()
+      }
+      catch (_: IOException) {
+        0L
+      }
+      hash * 31 + time
+    }
+  }
+
   /** The main checkout of the repository whose `.git` directory is [commonDir]; null for a bare repository. */
   fun mainRoot(commonDir: Path): Path? = commonDir.takeIf { it.fileName?.toString() == ".git" }?.parent
 

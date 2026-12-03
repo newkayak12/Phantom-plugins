@@ -78,6 +78,10 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   // repositories whose main checkout has worktrees under it in the list: its row gets the home icon
   private var withWorktrees: Set<String> = emptySet()
   private var loading: Job? = null
+  private var checking: Job? = null
+
+  // GitCheckouts.stamp of each listed repository when the list was read
+  private var stamps: Map<String, Long> = emptyMap()
 
   // the row whose × is under the mouse, -1 for none
   private var closeHovered = -1
@@ -147,13 +151,15 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     ApplicationManager.getApplication().messageBus.connect(parent).subscribe(RecentProjectsManager.RECENT_PROJECTS_CHANGE_TOPIC, object : RecentProjectsManager.RecentProjectsChange {
       override fun change() = reload()
     })
-    // worktrees made, moved or removed outside the IDE show once it is back in front
+    // worktrees made, moved or removed and branches switched outside the IDE show once it is back in front; the list is
+    // read again only when the .git of a listed repository changed or a listed folder came or went
     ApplicationManager.getApplication().messageBus.connect(parent).subscribe(ApplicationActivationListener.TOPIC, object : ApplicationActivationListener {
-      override fun applicationActivated(ideFrame: IdeFrame) = reload()
+      override fun applicationActivated(ideFrame: IdeFrame) = reloadIfChanged()
     })
     Disposer.register(parent) {
       disposed = true
       loading?.cancel()
+      checking?.cancel()
     }
     reload()
   }
@@ -173,12 +179,27 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     val read = service.knownProjects(open, recent)
     loading = service.scope.launch {
       val known = read.await()
+      val repositories = withContext(Dispatchers.IO) { stamps(known) }
       withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) {
         if (!disposed) {
+          stamps = repositories
           rows = WorkspaceList.rows(known, project, SystemProperties.getUserHome())
           withWorktrees = rows.filter { it.isIndented }.mapNotNullTo(HashSet()) { it.repository }
           show()
         }
+      }
+    }
+  }
+
+  /** Reads the list again ([reload]) if a listed repository or folder changed on disk since it was read ([changed]). */
+  @RequiresEdt
+  private fun reloadIfChanged() {
+    if (disposed || loading?.isActive == true || checking?.isActive == true) return
+    val read = stamps
+    val shown = rows
+    checking = service.scope.launch {
+      if (withContext(Dispatchers.IO) { changed(read, shown) }) {
+        withContext(Dispatchers.EDT + ModalityState.any().asContextElement()) { reload() }
       }
     }
   }
@@ -302,6 +323,18 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
       }
       return result
     }
+
+    /** [GitCheckouts.stamp] of each repository of [known]. Reads files: not on the EDT. */
+    internal fun stamps(known: List<KnownProject>): Map<String, Long> =
+      known.mapNotNull { it.repository }.distinct().associateWith { GitCheckouts.stamp(Path.of(it)) }
+
+    /**
+     * Whether the list read with [stamps] and shown as [rows] is out of date: a repository's stamp moved, or a row's folder
+     * came or went. Reads files: not on the EDT.
+     */
+    internal fun changed(stamps: Map<String, Long>, rows: List<WorkspaceRow>): Boolean =
+      stamps.any { (repository, stamp) -> GitCheckouts.stamp(Path.of(repository)) != stamp } ||
+      rows.any { it.exists != Files.isDirectory(Path.of(it.path)) }
 
     private fun real(path: String): String = FileUtil.toSystemIndependentName(
       try {

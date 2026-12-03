@@ -148,4 +148,23 @@ class GitCheckoutsTest {
     write(plain.resolve(".git"), "not a gitdir line\n")
     assertNull(GitCheckouts.read(plain))
   }
+
+  @Test
+  fun `the stamp moves when a worktree is added or switches branch, and only then`() {
+    val repo = repository()
+    val git = repo.resolve(".git")
+    fun age(path: Path) = Files.setLastModifiedTime(path, java.nio.file.attribute.FileTime.fromMillis(1_000_000L))
+    age(git.resolve("HEAD"))
+    val first = GitCheckouts.stamp(git)
+    assertEquals(first, GitCheckouts.stamp(git))
+
+    worktree(repo, "login", "ref: refs/heads/login\n")
+    listOf(git.resolve("worktrees"), git.resolve("worktrees/login"), git.resolve("worktrees/login/HEAD")).forEach(::age)
+    val added = GitCheckouts.stamp(git)
+    assertFalse(first == added)
+    assertEquals(added, GitCheckouts.stamp(git))
+
+    write(git.resolve("worktrees/login/HEAD"), "ref: refs/heads/other\n")
+    assertFalse(added == GitCheckouts.stamp(git))
+  }
 }

@@ -14,8 +14,10 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.phantom.workspaces.core.ProjectTabStrip
 import dev.phantom.workspaces.core.ProjectTabs
 import dev.phantom.workspaces.core.ProjectsList
+import dev.phantom.workspaces.core.WorkspaceList
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
 
 class ProjectsListTest : BasePlatformTestCase() {
   private var strip: ProjectTabStrip? = null
@@ -108,5 +110,23 @@ class ProjectsListTest : BasePlatformTestCase() {
     val gone = root.resolve("gone")
     val known = ProjectsList.known(listOf(Triple("gone", gone.toString(), "gone")), emptyList())
     assertFalse(known.single().exists)
+  }
+
+  fun testTheListIsOutOfDateOnlyWhenARepositoryOrFolderChanged() {
+    val root = Files.createTempDirectory("projects-changed").toRealPath()
+    val repo = root.resolve("shop")
+    write(repo.resolve(".git/HEAD"), "ref: refs/heads/main\n")
+    val known = ProjectsList.known(emptyList(), listOf(repo.toString() to "shop"))
+    val stamps = ProjectsList.stamps(known)
+    val rows = WorkspaceList.rows(known, null, root.toString())
+    assertFalse(ProjectsList.changed(stamps, rows))
+
+    write(repo.resolve(".git/HEAD"), "ref: refs/heads/other\n")
+    Files.setLastModifiedTime(repo.resolve(".git/HEAD"), FileTime.fromMillis(1_000L))
+    assertTrue(ProjectsList.changed(stamps, rows))
+    assertFalse(ProjectsList.changed(ProjectsList.stamps(known), rows))
+
+    FileUtil.delete(repo)
+    assertTrue(ProjectsList.changed(ProjectsList.stamps(known), rows))
   }
 }
