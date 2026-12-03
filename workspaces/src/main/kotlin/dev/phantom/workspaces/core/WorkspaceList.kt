@@ -65,6 +65,16 @@ object WorkspaceList {
     return rows.filter { matches(it) || (it.isMain && it.repository in wanted) }
   }
 
+  /**
+   * The index to select in [shown] after the list is read again: the row the user had selected ([selectedPath]) while it
+   * is still there, otherwise the current project, otherwise none (-1). Reloads come from outside (another window, the IDE
+   * coming to front), so they must not move the selection away from what the user picked.
+   */
+  fun selectionAfterReload(shown: List<WorkspaceRow>, selectedPath: String?): Int {
+    val kept = if (selectedPath == null) -1 else shown.indexOfFirst { it.path == selectedPath }
+    return if (kept >= 0) kept else shown.indexOfFirst { it.isCurrent }
+  }
+
   private fun row(project: KnownProject, indented: Boolean, current: Any?, home: String) = WorkspaceRow(
     path = project.path,
     name = project.name,

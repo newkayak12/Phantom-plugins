@@ -49,6 +49,15 @@ class WorkspaceListTest {
   }
 
   @Test
+  fun `a reload keeps the row the user selected, and falls back to the current project`() {
+    val rows = WorkspaceList.rows(listOf(shop, cart, login, blog), current = "cart", userHome = home)
+    assertEquals(3, WorkspaceList.selectionAfterReload(rows, "/Users/me/blog"))
+    assertEquals(1, WorkspaceList.selectionAfterReload(rows, null))
+    assertEquals(1, WorkspaceList.selectionAfterReload(rows, "/Users/me/gone"))
+    assertEquals(-1, WorkspaceList.selectionAfterReload(WorkspaceList.filtered(rows, "blog").drop(1), null))
+  }
+
+  @Test
   fun `search finds name, location and branch, and keeps a found worktree's main checkout`() {
     val rows = WorkspaceList.rows(listOf(shop, cart, login, blog), current = null, userHome = home)
     assertEquals(listOf("shop", "login"), WorkspaceList.filtered(rows, "FEATURE/").map { it.name })

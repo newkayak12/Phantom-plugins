@@ -145,9 +145,16 @@ class ProjectsList(private val project: Project, parent: Disposable) {
 
   private fun show() {
     val shown = WorkspaceList.filtered(rows, searchField.text)
+    val selected = list.selectedValue?.path
     if (shown != model.items) model.replaceAll(shown)
-    val current = shown.indexOfFirst { it.isCurrent }
-    if (current >= 0) list.selectedIndex = current else list.clearSelection()
+    val index = WorkspaceList.selectionAfterReload(shown, selected)
+    if (index < 0) {
+      list.clearSelection()
+    }
+    else if (index != list.selectedIndex) {
+      list.selectedIndex = index
+      list.ensureIndexIsVisible(index)
+    }
   }
 
   private fun activate(row: WorkspaceRow) {
