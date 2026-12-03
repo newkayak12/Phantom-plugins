@@ -5,7 +5,7 @@ package dev.phantom.workspaces.core
  * A project folder the Projects and Files list knows of: an open project ([key] is its
  * [com.intellij.openapi.project.Project]), a recent one, or a checkout of a repository one of those belongs to (a worktree
  * nobody opened, a main checkout). [repository] is the repository's `.git` directory, shared by its main checkout
- * ([isMain]) and its worktrees.
+ * ([isMain]) and its worktrees. [exists]: its folder was there when it was read, so the EDT need not look.
  */
 data class KnownProject(
   val path: String,
@@ -14,6 +14,7 @@ data class KnownProject(
   val branch: String? = null,
   val isMain: Boolean = false,
   val key: Any? = null,
+  val exists: Boolean = true,
 )
 
 /** One line of the list. [isIndented]: a worktree under its main checkout. [key]: the open project, null when not open. */
@@ -27,6 +28,7 @@ data class WorkspaceRow(
   val isMain: Boolean,
   val key: Any?,
   val isCurrent: Boolean,
+  val exists: Boolean = true,
 ) {
   val isOpen: Boolean get() = key != null
 }
@@ -88,5 +90,6 @@ object WorkspaceList {
     isMain = project.isMain,
     key = project.key,
     isCurrent = project.key != null && project.key == current,
+    exists = project.exists,
   )
 }

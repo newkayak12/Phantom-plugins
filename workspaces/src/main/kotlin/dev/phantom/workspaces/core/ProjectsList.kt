@@ -231,9 +231,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   /** The selected row, which the actions of [MENU_GROUP] act on. */
   internal val selectedRow: WorkspaceRow? get() = list.selectedValue
 
-  /** How [row]'s folder would be deleted. */
+  /** How [row]'s folder would be deleted; whether it exists was read with the list, not on the EDT. */
   internal fun deletion(row: WorkspaceRow): FolderDeletion =
-    FolderDeletion.of(row, row.repository in withWorktrees, Files.isDirectory(Path.of(row.path)))
+    FolderDeletion.of(row, row.repository in withWorktrees, row.exists)
 
   private inner class Renderer : ListCellRenderer<WorkspaceRow> {
     private val text = object : ColoredListCellRenderer<WorkspaceRow>() {
@@ -290,7 +290,7 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
         val real = real(path)
         if (!seen.add(real) && key == null) return
         val git = GitCheckouts.read(Path.of(real))
-        result += KnownProject(real, name, git?.commonDir, git?.branch, git?.isMain == true, key)
+        result += KnownProject(real, name, git?.commonDir, git?.branch, git?.isMain == true, key, Files.isDirectory(Path.of(real)))
       }
       for ((key, path, name) in open) add(path, name, key)
       // a recent project or worktree whose folder is gone (deleted outside the IDE) is not listed

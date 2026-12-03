@@ -102,4 +102,11 @@ class ProjectsListTest : BasePlatformTestCase() {
     assertFalse(presentation("PhantomWorkspaces.ProjectsList.Delete").isVisible)
     assertFalse(presentation("PhantomWorkspaces.ProjectsList.Rename").isVisible)
   }
+
+  fun testAnOpenProjectWhoseFolderIsGoneIsReadAsMissing() {
+    val root = Files.createTempDirectory("projects-open-gone").toRealPath()
+    val gone = root.resolve("gone")
+    val known = ProjectsList.known(listOf(Triple("gone", gone.toString(), "gone")), emptyList())
+    assertFalse(known.single().exists)
+  }
 }

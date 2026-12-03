@@ -6,6 +6,7 @@
 - Projects and Files 목록에서 글자를 치면 검색 칸으로 들어가 바로 걸러지고, Shift+F10·메뉴 키로 줄의 메뉴를 연다. (#264)
 - Projects and Files 줄의 메뉴가 액션 그룹(`PhantomWorkspaces.ProjectsListPopup`)이 되어 다른 플러그인이 항목을 더할 수 있고 단축키가 보인다. Delete 키는 확인을 거쳐 worktree를 지운다. (#PR)
 - Projects and Files에서 열린 프로젝트의 × 버튼은 마우스가 올라간 줄과 선택한 줄에만 보이고, 마우스가 올라간 줄은 강조된다. (#PR)
+- Projects and Files 메뉴를 열 때 EDT에서 폴더가 있는지 디스크를 읽지 않는다. 목록을 읽을 때 백그라운드에서 함께 확인한 값을 쓴다. (#PR)
 
 ## 0.7.10 (2026-12-02)
 
