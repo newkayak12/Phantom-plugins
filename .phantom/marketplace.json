@@ -510,7 +510,7 @@
     {
       "id": "dev.phantom.ai",
       "name": "Phantom AI Integration",
-      "version": "0.7.8",
+      "version": "0.7.9",
       "source": "ai-integrations",
       "description": "Claude Code and Codex next to your projects (0.3.16): a tree of the current project's worktrees and agent sessions beside the agent terminals in one tool window, a board editor tab, an agent dashboard, usage in the status bar and opt-in remote control from another device's browser. Select code in the editor and type an AI command to leave an AI memo (kept in memory only, following its code as lines move), then send the checked memos to a session as one prompt, queued while that session is busy. Agents open files at a line in the editor and read what you are looking at through Phantom's own MCP server, with no setup. A small public API, dev.phantom.ai.api, lets other plugins read sessions (with the subagents each started, since 0.3.1, and what each is doing right now, since 0.3.8) and worktrees and focus or start a session. Agents keep running in tmux when their project window closes and reattach when it reopens. Needs Phantom Workspaces. 0.3.22: agents read one declaration (read_symbol), replace one or insert next to it (replace_symbol, insert_code) as undoable IDE edits, and read the end of a Run console filtered by a pattern (get_run_output). 0.3.23: with Phantom Database Console, agents list its data sources, tables and columns and run read-only queries (list_databases, list_tables, describe_table, query_database); passwords stay in Phantom. 0.3.24: agent teams, detached-session reattach, the hook server and Remote Control wait until they are needed. 0.3.25: agents draft changes with draft_sql, which writes the SQL into the data source's console in the editor and never runs it; reads stay read-only and rolled back. 0.7.0: needs Phantom Local Shared Index, which answers find_symbol, find_usages, file_outline and get_file_problems and adds search_text (text through Find in Files, with the lines around each match).",
       "descriptionKo": "프로젝트 옆의 Claude Code와 Codex입니다(0.3.16). 한 도구 창에서 에이전트 터미널 옆에 현재 프로젝트의 워크트리와 에이전트 세션 트리, 보드 에디터 탭, 에이전트 대시보드, 상태 표시줄의 사용량, 다른 기기 브라우저에서 쓰는 선택형 원격 제어를 제공합니다. 에디터에서 코드를 고르고 AI 명령을 입력하면 AI 메모가 남고(메모리에만 두며 줄이 움직이면 코드를 따라감), 체크한 메모를 한 프롬프트로 세션에 보냅니다. 세션이 바쁘면 대기열에 넣습니다. 에이전트는 Phantom 자체 MCP 서버로, 설정 없이 에디터에서 파일을 특정 줄로 열고 사용자가 보고 있는 것을 읽습니다. 작은 공개 API dev.phantom.ai.api로 다른 플러그인이 세션(0.3.1부터 각 세션이 시작한 서브에이전트, 0.3.8부터 지금 하는 일 포함)과 워크트리를 읽고 세션에 포커스하거나 시작할 수 있습니다. 프로젝트 창을 닫아도 에이전트는 tmux에서 계속 돌고, 다시 열면 다시 붙습니다. Phantom Workspaces가 필요합니다. 0.3.22: 에이전트가 선언 하나를 읽고(read_symbol), 바꾸거나 그 옆에 넣으며(replace_symbol, insert_code) 되돌릴 수 있는 IDE 편집으로 처리하고, Run 콘솔 끝부분을 패턴으로 걸러 읽습니다(get_run_output). 0.3.23: Phantom Database Console이 있으면 에이전트가 데이터 소스, 테이블, 컬럼을 나열하고 읽기 전용 쿼리를 실행합니다(list_databases, list_tables, describe_table, query_database). 비밀번호는 Phantom 안에 남습니다. 0.3.24: 에이전트 팀, 분리된 세션 다시 붙기, 훅 서버, Remote Control은 필요할 때까지 기다립니다. 0.3.25: 에이전트가 draft_sql로 변경 초안을 만들면 에디터의 데이터 소스 콘솔에 SQL을 쓰기만 하고 실행하지 않습니다. 읽기는 읽기 전용이며 롤백됩니다. 0.7.0: Phantom Local Shared Index가 필요하며, 이것이 find_symbol, find_usages, file_outline, get_file_problems에 답하고 search_text(Find in Files로 찾은 텍스트와 앞뒤 줄)를 더합니다.",
@@ -526,7 +526,7 @@
         "Git4Idea",
         "org.jetbrains.plugins.github"
       ],
-      "download": "ai-integrations-0.7.8/ai-integrations-0.7.8.zip",
+      "download": "ai-integrations-0.7.9/ai-integrations-0.7.9.zip",
       "versions": [
         {
           "version": "0.6.0",
