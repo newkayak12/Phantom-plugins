@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- Worktrees 사이드바에서 에이전트 세션 행을 지울 수 있다. 우클릭 메뉴의 Remove Session이나 Delete/Backspace로, 여러 개를 한 번에 지운다. 실행 중인 세션은 한 번 묻고 멈춘 뒤 터미널 탭을 닫으며, 지운 세션은 프로젝트를 다시 열어도 돌아오지 않는다. (#247)
+
 ## 0.7.7 (2026-12-02)
 
 - 에이전트 터미널을 Ghostty, WezTerm, Kitty, Alacritty, Warp(설치된 것만)나 사용자 지정 명령(`myterm -e {command}`)에서도 열 수 있다. tmux가 있으면 iTerm처럼 분리된 tmux 세션에 붙는다. (#241)
