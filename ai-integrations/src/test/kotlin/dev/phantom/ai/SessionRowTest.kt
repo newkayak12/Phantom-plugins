@@ -44,6 +44,21 @@ class SessionRowTest : TestCase() {
     assertEquals("codex", SessionRow.of(s(kind = AgentKind.CODEX), 2_000).agentIconKey)
   }
 
+  fun testStateDimsIdleAndExitedSessions() {
+    assertEquals(SessionRow.State.WORKING, SessionRow.of(s(status = AgentStatus.WORKING), 2_000).state)
+    assertEquals(SessionRow.State.BLOCKED, SessionRow.of(s(status = AgentStatus.WAITING), 2_000).state)
+    assertEquals(SessionRow.State.IDLE, SessionRow.state(s(status = AgentStatus.WAITING).copy(idleWaiting = true)))
+    assertEquals(SessionRow.State.IDLE, SessionRow.of(s(status = AgentStatus.DONE), 2_000).state)
+    assertEquals(SessionRow.State.IDLE, SessionRow.of(s(), 2_000).state)
+    assertEquals(SessionRow.State.EXITED, SessionRow.state(s(status = AgentStatus.DONE).copy(tabId = "saved:x")))
+  }
+
+  fun testNoElapsedTimeBeforeTheFirstEventOrAfterExit() {
+    assertNull(SessionRow.of(s(), 2_000).elapsed)
+    assertEquals("1s", SessionRow.of(s(status = AgentStatus.WORKING), 2_000).elapsed)
+    assertNull(SessionRow.elapsedOf(s(status = AgentStatus.DONE).copy(tabId = "saved:x"), 2_000))
+  }
+
   fun testElapsed() {
     assertEquals("45s", SessionRow.elapsed(1_000, 46_000))
     assertEquals("12m", SessionRow.elapsed(1_000, 1_000 + 12 * 60_000L))

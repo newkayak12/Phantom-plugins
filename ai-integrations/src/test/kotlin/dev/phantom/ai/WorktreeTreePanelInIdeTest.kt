@@ -10,6 +10,7 @@ import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.phantom.ai.core.AgentKind
 import dev.phantom.ai.core.AgentSession
+import dev.phantom.ai.core.AgentStatus
 import dev.phantom.ai.core.AiState
 import dev.phantom.ai.core.PhantomAiBundle
 import dev.phantom.ai.core.SessionEntry
@@ -118,7 +119,7 @@ class WorktreeTreePanelInIdeTest : BasePlatformTestCase() {
   // the 30 s ticker only moves elapsed times on: no git worktree list, no PR lookup
   fun testTickerRetimesWithoutAskingGit() {
     val start = 1_800_000_000_000L
-    SessionStore.getInstance().put(AgentSession("t1", "/r/app-feat", AgentKind.CLAUDE, sessionId = "sess-9", firstPrompt = "fix it", startedAt = start))
+    SessionStore.getInstance().put(AgentSession("t1", "/r/app-feat", AgentKind.CLAUDE, AgentStatus.WORKING, sessionId = "sess-9", firstPrompt = "fix it", startedAt = start))
     PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
     val calls = sourceCalls
     panel.retime(start + 5 * 60_000)

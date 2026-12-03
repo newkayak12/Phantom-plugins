@@ -595,6 +595,7 @@ class WorktreeTreePanel(
       isOpaque = sel
       background = if (sel) UIManagerColors.selectionBg() else tree.background
       title.foreground = fg
+      title.font = tree.font
       hint.foreground = dim
       chip.foreground = dim
       elapsed.foreground = dim
@@ -619,8 +620,7 @@ class WorktreeTreePanel(
         }
         is SessionRow -> {
           title.text = o.title
-          toolTipText = o.tooltip ?: o.title
-          icon.icon = Dot(SidebarColors.dot(o.statusKey))
+          showState(o, tree, dim)
           chip.icon = dev.phantom.ai.core.AgentIcons.of(o.session.kind)
           chip.toolTipText = o.session.kind.displayName
           chip.isVisible = true
@@ -633,9 +633,21 @@ class WorktreeTreePanel(
       }
       return this
     }
+
+    /** Running sessions stand out (bold); idle and exited ones step back (dimmed), so the eye finds the ones at work. */
+    private fun showState(o: SessionRow, tree: JTree, dim: Color) {
+      val state = o.state
+      toolTipText = PhantomAiBundle.message("sidebar.session.tooltip", o.tooltip ?: o.title, stateText(state))
+      if (state == SessionRow.State.WORKING || state == SessionRow.State.BLOCKED) title.font = tree.font.deriveFont(java.awt.Font.BOLD)
+      else title.foreground = dim
+      val dot = Dot(SidebarColors.dot(o.statusKey))
+      icon.icon = if (state == SessionRow.State.EXITED) com.intellij.openapi.util.IconLoader.getDisabledIcon(dot) else dot
+    }
   }
 
   private companion object {
+    fun stateText(s: SessionRow.State): String = PhantomAiBundle.message("sidebar.session.state." + s.name.lowercase())
+
     /** Repository and worktree rows have a + (new worktree); folder and session rows do not. */
     fun hasPlus(o: Any?) = o is RepoNode || o is WorktreeNode
 

@@ -2,6 +2,7 @@
 package dev.phantom.ai.sidebar
 
 import dev.phantom.ai.core.AgentSession
+import dev.phantom.ai.core.AgentStatus
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -21,13 +22,18 @@ data class SessionRow(
   /** The whole user title or first prompt, which the row cuts to its first line; null when the title is all there is. */
   val tooltip: String? = null,
 ) {
+  /** What the row shows of the agent's state: running ones stand out, idle and exited ones are dimmed. */
+  enum class State { WORKING, BLOCKED, IDLE, EXITED }
+
+  val state: State get() = state(session)
+
   companion object {
     fun of(session: AgentSession, now: Long, zone: ZoneId = ZoneId.systemDefault()): SessionRow = SessionRow(
       session,
       label(session, now, zone),
       session.status?.name?.lowercase() ?: "launched",
       session.kind.name.lowercase(),
-      elapsed(session.startedAt, now),
+      elapsedOf(session, now),
       fullName(session),
     )
 
@@ -54,6 +60,21 @@ data class SessionRow(
 
     private val TIME = DateTimeFormatter.ofPattern("HH:mm")
     private val DAY_TIME = DateTimeFormatter.ofPattern("MM-dd HH:mm")
+
+    /**
+     * A remembered session ("saved:", no tab) has exited; a working one or one blocked on a question runs; any other
+     * (its turn over, or no hook event yet) is idle.
+     */
+    fun state(s: AgentSession): State = when {
+      s.tabId.startsWith("saved:") -> State.EXITED
+      s.status == AgentStatus.WORKING -> State.WORKING
+      s.status == AgentStatus.WAITING && !s.idleWaiting -> State.BLOCKED
+      else -> State.IDLE
+    }
+
+    /** [elapsed] for a session that has run: none before its first hook event ("0s" said nothing) and none once it exited. */
+    fun elapsedOf(s: AgentSession, now: Long): String? =
+      if (s.status == null || state(s) == State.EXITED) null else elapsed(s.startedAt, now)
 
     /** 45s, 12m, 3h 5m, 2d; null when the start is unknown (<= 0). */
     fun elapsed(startedAt: Long, now: Long): String? {
