@@ -62,6 +62,7 @@ Public repositories need no token.
 | Phantom AI Visualization | [ai-visualization](./ai-visualization/README.md) · [한국어](./ai-visualization/KOR.md) | The agent sessions of Phantom AI Integration as an isometric pixel-art office: a floor per project, a desk area per worktree, a person per session who types, waits, has a coffee or sleeps |
 | Phantom Strings | [strings](./strings/README.md) · [한국어](./strings/KOR.md) | Case switching and conversion, escape/encode, line sort and cleanup on selections or the word at the caret (Alt+M) |
 | Phantom Rainbow | [rainbow](./rainbow/README.md) · [한국어](./rainbow/KOR.md) | Brackets colored by nesting depth and indentation colored by level, in every language |
+| Phantom Minimap | [minimap](./minimap/README.md) · [한국어](./minimap/KOR.md) | A scaled-down, syntax-colored picture of the file beside each editor with the visible area marked; click or drag to scroll |
 | Phantom Ignore Files | [ignore](./ignore/README.md) · [한국어](./ignore/KOR.md) | .dockerignore, .npmignore, .helmignore and more edited like .gitignore; ignore file templates |
 | Phantom Bytecode Viewer | [bytecode](./bytecode/README.md) · [한국어](./bytecode/KOR.md) | ASM bytecode of a compiled Java or Kotlin class, synced with the editor's caret |
 | Support for WebP | [webp](./webp/README.md) · [한국어](./webp/KOR.md) | WebP images in the image editor, decoded in Java with no native library |
