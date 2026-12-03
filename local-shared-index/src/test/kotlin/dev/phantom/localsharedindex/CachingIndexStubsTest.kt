@@ -20,6 +20,9 @@ import dev.phantom.localsharedindex.store.LocalSharedIndexStore
 import com.intellij.util.indexing.IndexedHashesSupport
 import com.intellij.util.indexing.FileBasedIndexExtension
 import com.intellij.util.indexing.IndexInfrastructure
+import com.intellij.util.indexing.IndexInfrastructureExtensionUpdate
+import com.intellij.util.indexing.IndexingDataKeys
+import com.intellij.util.indexing.StorageUpdate
 import java.lang.reflect.Proxy
 import java.nio.file.Files
 
@@ -46,6 +49,7 @@ class CachingIndexStubsTest : LightJavaCodeInsightFixtureTestCase() {
       when (method.name) {
         "getExtension" -> extension
         "clear" -> baseCleared = true
+        "prepareUpdate" -> StorageUpdate { true }
         else -> throw UnsupportedOperationException(method.name)
       }
     } as UpdatableIndex<Int, String, FileContent, Any?>
@@ -76,6 +80,34 @@ class CachingIndexStubsTest : LightJavaCodeInsightFixtureTestCase() {
     assertSame(cause, e?.cause)
     store.awaitIdle()
     assertNull(store.get(name, CacheKeys.keyFor(content, index.baseIndex.extension.indexer)))
+  }
+
+  private fun provided(update: IndexInfrastructureExtensionUpdate): Boolean =
+    IndexInfrastructureExtensionUpdate::class.java.getDeclaredField("isIndexProvided").apply { isAccessible = true }.getBoolean(update)
+
+  // After a branch switch the user's log showed cached stubs that did not match the file's text; the platform then asks
+  // for a reindex of the unchanged file (StubTreeLoaderImpl.processError), which must not be served the same entry again.
+  fun `test a requested reindex maps the text and replaces the stale entry`() {
+    val index = cachingIndex()
+    @Suppress("UNCHECKED_CAST")
+    val codec = EntryCodec.of(index.baseIndex.extension as FileBasedIndexExtension<Int, String>)
+    val content = javaContent()
+    val key = CacheKeys.keyFor(content, index.baseIndex.extension.indexer)
+    store.put(name, key, 1, codec.encode(mapOf(1 to "stale")))
+    store.awaitIdle()
+    assertTrue(provided(index.mapInputAndPrepareUpdate(1, content)))
+    // A second mapping of the same content without a request, as when a second project opens, is served from the cache.
+    assertTrue(provided(index.mapInputAndPrepareUpdate(1, content)))
+    content.file.putUserData(IndexingDataKeys.REBUILD_REQUESTED, true)
+    try {
+      assertFalse(provided(index.mapInputAndPrepareUpdate(1, content)))
+    }
+    finally {
+      content.file.putUserData(IndexingDataKeys.REBUILD_REQUESTED, null)
+    }
+    store.awaitIdle()
+    assertEquals(mapOf(1 to "value"), codec.decode(store.get(name, key)!!.payload, 1))
+    assertTrue(provided(index.mapInputAndPrepareUpdate(1, content)))
   }
 
   fun `test cancellation and mapping exceptions pass through unchanged`() {

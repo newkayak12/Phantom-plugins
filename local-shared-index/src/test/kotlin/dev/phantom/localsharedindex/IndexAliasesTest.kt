@@ -54,4 +54,17 @@ class IndexAliasesTest {
     assertEquals(emptySet<Int>(), aliases.dropDonorsWhere { checked += it; false })
     assertEquals(listOf(1), checked)
   }
+
+  // A donor looked up by one indexing thread can be indexed with other content by another before the alias is linked.
+  @Test
+  fun `test a donor indexed with other content since the lookup gets no alias`() {
+    aliases.recordDonor(key, 1, 10, "F.java")
+    val donor = aliases.donorFor(key)!!
+    aliases.forgetFile(1)
+    aliases.recordDonor(ByteArray(20) { 9 }, 1, 10, "F.java")
+    assertFalse(aliases.aliasIfDonor(101, donor, key))
+    assertNull(aliases.donorOf(101))
+    assertTrue(aliases.aliasIfDonor(102, donor, ByteArray(20) { 9 }))
+    assertEquals(1, aliases.donorOf(102))
+  }
 }

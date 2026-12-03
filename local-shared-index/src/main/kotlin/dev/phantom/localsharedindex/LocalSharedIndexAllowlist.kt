@@ -86,5 +86,12 @@ object LocalSharedIndexAllowlist {
    * script definitions (project state), so those are not cached.
    */
   fun cachesStubsFor(fileType: FileType, fileName: CharSequence): Boolean =
+    Registry.`is`(STUBS_KEY, false) && cachesStubsForType(fileType, fileName)
+
+  // Off by default: after refreshes Java stubs from the cache or a donor did not match the text (StubTextInconsistencyException,
+  // PsiTypeParameterImpl.getNameIdentifier returning null in SmartPointerTracker.switchStubToAst) and the cause is not settled.
+  const val STUBS_KEY = "phantom.localsharedindex.stubs"
+
+  private fun cachesStubsForType(fileType: FileType, fileName: CharSequence): Boolean =
     if (fileType.name == KOTLIN_FILE_TYPE) fileName.endsWith(".kt") else FileIndexingFlavorProvider.INSTANCE.forFileType(fileType) != null
 }

@@ -36,21 +36,26 @@ internal class LocalSharedIndexStatusProcessor(private val project: Project) : F
     if (vFile !is VirtualFileWithId || !vFile.isInLocalFileSystem) return false
     if (indexId.name == LocalSharedIndexAllowlist.STUBS && !mayAliasStubs(file, vFile)) return false
     val extension = FileBasedIndexExtension.EXTENSION_POINT_NAME.extensionList.firstOrNull { it.name == indexId } ?: return false
-    val donor = findDonor(aliases, file, vFile, extension) ?: return false
+    val (donor, key) = findDonor(aliases, file, vFile, extension) ?: return false
     if (donor == inputId || hasOwnData(inputId, indexId) || !aliases.isLive(donor)) return false
-    aliases.alias(inputId, donor)
-    return true
+    return aliases.aliasIfDonor(inputId, donor, key)
   }
 
   // A file clean in its git work tree is matched by blob id, which costs no read of the file: reading and hashing every
   // file of a fresh checkout made scanning slower than the indexing it saved. Such a file without a blob donor is not
   // read either; only files git cannot vouch for fall back to the content key.
-  private fun findDonor(aliases: IndexAliases, file: IndexedFile, vFile: VirtualFile, extension: FileBasedIndexExtension<*, *>): Int? {
+  private fun findDonor(
+    aliases: IndexAliases,
+    file: IndexedFile,
+    vFile: VirtualFile,
+    extension: FileBasedIndexExtension<*, *>,
+  ): Pair<Int, ByteArray>? {
     val blobKey = if (aliases.hasBlobDonors) blobHashOf(file)?.let { CacheKeys.blobKeyFor(it, file, extension.indexer) } else null
-    if (blobKey != null) return aliases.donorForBlob(blobKey)
+    if (blobKey != null) return aliases.donorForBlob(blobKey)?.let { it to blobKey }
     // VFS attributes only: a file no donor could match is not read.
     if (!aliases.mayHaveDonor(vFile.length, vFile.name)) return null
-    return aliases.donorFor(keyOf(vFile, extension) ?: return null)
+    val key = keyOf(vFile, extension) ?: return null
+    return aliases.donorFor(key)?.let { it to key }
   }
 
   /**
@@ -92,13 +97,14 @@ internal class LocalSharedIndexStatusProcessor(private val project: Project) : F
     LocalSharedIndexAllowlist.aliases(extension.name.name) && AliasRegistry.of(extension.name.name).donorOf(inputId) != null
 
   // Scanning asks every index of one file in a row on one thread: the blob id is looked up and the indexed hash over it
-  // computed once per file, not once per index.
-  private val lastBlobHash = ThreadLocal<Pair<VirtualFile, ByteArray?>?>()
+  // computed once per file, not once per index. The file's modification stamp is part of the match: a later scan of the
+  // same file on this thread (after an external edit or a branch switch) must not reuse the key of its old content.
+  private val lastBlobHash = ThreadLocal<PerFile<ByteArray?>?>()
 
   private fun blobHashOf(file: IndexedFile): ByteArray? {
-    lastBlobHash.get()?.takeIf { it.first == file.file }?.let { return it.second }
+    lastBlobHash.get()?.takeIf { it.matches(file.file) }?.let { return it.value }
     val hash = GitBlobs.blobOf(file.file)?.let { CacheKeys.blobHash(file, it) }
-    lastBlobHash.set(file.file to hash)
+    lastBlobHash.set(PerFile(file.file, hash))
     return hash
   }
 
@@ -112,11 +118,17 @@ internal class LocalSharedIndexStatusProcessor(private val project: Project) : F
 
   // Scanning asks every index of one file in a row on one thread: the content is read once, and its indexed hash, which
   // FileContentImpl keeps, is computed once.
-  private val lastContent = ThreadLocal<FileContentImpl?>()
+  private val lastContent = ThreadLocal<PerFile<FileContentImpl>?>()
 
   private fun contentOf(file: VirtualFile): FileContentImpl {
-    lastContent.get()?.takeIf { it.file == file }?.let { return it }
-    return (FileContentImpl.createByFile(file, project) as FileContentImpl).also { lastContent.set(it) }
+    lastContent.get()?.takeIf { it.matches(file) }?.let { return it.value }
+    return (FileContentImpl.createByFile(file, project) as FileContentImpl).also { lastContent.set(PerFile(file, it)) }
+  }
+
+  private class PerFile<T>(val file: VirtualFile, val value: T) {
+    private val stamp = file.modificationStamp
+
+    fun matches(other: VirtualFile): Boolean = other == file && other.modificationStamp == stamp
   }
 
   companion object {

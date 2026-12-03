@@ -18,6 +18,7 @@ import com.intellij.util.indexing.IdFilter
 import com.intellij.util.indexing.IndexInfrastructureExtensionUpdate
 import com.intellij.util.indexing.IndexExtension
 import com.intellij.util.indexing.IndexedFile
+import com.intellij.util.indexing.IndexingDataKeys
 import com.intellij.util.indexing.IndexedHashesSupport
 import com.intellij.util.indexing.StorageUpdate
 import com.intellij.util.indexing.UpdatableIndex
@@ -95,12 +96,19 @@ internal class CachingIndex<K, V, D>(
 
   @Suppress("TooGenericExceptionCaught") // decoding a stale payload fails in any way, see the catch below
   override fun mapInputAndPrepareUpdate(inputId: Int, content: FileContent?): IndexInfrastructureExtensionUpdate {
-    if (LocalSharedIndexAllowlist.aliases(indexName)) aliases?.let { aliases -> aliasOnUpdate(aliases, inputId, content)?.let { return it } }
+    val repeated = stubs && isRebuildRequested(content)
+    if (LocalSharedIndexAllowlist.aliases(indexName)) aliases?.let { aliases -> aliasOnUpdate(aliases, inputId, content, repeated)?.let { return it } }
     if (disabled.get() || content !is FileContentImpl || !isCacheable(content, stubs)) {
       return IndexInfrastructureExtensionUpdate(base.mapInputAndPrepareUpdate(inputId, content), false)
     }
     val epoch = store.epochOf(indexName) // before anything is mapped: a clear after this point drops the record
     val key = CacheKeys.keyFor(content, base.extension.indexer)
+    if (repeated) {
+      LOG.info("Phantom local shared index: reindex of ${content.file.path} requested; mapping it instead of the cached $indexName entry")
+      store.remove(indexName, key) // moves the epoch: the fresh record is written under the new one
+      stats.miss(content.project, indexName, content.file)
+      return indexStubs(inputId, content, key, store.epochOf(indexName))
+    }
     val stored = store.get(indexName, key)
     if (stored != null) {
       val data = try {
@@ -136,17 +144,18 @@ internal class CachingIndex<K, V, D>(
    * becomes its alias and only its own old data is removed (no mapping, no writing of the new data); otherwise it
    * becomes the donor for its key and is indexed normally (null is returned).
    */
-  private fun aliasOnUpdate(aliases: IndexAliases, inputId: Int, content: FileContent?): IndexInfrastructureExtensionUpdate? {
+  private fun aliasOnUpdate(aliases: IndexAliases, inputId: Int, content: FileContent?, repeated: Boolean): IndexInfrastructureExtensionUpdate? {
     aliases.forgetFile(inputId)
     val orphans = aliases.dropDonor(inputId)
     if (orphans.isNotEmpty()) reindex(orphans)
+    if (repeated) return null // the donor's stub tree did not match this file's text: it is indexed on its own
     // A file inside an archive (jar, jrt) has one id for every project using that library (PersistentFSImpl.findRoot
     // keys roots by path, not project): it is indexed once and never needs a stand-in, and as a donor it only grows the
     // saved list.
     if (content !is FileContentImpl || !isCacheable(content, stubs) || !content.file.isInLocalFileSystem) return null
     val key = CacheKeys.keyFor(content, base.extension.indexer)
-    val donor = aliases.donorFor(key)
-    if (donor == null || donor == inputId || !aliases.isLive(donor)) {
+    val donor = aliases.donorFor(key)?.takeIf { it != inputId && aliases.isLive(it) && aliases.aliasIfDonor(inputId, it, key) }
+    if (donor == null) {
       aliases.recordDonor(key, inputId, content.file.length, content.fileName)
       GitBlobs.blobOf(content.file)?.let { blob ->
         aliases.recordBlobDonor(CacheKeys.blobKeyFor(content, blob, base.extension.indexer), inputId)
@@ -157,7 +166,6 @@ internal class CachingIndex<K, V, D>(
       // The Stubs storage records the indexed length of a file only from content (StubUpdatingIndexStorage); the length
       // of the old content would make StubTreeLoaderImpl report the borrowed stub tree as outdated.
       .let { if (stubs) StubUpdatingIndexStorage.withStubIndexingDiagnosticUpdate(inputId, content, it) else it }
-    aliases.alias(inputId, donor)
     stats.hit(content.project, indexName, content.file, 0)
     return IndexInfrastructureExtensionUpdate(removal, true)
   }
@@ -222,6 +230,14 @@ internal class CachingIndex<K, V, D>(
   @Deprecated("Deprecated in the platform; answered through withData so that aliases are included")
   override fun getData(key: K & Any): ValueContainer<V> = copyOfData(this, key)
 }
+
+/**
+ * The platform asked for this file to be indexed again although its content may be unchanged: FileBasedIndex.requestReindex
+ * sets the flag, called by StubTreeLoaderImpl.processError and StubProcessingHelperBase.onInternalError when the stub tree
+ * does not match the file's text (StubTextInconsistencyException). Serving the same cached or borrowed stubs again would
+ * repeat the error on every reindex.
+ */
+private fun isRebuildRequested(content: FileContent?): Boolean = content?.file?.getUserData(IndexingDataKeys.REBUILD_REQUESTED) == true
 
 private fun isCacheable(content: FileContentImpl, stubs: Boolean): Boolean =
   !content.isTransientContent && content.file is VirtualFileWithId &&

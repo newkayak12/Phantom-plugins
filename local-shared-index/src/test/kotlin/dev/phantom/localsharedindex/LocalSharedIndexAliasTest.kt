@@ -124,6 +124,26 @@ class LocalSharedIndexAliasTest {
     assertNotEquals(before, index.getIndexModificationStamp(IdIndex.NAME, a))
   }
 
+  // A scan thread kept the content of the last file it read by file only: scanning the same file again after an external
+  // edit or a branch switch matched its old content's key and aliased it to a donor with other text.
+  @Test
+  fun `test scanning the same file again after a change keys its new content`() {
+    val text = "zzrescanword appears in both checkouts\n"
+    val rootA = tempDir.newDirectory("a").toPath()
+    CheckoutFixture.writeJavaCheckout(rootA)
+    Files.writeString(rootA.resolve("notes.txt"), text)
+    val a = CheckoutFixture.openCheckout(rootA, disposable.disposable)
+    val notesB = CheckoutFixture.virtualFile(Files.writeString(tempDir.newDirectory("b").toPath().resolve("notes.txt"), text))
+    val processor = LocalSharedIndexStatusProcessor(a)
+    val aliases = AliasRegistry.of("IdIndex")
+    assertTrue(processor.tryIndexFileWithoutContent(IndexedFileImpl(notesB, a), id(notesB), IdIndex.NAME))
+    aliases.forgetFile(id(notesB))
+    // Same path and length, other content.
+    WriteAction.runAndWait<Exception> { VfsUtil.saveText(notesB, text.replace("both", "BOTH")) }
+    assertFalse(processor.tryIndexFileWithoutContent(IndexedFileImpl(notesB, a), id(notesB), IdIndex.NAME))
+    assertEquals(null, aliases.donorOf(id(notesB)))
+  }
+
   @Test
   fun `test scanning does not alias a file that still has its own data`() {
     val text = "zzsharedword appears in both checkouts\n"
