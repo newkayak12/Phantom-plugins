@@ -100,7 +100,26 @@ class ProjectsList(private val project: Project, parent: Disposable) {
     })
     list.addKeyListener(object : KeyAdapter() {
       override fun keyPressed(e: KeyEvent) {
-        if (e.keyCode == KeyEvent.VK_ENTER) list.selectedValue?.let(::activate)
+        when {
+          e.keyCode == KeyEvent.VK_ENTER -> list.selectedValue?.let(::activate)
+          e.keyCode == KeyEvent.VK_CONTEXT_MENU || e.keyCode == KeyEvent.VK_F10 && e.isShiftDown -> {
+            val index = list.selectedIndex.takeIf { it >= 0 } ?: return
+            val bounds = list.getCellBounds(index, index) ?: return
+            showMenu(Point(bounds.x + JBUI.scale(INDENT), bounds.y + bounds.height))
+            e.consume()
+          }
+        }
+      }
+
+      // like the Recent Projects list of the Welcome screen: typing in the list filters it, so the list needs no speed
+      // search of its own that would disagree with the filter
+      override fun keyTyped(e: KeyEvent) {
+        val c = e.keyChar
+        val typed = c != KeyEvent.CHAR_UNDEFINED && !Character.isISOControl(c)
+        if (!typed || e.isControlDown || e.isMetaDown) return
+        searchField.text += c
+        searchField.textEditor.requestFocusInWindow()
+        e.consume()
       }
     })
     service.addListener(parent) { reload() }
