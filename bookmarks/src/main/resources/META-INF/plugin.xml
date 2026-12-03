@@ -1,0 +1,44 @@
+<idea-plugin>
+  <id>dev.phantom.bookmarks</id>
+  <name>Phantom Bookmarks</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Navigation</category>
+  <description><![CDATA[
+  Adds to the IDE's own bookmarks without replacing them. A bookmark's note (its description) shows after the line in
+  the editor; a popup searches the bookmarks of all lists by note, file and line text; next and previous bookmark in the
+  file or the project; stale bookmarks (file gone, line gone) are listed and removed in one action; a bookmark list is
+  exported to and imported from JSON. Works offline; nothing runs at startup.
+  ]]></description>
+
+  <depends>com.intellij.modules.lang</depends>
+  <!-- The Bookmarks Manager plugin implements BookmarksManager and the line bookmarks -->
+  <depends>intellij.bookmarks.plugin</depends>
+
+  <resource-bundle>messages.BookmarksBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <editorFactoryListener implementation="dev.phantom.bookmarks.NoteInlayEditorListener"/>
+  </extensions>
+
+  <projectListeners>
+    <listener class="dev.phantom.bookmarks.NoteInlayRefresher" topic="com.intellij.ide.bookmark.BookmarksListener"/>
+  </projectListeners>
+
+  <actions resource-bundle="messages.BookmarksBundle">
+    <group id="PhantomBookmarks">
+      <separator/>
+      <action id="PhantomBookmarks.EditNote" class="dev.phantom.bookmarks.EditBookmarkNoteAction">
+        <add-to-group group-id="EditorGutterPopupMenu" anchor="last"/>
+      </action>
+      <action id="PhantomBookmarks.Search" class="dev.phantom.bookmarks.SearchBookmarksAction"/>
+      <action id="PhantomBookmarks.NextInFile" class="dev.phantom.bookmarks.NextBookmarkInFileAction"/>
+      <action id="PhantomBookmarks.PreviousInFile" class="dev.phantom.bookmarks.PreviousBookmarkInFileAction"/>
+      <action id="PhantomBookmarks.NextInProject" class="dev.phantom.bookmarks.NextBookmarkInProjectAction"/>
+      <action id="PhantomBookmarks.PreviousInProject" class="dev.phantom.bookmarks.PreviousBookmarkInProjectAction"/>
+      <action id="PhantomBookmarks.CleanStale" class="dev.phantom.bookmarks.CleanStaleBookmarksAction"/>
+      <action id="PhantomBookmarks.Export" class="dev.phantom.bookmarks.ExportBookmarkGroupAction"/>
+      <action id="PhantomBookmarks.Import" class="dev.phantom.bookmarks.ImportBookmarkGroupAction"/>
+      <add-to-group group-id="Bookmarks" anchor="last"/>
+    </group>
+  </actions>
+</idea-plugin>
