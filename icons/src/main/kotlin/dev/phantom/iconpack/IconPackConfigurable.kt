@@ -2,6 +2,7 @@
 package dev.phantom.iconpack
 
 import com.intellij.ide.projectView.ProjectView
+import com.intellij.ide.ui.UISettings
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.project.ProjectManager
@@ -38,8 +39,9 @@ internal fun refreshIcons() {
   for (project in ProjectManager.getInstance().openProjects) {
     if (project.isDisposed) continue
     ProjectView.getInstance(project).refresh()
-    val editors = FileEditorManagerEx.getInstanceEx(project)
-    editors.openFiles.forEach(editors::updateFilePresentation)
+    FileEditorManagerEx.getInstanceEx(project).refreshIcons()
     FileStatusManager.getInstance(project).fileStatusesChanged()
   }
+  // The navigation bar keeps its items until something it listens to changes; UISettingsListener rebuilds it.
+  UISettings.getInstance().fireUISettingsChanged()
 }

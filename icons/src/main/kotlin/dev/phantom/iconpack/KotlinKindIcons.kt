@@ -26,7 +26,8 @@ import javax.swing.Icon
  */
 object KotlinKindIcons {
   /** The icon for an id from [iconName]; the same directory as the Java kinds, without loading their Java-only code. */
-  fun icon(name: String): Icon = IconLoader.getIcon("/icons/phantom/$name.svg", KotlinKindIcons::class.java.classLoader)
+  fun icon(name: String): Icon =
+    IconLoader.getIcon(IconPackSettings.getInstance().style.kindResourcePath(name), KotlinKindIcons::class.java.classLoader)
 
   /** The icon id for a Kotlin class or object, or null to keep the Kotlin plugin's icon (companions, object literals). */
   fun iconName(element: PsiElement): String? = when (val declaration = element as? KtClassOrObject) {

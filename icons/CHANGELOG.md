@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- Outline·Minimal 스타일에서 Java·Kotlin 파일과 클래스도 그 스타일의 아이콘으로 바뀌고, 스타일을 바꾸면 프로젝트 뷰·편집기 탭·내비게이션 바가 바로 다시 그려진다.
+
 ## 0.3.10 (2026-12-04)
 
 - Settings | Appearance & Behavior | Phantom Icon Pack에서 아이콘 스타일을 고를 수 있다: Material(컬러, 기본), Outline(종류별 선 그림과 색 포인트), Minimal(세 글자 이하 이름표가 붙은 둥근 사각형). 바꾸면 재시작 없이 바로 적용된다. (#283)

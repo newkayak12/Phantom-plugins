@@ -27,7 +27,8 @@ import javax.swing.Icon
  */
 object JavaKindIcons {
   /** The icon for an id from [iconName]. */
-  fun icon(name: String): Icon = IconLoader.getIcon("/icons/phantom/$name.svg", JavaKindIcons::class.java.classLoader)
+  fun icon(name: String): Icon =
+    IconLoader.getIcon(IconPackSettings.getInstance().style.kindResourcePath(name), JavaKindIcons::class.java.classLoader)
 
   /** The icon id for a Java class, or null to keep the platform's icon (anything else, anonymous classes, type parameters). */
   fun iconName(element: PsiElement): String? {
