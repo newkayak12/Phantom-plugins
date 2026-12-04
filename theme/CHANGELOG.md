@@ -2,6 +2,8 @@
 
 ## 미배포
 
+## 0.1.4 (2026-12-04)
+
 - 새 테마 Phantom Midnight, Phantom Dusk, Phantom Paper, Phantom High Contrast Dark와 각 에디터 색 구성이 추가되었다.
 
 ## 0.1.3 (2026-12-04)

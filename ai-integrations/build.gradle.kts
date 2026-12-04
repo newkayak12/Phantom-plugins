@@ -4,7 +4,7 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.7.10"
+version = "0.7.11"
 
 dependencies {
   implementation("io.nayuki:qrcodegen:1.8.0")
