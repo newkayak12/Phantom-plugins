@@ -2,6 +2,8 @@
 
 ## 미배포
 
+## 0.3.10 (2026-12-04)
+
 - Settings | Appearance & Behavior | Phantom Icon Pack에서 아이콘 스타일을 고를 수 있다: Material(컬러, 기본), Outline(종류별 선 그림과 색 포인트), Minimal(세 글자 이하 이름표가 붙은 둥근 사각형). 바꾸면 재시작 없이 바로 적용된다. (#283)
 
 ## 0.3.9 (2026-12-04)
