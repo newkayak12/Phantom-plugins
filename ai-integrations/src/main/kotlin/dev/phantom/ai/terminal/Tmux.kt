@@ -4,9 +4,12 @@ package dev.phantom.ai.terminal
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.process.CapturingProcessHandler
 import dev.phantom.ai.launch.LaunchCommand.quote
+import com.intellij.openapi.application.ApplicationManager
 import org.jetbrains.annotations.TestOnly
 import java.io.File
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Agents run inside tmux when it is installed: tmux's mouse mode (click, scroll, select) and its panes, which Claude's
@@ -17,13 +20,46 @@ object Tmux {
   const val SOCKET = "phantom"
 
   /**
-   * The tmux binary: -Dphantom.ai.tmux (empty = never), else the first install found. PATH is not searched: it may hold
-   * a wrapper that is not tmux (Orca puts an agent-teams shim named tmux first on it).
+   * The tmux binary: -Dphantom.ai.tmux (empty = never), else the first install found at a fixed path, else the one on the
+   * login shell's PATH (MacPorts, Nix, ~/.local/bin). The IDE's own PATH is not searched: it may hold a wrapper that is not
+   * tmux (Orca puts an agent-teams shim named tmux first on it). The shell is asked once per IDE run and never on the EDT:
+   * there the answer is null until a background lookup has cached it.
    */
   fun binary(): String? {
     System.getProperty("phantom.ai.tmux")?.let { return it.ifBlank { null } }
-    return listOf("/opt/homebrew/bin/tmux", "/usr/local/bin/tmux", "/usr/bin/tmux").firstOrNull { File(it).canExecute() }
+    listOf("/opt/homebrew/bin/tmux", "/usr/local/bin/tmux", "/usr/bin/tmux").firstOrNull { File(it).canExecute() }?.let { return it }
+    fromShell.get()?.let { return it.ifEmpty { null } }
+    val app = ApplicationManager.getApplication()
+    if (app?.isDispatchThread == true) {
+      if (resolving.compareAndSet(false, true)) app.executeOnPooledThread { resolveFromShell() }
+      return null
+    }
+    return resolveFromShell()
   }
+
+  /** The login shell's answer: null = not asked yet, "" = it has no tmux. */
+  private val fromShell = AtomicReference<String?>()
+  private val resolving = AtomicBoolean()
+
+  @Synchronized
+  private fun resolveFromShell(): String? {
+    fromShell.get()?.let { return it.ifEmpty { null } }
+    val found = inLoginShell(System.getenv("SHELL")?.ifBlank { null } ?: "/bin/zsh")
+    fromShell.set(found ?: "")
+    return found
+  }
+
+  /** `command -v tmux` in [shell] run as a login shell, with a short timeout; only an executable absolute path counts. */
+  internal fun inLoginShell(shell: String): String? = runCatching {
+    val output = CapturingProcessHandler(GeneralCommandLine(shell, "-lc", "command -v tmux")).runProcess(SHELL_TIMEOUT_MS)
+    if (output.isTimeout || output.exitCode != 0) {
+      null
+    } else {
+      output.stdout.lineSequence().map(String::trim).lastOrNull { it.startsWith("/") }?.takeIf { File(it).canExecute() }
+    }
+  }.getOrNull()
+
+  private const val SHELL_TIMEOUT_MS = 3000
 
   /** Homebrew, to install tmux where it is missing; null with -Dphantom.ai.tmux set (tests, probes) or without Homebrew. */
   fun brew(): String? {
@@ -47,7 +83,6 @@ object Tmux {
       }
     }, "Phantom AI tmux install").apply { isDaemon = true }.start()
   }
-
   /** [command] in the plain shell; when the agent exits a login shell stays, as in tmux. */
   fun plain(command: String): String = "$command; exec \"\${SHELL:-/bin/zsh}\" -l"
 
@@ -147,7 +182,6 @@ interface TmuxSessions {
 
   /** Ends session [name] and the agent in it. Best effort. */
   fun kill(name: String)
-
   /** Ends the sessions [names] together, bounded in all (the IDE quits or the plugin unloads). Best effort. */
   fun killAll(names: Collection<String>)
 }
