@@ -10,6 +10,8 @@ import com.intellij.openapi.editor.colors.CodeInsightColors
 import com.intellij.openapi.editor.colors.EditorColors
 import com.intellij.testFramework.TestActionEvent
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.ui.components.ActionLink
+import com.intellij.util.ui.UIUtil
 import com.intellij.util.xmlb.XmlSerializer
 import java.awt.Color
 import java.awt.Component
@@ -134,6 +136,23 @@ class MinimapSettingsTest : BasePlatformTestCase() {
       g.dispose()
       System.getenv("MINIMAP_SETTINGS_PNG")?.let { ImageIO.write(image, "png", File(it)) }
       assertTrue(component.height > 0)
+    } finally {
+      configurable.disposeUIResources()
+    }
+  }
+
+  fun `test reset link clears the chosen box color`() {
+    MinimapSettings.getInstance().state.viewportColor = "#ff8800"
+    val configurable = MinimapConfigurable()
+    try {
+      val component = configurable.createComponent() as JComponent
+      configurable.reset()
+      val link = UIUtil.findComponentsOfType(component, ActionLink::class.java)
+        .single { it.text == MinimapBundle.message("settings.viewportColor.reset") }
+      link.doClick()
+      assertTrue(configurable.isModified)
+      configurable.apply()
+      assertEquals("", MinimapSettings.getInstance().state.viewportColor.orEmpty())
     } finally {
       configurable.disposeUIResources()
     }
