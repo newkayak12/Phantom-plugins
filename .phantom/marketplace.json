@@ -493,7 +493,7 @@
     {
       "id": "dev.phantom.iconpack",
       "name": "Phantom Icon Pack",
-      "version": "0.3.11",
+      "version": "0.3.12",
       "source": "icons",
       "description": "Colored file and folder icons by name and extension from the Material Icon Theme (Philipp Kief, MIT). Java files show the Java cup and Kotlin files the Kotlin logo, also where a file shows as its class (Project view, navigation bar, editor tabs); Java classes show Material icons by kind. Source, test and resource roots get their own folder colors. Moved out of the Phantom bundle (Phantom File Icons, dev.phantom.icons): turn that one off if your Phantom still bundles it.",
       "descriptionKo": "Material Icon Theme(Philipp Kief, MIT)의 색깔 있는 파일과 폴더 아이콘을 이름과 확장자에 따라 보여 줍니다. Java 파일은 Java 컵, Kotlin 파일은 Kotlin 로고로 보이며 파일이 클래스로 보이는 곳(Project 뷰, 내비게이션 바, 에디터 탭)에서도 그렇습니다. Java 클래스는 종류별 Material 아이콘으로 보입니다. 소스, 테스트, 리소스 루트는 각자 폴더 색을 가집니다. Phantom 번들(Phantom File Icons, dev.phantom.icons)에서 옮겨 왔습니다. 사용하는 Phantom이 아직 그것을 번들한다면 꺼 주세요.",
@@ -504,7 +504,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "icons-0.3.11/icons-0.3.11.zip",
+      "download": "icons-0.3.12/icons-0.3.12.zip",
       "detect": []
     },
     {
