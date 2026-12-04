@@ -103,6 +103,7 @@
     <!-- ===== U2 hooks startup etc. (append here) ===== -->
     <listener class="dev.phantom.ai.hooks.HookStartup" topic="com.intellij.ide.AppLifecycleListener"/>
     <listener class="dev.phantom.ai.terminal.DetachedSessionsUnload" topic="com.intellij.ide.plugins.DynamicPluginListener"/>
+    <listener class="dev.phantom.ai.terminal.DetachedSessionsLifecycle" topic="com.intellij.ide.AppLifecycleListener"/>
     <!-- uninstalling the plugin takes its hooks out of ~/.claude/settings.json and ~/.codex/hooks.json -->
     <listener class="dev.phantom.ai.hooks.HookUninstall" topic="com.intellij.ide.plugins.DynamicPluginListener"/>
     <!-- the agent teams poller starts with the first Claude session that has a session id, not at startup -->

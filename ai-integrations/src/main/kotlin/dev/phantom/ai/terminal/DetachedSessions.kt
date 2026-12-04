@@ -1,6 +1,7 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.ai.terminal
 
+import com.intellij.ide.AppLifecycleListener
 import com.intellij.ide.plugins.DynamicPluginListener
 import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.openapi.application.ApplicationManager
@@ -8,6 +9,7 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.startup.ProjectActivity
+import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.util.ShutDownTracker
 import dev.phantom.ai.core.AgentSession
 import dev.phantom.ai.core.SessionStore
@@ -24,14 +26,29 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Agents whose project window closed keep running in tmux ([dev.phantom.ai.core.AgentSession.detached]) until a window
- * reattaches them. Quitting the IDE or unloading this plugin ends them: no tmux session this IDE started outlives it, and
- * a reloaded plugin starts with an empty session store that could never reach them.
+ * reattaches them. Quitting the IDE or disabling this plugin ends them: no tmux session this IDE started outlives it. A
+ * restart or an update of this plugin keeps them ([Ending.keeps]): they are written to [KeptSessions] and come back
+ * detached in the next start or load, for their windows to reattach; a later real quit ends those no window took back.
  */
 object DetachedSessions {
   const val PLUGIN_ID = "dev.phantom.ai"
 
   private val shutdownHooked = AtomicBoolean()
-  private val shutdownTask = Runnable { killOwned() }
+  private val shutdownTask = Runnable { endOnShutdown() }
+  private val LOG = logger<DetachedSessions>()
+
+  /** Set when the IDE is about to restart: the JVM shutdown then ends only the sessions not written to [keptFile]. */
+  @Volatile private var restarting = false
+
+  /** The kept sessions were read back once in this run of the plugin. */
+  private val restored = AtomicBoolean()
+
+  @Volatile var keptFile: Path? = null
+    @TestOnly set
+
+  private fun keptFile(): Path = keptFile ?: KeptSessions.defaultFile()
+
+  private fun keptNames(): Set<String> = bestEffort { KeptSessions.read(keptFile()).mapNotNull { it.tmuxSession }.toSet() }.getOrDefault(emptySet())
 
   /** The tmux sessions this IDE started and has not ended, attached or detached: only these are ever ended at once. */
   private val owned: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -63,11 +80,80 @@ object DetachedSessions {
     tasks -= future
   }
 
-  /** Ends every tmux session this IDE started, at once and bounded. The JVM shutdown runs it; so does [unload]. */
+  /** Ends every tmux session this IDE started, at once and bounded. */
   internal fun killOwned() {
+    end(Ending.QUIT, emptySet())
+  }
+
+  /** Ends the sessions [ending] does not keep ([Ending.toEnd]); [kept] are those written for the next start or load. */
+  private fun end(ending: Ending, kept: Set<String>) {
     val names = owned.toList()
     owned.removeAll(names.toSet())
-    if (names.isNotEmpty()) Tmux.sessions.killAll(names)
+    val toEnd = ending.toEnd(names, kept)
+    if (toEnd.isNotEmpty()) Tmux.sessions.killAll(toEnd)
+  }
+
+  /** The JVM shuts down: a restart keeps what [keepForRestart] wrote, a quit ends everything (leftovers of a former restart too). */
+  private fun endOnShutdown() {
+    if (restarting) {
+      end(Ending.RESTART, keptNames())
+    } else {
+      end(Ending.QUIT, keptNames())
+      bestEffort { java.nio.file.Files.deleteIfExists(keptFile()) }
+    }
+  }
+
+  /**
+   * The IDE is about to close ([AppLifecycleListener.appWillBeClosed]), projects still open. A restart writes the agents
+   * running in tmux with their windows; a quit ends the ones a former restart kept that no window took back (the owned
+   * ones end in the JVM shutdown).
+   */
+  fun appClosing(isRestart: Boolean) {
+    if (unloading()) return
+    restarting = false
+    if (isRestart) {
+      bestEffort { KeptSessions.write(keptFile(), keepable()) }
+        .onSuccess { restarting = true }
+        .onFailure { LOG.warn("keeping the agent sessions for the restart failed; they end with the IDE", it) }
+    } else {
+      bestEffort {
+        val left = keptNames() - owned
+        if (left.isNotEmpty()) Tmux.sessions.killAll(left)
+        java.nio.file.Files.deleteIfExists(keptFile())
+      }
+    }
+  }
+
+  /** The sessions running in tmux, each detached from the window it shows in (or detached from already). */
+  private fun keepable(): List<AgentSession> {
+    val windows = HashMap<String, String>()
+    for (project in ProjectManager.getInstance().openProjects) {
+      if (project.isDisposed) continue
+      val base = project.basePath ?: continue
+      AgentTabsHost.getInstance(project).tabs().forEach { windows[it.id] = base }
+    }
+    return SessionStore.getInstance().all().filter { it.tmuxSession != null }.mapNotNull { s ->
+      if (s.detached) s else windows[s.tabId]?.let { s.copy(detached = true, detachedFrom = it) }
+    }
+  }
+
+  /**
+   * Once per run of this plugin, before a window looks for its detached agents: the sessions a restart or an update kept
+   * come back into the store, detached, owned again (a real quit ends them). Windows check with tmux which still run.
+   */
+  fun restoreKept() {
+    if (!restored.compareAndSet(false, true)) return
+    val file = keptFile()
+    if (!java.nio.file.Files.exists(file)) return
+    val kept = bestEffort { KeptSessions.read(file) }.getOrDefault(emptyList())
+    bestEffort { java.nio.file.Files.deleteIfExists(file) }
+    val store = SessionStore.getInstance()
+    for (s in kept) {
+      if (store.get(s.tabId) != null) continue
+      store.put(s)
+      s.tmuxSession?.let(::own)
+    }
+    if (kept.isNotEmpty()) hookShutdown()
   }
 
   /**
@@ -98,7 +184,7 @@ object DetachedSessions {
    * file bound for a later resume, every tmux session this IDE started ends (attached and detached alike), and every
    * session leaves the store with its MCP config. The shutdown hook goes too.
    */
-  fun unload() {
+  fun unload(isUpdate: Boolean = false) {
     Unloading.start()
     if (shutdownHooked.compareAndSet(true, false)) ShutDownTracker.getInstance().unregisterShutdownTask(shutdownTask)
     tasks.forEach { it.cancel(false) }
@@ -106,7 +192,16 @@ object DetachedSessions {
     bestEffort {
       ProjectManager.getInstance().openProjects.firstOrNull { !it.isDisposed }?.let { AgentTerminalService.getInstance(it).bindOpenSessions() }
     }
-    killOwned()
+    var kept = emptySet<String>()
+    if (isUpdate) {
+      bestEffort { keepable().also { KeptSessions.write(keptFile(), it) }.mapNotNull { it.tmuxSession }.toSet() }
+        .onSuccess { kept = it }
+        .onFailure { LOG.warn("keeping the agent sessions for the update failed; they end with the plugin", it) }
+      end(Ending.UPDATE, kept)
+    } else {
+      end(Ending.DISABLE, keptNames())
+      bestEffort { java.nio.file.Files.deleteIfExists(keptFile()) }
+    }
     val store = SessionStore.getInstance()
     store.all().forEach { McpConfigFiles.delete(it.tabId) }
     store.clearSilently()
@@ -128,6 +223,8 @@ object DetachedSessions {
 
   @TestOnly fun resetUnloading() {
     Unloading.reset()
+    restored.set(false)
+    restarting = false
   }
 
   @TestOnly fun owned(): Set<String> = owned.toSet()
@@ -139,10 +236,36 @@ object DetachedSessions {
   @TestOnly fun liveTasks(): Int = tasks.count { !it.isDone }
 }
 
-/** Unloading this plugin ends its detached agents ([DetachedSessions.unload]), before the projects' tabs are disposed. */
+/**
+ * Unloading this plugin ends its agents ([DetachedSessions.unload]) before the projects' tabs are disposed, unless it is
+ * updated: then the updated plugin, once loaded, reattaches them to the open windows.
+ */
 class DetachedSessionsUnload : DynamicPluginListener {
   override fun beforePluginUnload(pluginDescriptor: IdeaPluginDescriptor, isUpdate: Boolean) {
-    if (pluginDescriptor.pluginId.idString == DetachedSessions.PLUGIN_ID) DetachedSessions.unload()
+    if (pluginDescriptor.pluginId.idString == DetachedSessions.PLUGIN_ID) DetachedSessions.unload(isUpdate)
+  }
+
+  override fun pluginLoaded(pluginDescriptor: IdeaPluginDescriptor) {
+    if (pluginDescriptor.pluginId.idString != DetachedSessions.PLUGIN_ID) return
+    val app = ApplicationManager.getApplication()
+    // open windows ran their startup activities before this plugin loaded: each looks for its kept agents now, tmux off the EDT
+    app.executeOnPooledThread {
+      DetachedSessions.restoreKept()
+      for (project in ProjectManager.getInstance().openProjects) {
+        val base = project.basePath ?: continue
+        if (project.isDisposed || DetachedSessions.detachedFrom(SessionStore.getInstance().all(), base).isEmpty()) continue
+        val service = AgentTerminalService.getInstance(project)
+        val live = service.liveDetached(base)
+        if (live.isNotEmpty()) app.invokeLater({ service.reattachDetached(live) }, project.disposed)
+      }
+    }
+  }
+}
+
+/** A restart keeps the agents running in tmux; a quit ends them ([DetachedSessions.appClosing]). */
+class DetachedSessionsLifecycle : AppLifecycleListener {
+  override fun appWillBeClosed(isRestart: Boolean) {
+    DetachedSessions.appClosing(isRestart)
   }
 }
 
@@ -154,6 +277,7 @@ class DetachedSessionsUnload : DynamicPluginListener {
 class DetachedSessionsStartup : ProjectActivity {
   override suspend fun execute(project: Project) {
     val base = project.basePath ?: return
+    DetachedSessions.restoreKept()
     if (DetachedSessions.detachedFrom(SessionStore.getInstance().all(), base).isEmpty()) return
     val service = AgentTerminalService.getInstance(project)
     val live = withContext(Dispatchers.IO) { service.liveDetached(base) }
