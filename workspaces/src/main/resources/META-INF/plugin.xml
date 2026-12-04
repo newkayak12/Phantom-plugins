@@ -5,8 +5,8 @@
   <category>User Interface</category>
   <description><![CDATA[
   All open projects in one window, like browser tabs. The Projects and Files view of the Project tool window lists the
-  open and recent projects by git repository, every worktree under its main checkout: click to switch or open as a tab,
-  the close button to close, search by name, location or branch. With no project open, Home opens in a project frame
+  open and recent projects by git repository, every worktree under its main checkout as a tree: double-click to switch or open as a
+  tab, the close button on hover to close, search by name, location or branch. With no project open, Home opens in a project frame
   instead of the welcome window. Only the project in front has a window on screen, the others are hidden behind it, so
   there is one window. Project windows share one size, position and maximized state; a project switched to also takes
   full screen. A project can be detached into a window of its own and attached back with Window | Attach to Project Tabs;

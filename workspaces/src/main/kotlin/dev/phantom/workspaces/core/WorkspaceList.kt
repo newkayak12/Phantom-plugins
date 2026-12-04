@@ -81,6 +81,19 @@ object WorkspaceList {
     return if (kept >= 0) kept else shown.indexOfFirst { it.isCurrent }
   }
 
+  /**
+   * [rows] as the tree shows them: each row that is not indented with the indented rows (worktrees) that follow it as its
+   * children.
+   */
+  fun groups(rows: List<WorkspaceRow>): List<Pair<WorkspaceRow, List<WorkspaceRow>>> {
+    val result = ArrayList<Pair<WorkspaceRow, MutableList<WorkspaceRow>>>()
+    for (row in rows) {
+      val last = result.lastOrNull()
+      if (row.isIndented && last != null) last.second += row else result += row to ArrayList()
+    }
+    return result
+  }
+
   /** [location] as the list shows it: a long path shortened in the middle, so its start and its folder name stay. */
   fun locationText(location: String): String = StringUtil.shortenPathWithEllipsis(location, MAX_LOCATION, true)
 

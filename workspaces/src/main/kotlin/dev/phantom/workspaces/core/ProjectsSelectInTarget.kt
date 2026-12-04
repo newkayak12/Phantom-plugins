@@ -29,7 +29,7 @@ internal class ProjectsSelectInTarget : SelectInTarget, DumbAware {
     window.activate({
       val list = window.contentManager.contents.firstNotNullOfOrNull { it.getUserData(ProjectsList.CONTENT_KEY) } ?: return@activate
       list.select(project)
-      if (requestFocus) list.list.requestFocusInWindow()
+      if (requestFocus) list.tree.requestFocusInWindow()
     }, requestFocus)
   }
 }

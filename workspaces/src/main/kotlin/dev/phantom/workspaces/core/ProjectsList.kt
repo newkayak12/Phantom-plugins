@@ -5,7 +5,6 @@ import com.intellij.icons.AllIcons
 import com.intellij.ide.RecentProjectsManager
 import com.intellij.ide.RecentProjectsManagerBase
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.actionSystem.ActionGroup
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.DataKey
 import com.intellij.openapi.actionSystem.DataSink
@@ -21,22 +20,28 @@ import com.intellij.openapi.util.Key
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.wm.IdeFrame
 import com.intellij.openapi.wm.ex.WelcomeScreenProjectProvider
-import com.intellij.ui.CollectionListModel
-import com.intellij.ui.ColoredListCellRenderer
+import com.intellij.ui.ColoredTreeCellRenderer
 import com.intellij.ui.DocumentAdapter
+import com.intellij.ui.DoubleClickListener
+import com.intellij.ui.PopupHandler
 import com.intellij.ui.SearchTextField
-import com.intellij.ui.SimpleColoredComponent
 import com.intellij.ui.SimpleTextAttributes
+import com.intellij.ui.TreeSpeedSearch
 import com.intellij.ui.components.JBLabel
-import com.intellij.ui.components.JBList
-import com.intellij.ui.components.panels.HorizontalLayout
-import com.intellij.ui.hover.ListHoverListener
+import com.intellij.ui.hover.TreeHoverListener
+import com.intellij.ui.render.RenderingHelper
+import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.SystemProperties
 import com.intellij.util.concurrency.annotations.RequiresEdt
 import com.intellij.util.ui.JBUI
+import com.intellij.util.ui.tree.TreeUtil
+import org.jetbrains.annotations.TestOnly
 import java.awt.BorderLayout
 import java.awt.Component
+import java.awt.Dimension
 import java.awt.Point
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
 import java.awt.event.MouseAdapter
@@ -45,37 +50,56 @@ import java.awt.event.MouseMotionAdapter
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
-import javax.swing.JList
 import javax.swing.JPanel
-import javax.swing.ListCellRenderer
-import javax.swing.ListSelectionModel
+import javax.swing.JTree
 import javax.swing.SwingUtilities
 import javax.swing.event.DocumentEvent
+import javax.swing.event.TreeExpansionEvent
+import javax.swing.event.TreeExpansionListener
+import javax.swing.tree.DefaultMutableTreeNode
+import javax.swing.tree.DefaultTreeModel
+import javax.swing.tree.TreeCellRenderer
+import javax.swing.tree.TreePath
+import javax.swing.tree.TreeSelectionModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val CLOSE_WIDTH = 24
-private const val INDENT = 20
-private const val GAP = 8
+
+private fun rowOf(path: TreePath?): WorkspaceRow? = (path?.lastPathComponent as? DefaultMutableTreeNode)?.userObject as? WorkspaceRow
+
+// the size of the project avatars in the Project view's tree rows; Recent Projects of the Welcome screen uses 20 on two lines
+private const val AVATAR_SIZE = 16
 
 /**
- * The list in the Projects and Files view of [project]'s frame: the open projects and the recent ones, grouped by
- * repository with every worktree of it ([WorkspaceList]). A click switches to an open project, or opens one as a tab of
- * the window (in Home's place when [project] is Home); the × of an open project closes it; its context menu ([MENU_GROUP])
- * detaches it, shows it side by side, renames or deletes it. [searchField] filters by name, location and branch. Reloaded when projects open, close, are
- * reordered or switch branch ([ProjectTabsService]), when the recent projects change and when the IDE comes back to front.
+ * The tree in the Projects and Files view of [project]'s frame: the open projects and the recent ones, each repository with
+ * its worktrees as children ([WorkspaceList]), drawn like Recent Projects of the Welcome screen (project avatar, open ones
+ * bold, branch and location gray). Double-click or Enter switches to an open project, or opens one as a tab of the window
+ * (in Home's place when [project] is Home); the × of an open project, shown on hover, closes it; its context menu
+ * ([MENU_GROUP]) detaches it, shows it side by side, renames or deletes it. [searchField] filters by name, location and
+ * branch; typing in the tree is its speed search. Reloaded when projects open, close, are reordered or switch branch
+ * ([ProjectTabsService]), when the recent projects change and when the IDE comes back to front.
  */
 class ProjectsList(internal val project: Project, parent: Disposable) {
   val searchField: SearchTextField = SearchTextField(false)
-  val list: JBList<WorkspaceRow> = object : JBList<WorkspaceRow>(), UiDataProvider {
+  private val root = DefaultMutableTreeNode()
+  private val model = DefaultTreeModel(root)
+  val tree: Tree = object : Tree(model), UiDataProvider {
     override fun uiDataSnapshot(sink: DataSink) {
       sink[KEY] = this@ProjectsList
     }
+
+    // as wide as the view, so the × of a row sits at its right edge like the remove button of Recent Projects
+    override fun getScrollableTracksViewportWidth(): Boolean = true
   }
 
-  private val model = CollectionListModel<WorkspaceRow>()
+  private var shown: List<WorkspaceRow> = emptyList()
+
+  // repositories the user collapsed; the others are expanded whenever the tree is rebuilt
+  private val collapsed = HashSet<String>()
+  private var rebuilding = false
   private val service: ProjectTabsService get() = ProjectTabsService.getInstance()
   private var rows: List<WorkspaceRow> = emptyList()
 
@@ -95,64 +119,76 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   private var disposed = false
 
   init {
-    list.model = model
-    list.cellRenderer = Renderer()
-    list.selectionMode = ListSelectionModel.SINGLE_SELECTION
-    list.emptyText.text = PhantomWorkspacesBundle.message("projects.list.empty")
+    tree.isRootVisible = false
+    tree.showsRootHandles = true
+    // a double-click opens a repository's project instead of folding it; the arrow still folds it
+    tree.toggleClickCount = 0
+    // the rows are as wide as the view (Renderer); the selection stays inside it
+    tree.putClientProperty(RenderingHelper.SHRINK_LONG_SELECTION, true)
+    tree.selectionModel.selectionMode = TreeSelectionModel.SINGLE_TREE_SELECTION
+    tree.cellRenderer = Renderer()
+    tree.emptyText.text = PhantomWorkspacesBundle.message("projects.list.empty")
+    tree.emptyText.appendLine(PhantomWorkspacesBundle.message("projects.list.empty.open"), SimpleTextAttributes.LINK_PLAIN_ATTRIBUTES) {
+      ActionManager.getInstance().getAction(OPEN_ACTION)?.let { ActionManager.getInstance().tryToExecute(it, null, tree, MENU_PLACE, true) }
+    }
     searchField.addDocumentListener(object : DocumentAdapter() {
       override fun textChanged(e: DocumentEvent) = show()
     })
-    list.addMouseListener(object : MouseAdapter() {
+    tree.addTreeExpansionListener(object : TreeExpansionListener {
+      override fun treeExpanded(event: TreeExpansionEvent) {
+        if (!rebuilding) rowOf(event.path)?.let { collapsed -= it.path }
+      }
+
+      override fun treeCollapsed(event: TreeExpansionEvent) {
+        if (!rebuilding) rowOf(event.path)?.let { collapsed += it.path }
+      }
+    })
+    TreeHoverListener.DEFAULT.addTo(tree)
+    TreeSpeedSearch.installOn(tree, false) { rowOf(it)?.name ?: "" }
+    PopupHandler.installPopupMenu(tree, MENU_GROUP, MENU_PLACE)
+    object : DoubleClickListener() {
+      override fun onDoubleClick(e: MouseEvent): Boolean {
+        if (TreeUtil.isLocationInExpandControl(tree, e.x, e.y)) return false
+        val index = rowAt(e.point) ?: return false
+        if (isOnClose(e.point)) return false
+        activate(rowOf(tree.getPathForRow(index)) ?: return false)
+        return true
+      }
+    }.installOn(tree)
+    tree.addMouseListener(object : MouseAdapter() {
+      // a right-click selects the row first, as in the Project view, so the menu acts on the row under the mouse
       override fun mousePressed(e: MouseEvent) {
-        if (e.isPopupTrigger) showMenu(e.point)
+        if (SwingUtilities.isRightMouseButton(e)) rowAt(e.point)?.let { if (!tree.isRowSelected(it)) tree.setSelectionRow(it) }
       }
 
       override fun mouseReleased(e: MouseEvent) {
-        if (e.isPopupTrigger) {
-          showMenu(e.point)
-          return
-        }
-        val index = indexAt(e.point) ?: return
-        val row = model.getElementAt(index)
-        val close = row.isOpen && (SwingUtilities.isMiddleMouseButton(e) || SwingUtilities.isLeftMouseButton(e) && isOnClose(e.point, index))
-        when {
-          close -> service.close(row.key as Project)
-          SwingUtilities.isLeftMouseButton(e) && e.clickCount == 1 -> activate(row)
-        }
-      }
-    })
-    // the × of an open project shows only on the row under the mouse and the selected one, as on editor tabs, and turns
-    // into its hovered form under the mouse; ListHoverListener repaints the rows the mouse enters and leaves
-    ListHoverListener.DEFAULT.addTo(list)
-    list.addMouseMotionListener(object : MouseMotionAdapter() {
-      override fun mouseMoved(e: MouseEvent) = hoverClose(indexAt(e.point)?.takeIf { isOnClose(e.point, it) } ?: -1)
-    })
-    list.addMouseListener(object : MouseAdapter() {
-      override fun mouseExited(e: MouseEvent) = hoverClose(-1)
-    })
-    list.addKeyListener(object : KeyAdapter() {
-      override fun keyPressed(e: KeyEvent) {
-        when {
-          e.keyCode == KeyEvent.VK_ENTER -> list.selectedValue?.let(::activate)
-          e.keyCode == KeyEvent.VK_CONTEXT_MENU || e.keyCode == KeyEvent.VK_F10 && e.isShiftDown -> {
-            val index = list.selectedIndex.takeIf { it >= 0 } ?: return
-            val bounds = list.getCellBounds(index, index) ?: return
-            showMenu(Point(bounds.x + JBUI.scale(INDENT), bounds.y + bounds.height))
-            e.consume()
-          }
+        val index = rowAt(e.point) ?: return
+        val row = rowOf(tree.getPathForRow(index)) ?: return
+        val closing = SwingUtilities.isMiddleMouseButton(e) || SwingUtilities.isLeftMouseButton(e) && isOnClose(e.point)
+        if (row.isOpen && closing) {
+          service.close(row.key as Project)
+          e.consume()
         }
       }
 
-      // like the Recent Projects list of the Welcome screen: typing in the list filters it, so the list needs no speed
-      // search of its own that would disagree with the filter
-      override fun keyTyped(e: KeyEvent) {
-        val c = e.keyChar
-        val typed = c != KeyEvent.CHAR_UNDEFINED && !Character.isISOControl(c)
-        if (!typed || e.isControlDown || e.isMetaDown) return
-        searchField.text += c
-        searchField.textEditor.requestFocusInWindow()
-        e.consume()
+      override fun mouseExited(e: MouseEvent) = hoverClose(-1)
+    })
+    // the × of an open project shows on the row under the mouse and the selected one, as on editor tabs, and turns into
+    // its hovered form under the mouse
+    tree.addMouseMotionListener(object : MouseMotionAdapter() {
+      override fun mouseMoved(e: MouseEvent) = hoverClose(rowAt(e.point)?.takeIf { isOnClose(e.point) } ?: -1)
+    })
+    tree.addKeyListener(object : KeyAdapter() {
+      override fun keyPressed(e: KeyEvent) {
+        if (e.keyCode == KeyEvent.VK_ENTER && e.modifiersEx == 0) {
+          selectedRow?.let(::activate)
+          e.consume()
+        }
       }
+    })
+    // rows are laid out as wide as the view (Renderer); a wider view lays them out again
+    tree.addComponentListener(object : ComponentAdapter() {
+      override fun componentResized(e: ComponentEvent) = TreeUtil.invalidateCacheAndRepaint(tree.ui)
     })
     service.addListener(parent) { reload() }
     ApplicationManager.getApplication().messageBus.connect(parent).subscribe(RecentProjectsManager.RECENT_PROJECTS_CHANGE_TOPIC, object : RecentProjectsManager.RecentProjectsChange {
@@ -171,8 +207,15 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     reload()
   }
 
-  /** The rows shown now, filtered by the search. */
-  val shownRows: List<WorkspaceRow> get() = model.items
+  /** Shows [known] as if read from disk, for tests that need the tree without real checkouts. */
+  @TestOnly
+  internal fun showRows(known: List<WorkspaceRow>) {
+    rows = known
+    show()
+  }
+
+  /** The rows shown now, filtered by the search, in tree order. */
+  val shownRows: List<WorkspaceRow> get() = shown
 
   /** Reads the git checkouts and worktrees of the open and recent projects off the EDT, then shows them. */
   @RequiresEdt
@@ -212,11 +255,8 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
       pendingSelect = key
       return
     }
-    if (model.items.none { it.key === key }) searchField.text = ""
-    val index = model.items.indexOfFirst { it.key === key }
-    if (index < 0) return
-    list.selectedIndex = index
-    list.ensureIndexIsVisible(index)
+    if (shown.none { it.key === key }) searchField.text = ""
+    selectPath(shown.firstOrNull { it.key === key }?.path ?: return)
   }
 
   /** Reads the list again ([reload]) if a listed repository or folder changed on disk since it was read ([changed]). */
@@ -233,17 +273,38 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   }
 
   private fun show() {
-    val shown = WorkspaceList.filtered(rows, searchField.text)
-    val selected = list.selectedValue?.path
-    if (shown != model.items) model.replaceAll(shown)
+    val filtered = WorkspaceList.filtered(rows, searchField.text)
+    val selected = selectedRow?.path
+    if (filtered != shown) {
+      shown = filtered
+      rebuilding = true
+      try {
+        root.removeAllChildren()
+        for ((parent, children) in WorkspaceList.groups(filtered)) {
+          root.add(DefaultMutableTreeNode(parent).apply { for (child in children) add(DefaultMutableTreeNode(child, false)) })
+        }
+        model.reload()
+        // a search shows every match, folded repositories included
+        val searching = searchField.text.isNotBlank()
+        for (node in root.children()) {
+          val path = TreePath((node as DefaultMutableTreeNode).path)
+          if (searching || (node.userObject as WorkspaceRow).path !in collapsed) tree.expandPath(path)
+        }
+      }
+      finally {
+        rebuilding = false
+      }
+    }
     val index = WorkspaceList.selectionAfterReload(shown, selected)
-    if (index < 0) {
-      list.clearSelection()
-    }
-    else if (index != list.selectedIndex) {
-      list.selectedIndex = index
-      list.ensureIndexIsVisible(index)
-    }
+    if (index < 0) tree.clearSelection() else if (shown[index].path != selectedRow?.path) selectPath(shown[index].path)
+  }
+
+  private fun selectPath(path: String) {
+    val node = TreeUtil.treeNodeTraverser(root).find { ((it as DefaultMutableTreeNode).userObject as? WorkspaceRow)?.path == path }
+      as? DefaultMutableTreeNode ?: return
+    val treePath = TreePath(node.path)
+    tree.selectionPath = treePath
+    tree.scrollPathToVisible(treePath)
   }
 
   private fun activate(row: WorkspaceRow) {
@@ -254,87 +315,61 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     }
   }
 
-  private fun indexAt(point: Point): Int? =
-    list.locationToIndex(point).takeIf { it >= 0 && list.getCellBounds(it, it)?.contains(point) == true }
+  /** The tree row at [point], over the whole width of the view like a list row; null below the last row. */
+  private fun rowAt(point: Point): Int? = TreeUtil.getRowForLocation(tree, point.x, point.y).takeIf { it >= 0 }
 
-  private fun isOnClose(point: Point, index: Int): Boolean {
-    val bounds = list.getCellBounds(index, index) ?: return false
-    return point.x >= bounds.x + bounds.width - JBUI.scale(CLOSE_WIDTH)
-  }
+  private fun isOnClose(point: Point): Boolean = point.x >= tree.visibleRect.let { it.x + it.width } - JBUI.scale(CLOSE_WIDTH)
 
   private fun hoverClose(index: Int) {
     if (index == closeHovered) return
     closeHovered = index
-    list.repaint()
-  }
-
-  private fun showMenu(point: Point) {
-    val index = indexAt(point) ?: return
-    list.selectedIndex = index
-    val group = ActionManager.getInstance().getAction(MENU_GROUP) as? ActionGroup ?: return
-    val menu = ActionManager.getInstance().createActionPopupMenu(MENU_PLACE, group)
-    menu.setTargetComponent(list)
-    menu.component.show(list, point.x, point.y)
+    tree.repaint()
   }
 
   /** The selected row, which the actions of [MENU_GROUP] act on. */
-  internal val selectedRow: WorkspaceRow? get() = list.selectedValue
+  internal val selectedRow: WorkspaceRow? get() = rowOf(tree.selectionPath)
 
   /** How [row]'s folder would be deleted; whether it exists was read with the list, not on the EDT. */
   internal fun deletion(row: WorkspaceRow): FolderDeletion =
     FolderDeletion.of(row, row.repository in withWorktrees, row.exists)
 
-  private inner class Renderer : ListCellRenderer<WorkspaceRow> {
-    private val text = object : ColoredListCellRenderer<WorkspaceRow>() {
-      override fun customizeCellRenderer(list: JList<out WorkspaceRow>, row: WorkspaceRow, index: Int, selected: Boolean, focus: Boolean) {
-        icon = when {
-          row.isIndented -> AllIcons.Vcs.Branch
-          row.isMain && row.repository in withWorktrees -> AllIcons.Nodes.HomeFolder
-          else -> AllIcons.Nodes.Folder
-        }
-        ipad = JBUI.insetsLeft(if (row.isIndented) INDENT else 0)
-        append(row.name, if (row.isOpen) SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES else SimpleTextAttributes.REGULAR_ATTRIBUTES)
+  private inner class Renderer : TreeCellRenderer {
+    private var focused = false
+    private val text = object : ColoredTreeCellRenderer() {
+      override fun customizeCellRenderer(tree: JTree, value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, focus: Boolean) {
+        val item = (value as? DefaultMutableTreeNode)?.userObject as? WorkspaceRow ?: return
+        // as Recent Projects (RecentProjectsManagerBase.getProjectIcon): the project's .idea/icon.svg or a colored letter
+        icon = if (item.isIndented) AllIcons.Vcs.Branch
+        else RecentProjectsManagerBase.getInstanceEx().getProjectIcon(item.path, item.exists, AVATAR_SIZE, item.name)
+        append(item.name, if (item.isOpen) SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES else SimpleTextAttributes.REGULAR_ATTRIBUTES)
+        // on the focused selection the gray of secondary text is hard to read: it takes the selection foreground instead
+        val gray = if (selected && focused) SimpleTextAttributes(SimpleTextAttributes.STYLE_PLAIN, JBUI.CurrentTheme.Tree.foreground(true, true))
+        else SimpleTextAttributes.GRAYED_ATTRIBUTES
+        item.branch?.takeIf { it != item.name }?.let { append("  $it", gray) }
+        append("  " + WorkspaceList.locationText(item.location), gray)
+        toolTipText = listOfNotNull(item.path, item.branch).joinToString(" · ")
       }
-    }
-
-    // branch and location in their own components, so the gaps between them are JBUI gaps and not spaces in the text
-    private val branchText = SimpleColoredComponent().apply { isOpaque = false; ipad = JBUI.emptyInsets() }
-    private val locationText = SimpleColoredComponent().apply { isOpaque = false; ipad = JBUI.emptyInsets() }
-    private val line = JPanel(HorizontalLayout(JBUI.scale(GAP))).apply {
-      isOpaque = false
-      add(branchText)
-      add(locationText)
     }
     private val close = JBLabel(AllIcons.Actions.Close).apply { border = JBUI.Borders.emptyRight(4) }
-    private val body = JPanel(BorderLayout()).apply { isOpaque = false }
-    private val panel = JPanel(BorderLayout())
+    private val panel = object : JPanel(BorderLayout()) {
+      // as wide as the view, so the tree (DefaultTreeUI) shrinks it to the visible width and the × is at the right edge
+      override fun getPreferredSize(): Dimension = super.getPreferredSize().apply { width = maxOf(width, tree.width) }
+    }.apply { isOpaque = false }
 
-    override fun getListCellRendererComponent(
-      list: JList<out WorkspaceRow>, row: WorkspaceRow, index: Int, selected: Boolean, focus: Boolean,
+    override fun getTreeCellRendererComponent(
+      tree: JTree, value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean,
     ): Component {
-      val content = text.getListCellRendererComponent(list, row, index, selected, focus)
-      val hovered = index == ListHoverListener.getHoveredIndex(list)
-      val background = if (hovered && !selected) JBUI.CurrentTheme.List.Hover.background(list.hasFocus()) else content.background
+      focused = tree.hasFocus()
+      val content = text.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus)
+      val item = (value as? DefaultMutableTreeNode)?.userObject as? WorkspaceRow ?: return content
       text.isOpaque = false
-      // on the focused selection the gray of secondary text is hard to read: it takes the selection foreground instead
-      val gray = if (selected && list.hasFocus()) SimpleTextAttributes(SimpleTextAttributes.STYLE_PLAIN, list.selectionForeground)
-      else SimpleTextAttributes.GRAYED_ATTRIBUTES
-      branchText.clear()
-      row.branch?.takeIf { it != row.name }?.let { branchText.append(it, gray) }
-      branchText.isVisible = branchText.fragmentCount > 0
-      locationText.clear()
-      locationText.append(WorkspaceList.locationText(row.location), gray.derive(SimpleTextAttributes.STYLE_SMALLER, null, null, null))
       panel.removeAll()
-      body.removeAll()
-      body.add(content, BorderLayout.WEST)
-      body.add(line, BorderLayout.CENTER)
-      panel.add(body, BorderLayout.CENTER)
-      if (WorkspaceList.showsClose(row, hovered, selected)) {
-        close.icon = if (index == closeHovered) AllIcons.Actions.CloseHovered else AllIcons.Actions.Close
+      panel.add(content, BorderLayout.CENTER)
+      if (WorkspaceList.showsClose(item, row == TreeHoverListener.getHoveredRow(tree), selected)) {
+        close.icon = if (row == closeHovered) AllIcons.Actions.CloseHovered else AllIcons.Actions.Close
         panel.add(close, BorderLayout.EAST)
       }
-      panel.background = background
-      panel.toolTipText = listOfNotNull(row.path, row.branch).joinToString(" · ")
+      panel.toolTipText = text.toolTipText
       return panel
     }
   }
@@ -349,6 +384,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
     /** The row context menu's action group, registered in plugin.xml. */
     const val MENU_GROUP: String = "PhantomWorkspaces.ProjectsListPopup"
     private const val MENU_PLACE = "PhantomWorkspaces.ProjectsList"
+
+    // File | Open…, offered by the empty tree
+    private const val OPEN_ACTION = "OpenFile"
 
     /**
      * The open projects ([open]: key, base path, name), the [recent] ones (path, name) and the other checkouts of the

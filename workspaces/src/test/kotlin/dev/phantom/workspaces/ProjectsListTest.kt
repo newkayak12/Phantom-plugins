@@ -78,7 +78,7 @@ class ProjectsListTest : BasePlatformTestCase() {
     PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.shownRows.any { it.key === project } }, 10)
     val row = list.shownRows.single { it.key === project }
     assertTrue(row.isOpen && row.isCurrent)
-    assertSame(row, list.list.selectedValue)
+    assertSame(row, list.selectedRow)
 
     list.searchField.text = "no project is called like this"
     assertTrue(list.shownRows.isEmpty())
@@ -100,7 +100,7 @@ class ProjectsListTest : BasePlatformTestCase() {
     strip = (IdeRootPaneNorthExtension.EP_NAME.extensionList.single { it.key == ProjectTabs.EXTENSION_KEY }
       .createComponent(project, isDocked = false) as ProjectTabStrip).also { it.attach() }
     val list = ProjectsList(project, testRootDisposable)
-    PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.list.selectedValue?.key === project }, 10)
+    PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.selectedRow?.key === project }, 10)
     val context = SimpleDataContext.getSimpleContext(ProjectsList.KEY, list)
     fun presentation(id: String) = TestActionEvent.createTestEvent(context).also { ActionManager.getInstance().getAction(id).update(it) }.presentation
     assertTrue(presentation("PhantomWorkspaces.ProjectsList.Detach").isVisible)
@@ -139,10 +139,10 @@ class ProjectsListTest : BasePlatformTestCase() {
     val list = ProjectsList(project, testRootDisposable)
     PlatformTestUtil.waitWithEventsDispatching("the list loads", { list.shownRows.any { it.key === project } }, 10)
     list.searchField.text = "no project is called like this"
-    list.list.clearSelection()
+    list.tree.clearSelection()
     list.select(project)
     assertEquals("", list.searchField.text)
-    assertSame(project, list.list.selectedValue?.key)
+    assertSame(project, list.selectedRow?.key)
   }
 
   fun testSelectInIsOfferedForAnOrdinaryProject() {

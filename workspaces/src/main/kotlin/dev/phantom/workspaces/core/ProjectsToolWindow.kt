@@ -1,7 +1,14 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.workspaces.core
 
+import com.intellij.icons.AllIcons
+import com.intellij.ide.CommonActionsManager
+import com.intellij.ide.DefaultTreeExpander
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionUpdateThread
+import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.wm.ToolWindow
@@ -14,7 +21,6 @@ import com.intellij.ui.components.JBPanel
 import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
 import javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER
-import javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
 
 /** The Projects and Files tool window: the open and recent projects by repository ([ProjectsList]), beside Project. */
 class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
@@ -24,18 +30,12 @@ class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
 
   override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
     val list = ProjectsList(project, toolWindow.disposable)
-    val panel = JBPanel<JBPanel<*>>(BorderLayout()).apply {
-      border = JBUI.Borders.empty()
-      add(JBPanel<JBPanel<*>>(BorderLayout()).apply {
-        border = JBUI.Borders.empty(4, 8)
-        add(list.searchField, BorderLayout.CENTER)
-      }, BorderLayout.NORTH)
-      add(ScrollPaneFactory.createScrollPane(list.list, VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER), BorderLayout.CENTER)
-    }
+    val panel = ProjectsToolWindow.panel(list)
     val content = toolWindow.contentManager.factory.createContent(panel, null, false)
     content.preferredFocusableComponent = list.searchField.textEditor
     content.putUserData(ProjectsList.CONTENT_KEY, list)
     toolWindow.contentManager.addContent(content)
+    toolWindow.setTitleActions(ProjectsToolWindow.titleActions(list))
     // the number of open projects beside the title; the list read again whenever the tool window is shown, so folders
     // deleted outside the IDE drop out
     val service = ProjectTabsService.getInstance()
@@ -54,6 +54,30 @@ class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
 
 internal object ProjectsToolWindow {
   const val ID: String = "Projects and Files"
+
+  // Git's own New Worktree action (git4idea), shown when the Git plugin is there
+  private const val NEW_WORKTREE_ACTION = "Git.CreateNewWorkingTree"
+
+  /** The tool window's content: [list]'s search field above its tree. */
+  fun panel(list: ProjectsList): JBPanel<*> = JBPanel<JBPanel<*>>(BorderLayout()).apply {
+    border = JBUI.Borders.empty()
+    add(JBPanel<JBPanel<*>>(BorderLayout()).apply {
+      border = JBUI.Borders.empty(4, 8)
+      add(list.searchField, BorderLayout.CENTER)
+    }, BorderLayout.NORTH)
+    add(ScrollPaneFactory.createScrollPane(list.tree, true).apply { horizontalScrollBarPolicy = HORIZONTAL_SCROLLBAR_NEVER }, BorderLayout.CENTER)
+  }
+
+  /** The buttons in the tool window's title, as the Project view has them: refresh, Git's new worktree, collapse all. */
+  fun titleActions(list: ProjectsList) = listOfNotNull(
+    object : DumbAwareAction(PhantomWorkspacesBundle.message("projects.refresh"), null, AllIcons.Actions.Refresh) {
+      override fun getActionUpdateThread() = ActionUpdateThread.EDT
+
+      override fun actionPerformed(e: AnActionEvent) = list.reload()
+    },
+    ActionManager.getInstance().getAction(NEW_WORKTREE_ACTION),
+    CommonActionsManager.getInstance().createCollapseAllAction(DefaultTreeExpander(list.tree), list.tree),
+  )
   private val SHOWN = Key.create<Boolean>("phantom.workspaces.projectsToolWindowShown")
 
   /**
