@@ -4,7 +4,7 @@
 
 Outline draws a line pictogram per kind (folders: an outline folder with the pictogram as a corner badge); Minimal a
 rounded square with a short label. The pictograms and the label font are drawn here; from each Material icon only its
-main color is read, so a kind keeps its color across styles. Run from the plugin folder: python3 -I tools/generate-style-icons.py
+main color is read, so a kind keeps its color across styles. Also draws the tool window stripe icons in all three styles (icons/toolwindows/<style>/). Run from the plugin folder: python3 -I tools/generate-style-icons.py
 """
 import colorsys
 import os
@@ -308,7 +308,102 @@ def minimal(name, color, dark):
     return svg(body)
 
 
+# Tool window stripe icons: platform icon path (as the IconPathPatcher sees it) -> (our name, pictogram, Material color).
+# Pictograms use the same 16 px grid and 1.5 px strokes as the file pictograms above.
+TOOL_WINDOW_PICTOGRAMS = {
+    "project": (FOLDER_FULL, "M2.5 6H13.5", ""),
+    "commit": ("M1.5 8H4.75M11.25 8H14.5", "M4.75 8A3.25 3.25 0 1 0 11.25 8A3.25 3.25 0 1 0 4.75 8", ""),
+    "notifications": ("M3.75 7Q3.75 2.5 8 2.5Q12.25 2.5 12.25 7V11L13.5 12.5H2.5L3.75 11Z", "M6.5 14.5H9.5", ""),
+    "problems": ("M8 1.75L14.5 13.75H1.5Z", "M8 6V9.25M8 11.5V11.6", ""),
+    "structure": ("M2.25 2.75H5.75M4 2.75V12.25H7M4 7.5H7", "M8.5 2.75H13.75M9 7.5H13.75M9 12.25H13.75", ""),
+    "bookmarks": ("M4 1.75H12V14.25L8 11L4 14.25Z", "M6.25 5.25H9.75", ""),
+    "todo": ("M7 4H14M7 8H14M7 12H14", "M1.75 4L3 5.25L5 2.75M1.75 8L3 9.25L5 6.75M2 12H4.5", ""),
+    "run": ("", "M4.25 2.75L13 8L4.25 13.25Z", ""),
+    "debug": ("M4.75 6.5Q4.75 4.25 8 4.25Q11.25 4.25 11.25 6.5V10.5Q11.25 14 8 14Q4.75 14 4.75 10.5Z"
+              "M6 4.5L5 2.25M10 4.5L11 2.25M1.75 8.25H4.75M11.25 8.25H14.25M2.25 12.5L4.75 11.25M13.75 12.5L11.25 11.25",
+              "M8 7V11.5", ""),
+    "services": ("M2.25 2.25H13.75V6.75H2.25ZM2.25 9.25H13.75V13.75H2.25Z", "M4.75 4.5H5M4.75 11.5H5M7.5 4.5H11.25M7.5 11.5H11.25", ""),
+    "build": ("M2 14L8.25 7.75", "M6.75 4L9.5 1.75L14.25 6.5L12 9.25Z", ""),
+    "find": ("M2.25 6.75A4.5 4.5 0 1 0 11.25 6.75A4.5 4.5 0 1 0 2.25 6.75", "M10.25 10.25L14 14", ""),
+    "hierarchy": ("M5.75 1.75H10.25V5.25H5.75ZM8 5.25V8M3.5 8H12.5M3.5 8V10.75M12.5 8V10.75",
+                  "M1.75 10.75H5.25V14.25H1.75ZM10.75 10.75H14.25V14.25H10.75Z", ""),
+    "more": ("", "", "M1.75 8A1.25 1.25 0 1 0 4.25 8A1.25 1.25 0 1 0 1.75 8M6.75 8A1.25 1.25 0 1 0 9.25 8A1.25 1.25 0 1 0 6.75 8"
+             "M11.75 8A1.25 1.25 0 1 0 14.25 8A1.25 1.25 0 1 0 11.75 8"),
+    "messages": ("M2.75 2.5H13.25Q14.25 2.5 14.25 3.5V10.5Q14.25 11.5 13.25 11.5H7L3.75 14V11.5H2.75Q1.75 11.5 1.75 10.5V3.5"
+                 "Q1.75 2.5 2.75 2.5Z", "M4.75 5.75H11.25M4.75 8.25H9", ""),
+    "pullRequests": ("M2.5 3.25A1.5 1.5 0 1 0 5.5 3.25A1.5 1.5 0 1 0 2.5 3.25M2.5 12.75A1.5 1.5 0 1 0 5.5 12.75A1.5 1.5 0 1 0 2.5 12.75"
+                     "M10.5 12.75A1.5 1.5 0 1 0 13.5 12.75A1.5 1.5 0 1 0 10.5 12.75M4 4.75V11.25",
+                     "M12 11.25V6Q12 4 10 4H7.5M9 2.5L7.5 4L9 5.5", ""),
+    "maven": ("M2.25 13V3.75L8 9.5L13.75 3.75V13", "M8 11.5V13", ""),
+}
+TOOL_WINDOW_ICONS = {
+    "/expui/toolwindows/project.svg": ("project", "project", "#42A5F5"),
+    "/expui/toolwindows/commit.svg": ("commit", "commit", "#66BB6A"),
+    "/expui/toolwindows/vcs.svg": ("vcs", "branch", "#F4511E"),
+    "/expui/toolwindows/notifications.svg": ("notifications", "notifications", "#FFB300"),
+    "/expui/toolwindows/problems.svg": ("problems", "problems", "#EF5350"),
+    "/expui/toolwindows/structure.svg": ("structure", "structure", "#7E57C2"),
+    "/expui/toolwindows/bookmarks.svg": ("bookmarks", "bookmarks", "#EC407A"),
+    "/expui/toolwindows/todo.svg": ("todo", "todo", "#26A69A"),
+    "/expui/toolwindows/run.svg": ("run", "run", "#43A047"),
+    "/expui/toolwindows/debug.svg": ("debug", "debug", "#FF7043"),
+    "/expui/toolwindows/services.svg": ("services", "services", "#5C6BC0"),
+    "/expui/toolwindows/build.svg": ("build", "build", "#8D6E63"),
+    "/expui/toolwindows/find.svg": ("find", "find", "#29B6F6"),
+    "/expui/toolwindows/hierarchy.svg": ("hierarchy", "hierarchy", "#AB47BC"),
+    "/expui/toolwindows/messages.svg": ("messages", "messages", "#26C6DA"),
+    "/expui/toolwindows/dependencies.svg": ("dependencies", "package", "#FFA726"),
+    "/expui/toolwindows/toolWindowOverflow.svg": ("more", "more", "#90A4AE"),
+    "/icons/expui/toolwindow/terminal.svg": ("terminal", "terminal", "#78909C"),
+    "/org/jetbrains/plugins/github/expui/pullRequests.svg": ("pullRequests", "pullRequests", "#9CCC65"),
+    "/icons/expui/gradle.svg": ("gradle", "blocks", "#4DB6AC"),
+    "/images/expui/toolwindow/maven.svg": ("maven", "maven", "#E57373"),
+    "/icons/phantom/toolwindow/database.svg": ("database", "database", "#FFCA28"),
+}
+
+
+def tool_window_svg(body, size):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 16 16">{body}</svg>\n')
+
+
+def tool_window(key, color, style, dark):
+    """Material: the pictogram in its color; Outline: theme strokes with a colored accent; Minimal: a colored tile."""
+    lines, accents, fills = {**PICTOGRAMS, **TOOL_WINDOW_PICTOGRAMS}[key]
+    fg = "#CED0D6" if dark else "#6C707E"
+    accent = readable(shade(color, 0.08 if dark else 0), dark)
+    if style == "material":
+        main = readable(shade(color, 0.04 if dark else -0.08), dark)
+        return strokes(lines, main, 1.5) + strokes(accents, accent, 1.5) + (f'<path d="{fills}" fill="{accent}"/>' if fills else "")
+    if style == "outline":
+        return strokes(lines, fg, 1.5) + strokes(accents, accent, 1.5) + (f'<path d="{fills}" fill="{accent}"/>' if fills else "")
+    tile = shade(color, -0.06, 0.9) if dark else color
+    ink = "#1E1F22" if luminance(tile) > 0.62 else "#FFFFFF"
+    inner = strokes(lines, ink, 2) + strokes(accents, ink, 2) + (f'<path d="{fills}" fill="{ink}"/>' if fills else "")
+    return f'<rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="{tile}"/><g transform="translate(2.4 2.4) scale(0.7)">{inner}</g>'
+
+
+def tool_windows():
+    for style in ("material", "outline", "minimal"):
+        out = os.path.join(RES, "toolwindows", style)
+        os.makedirs(out, exist_ok=True)
+        for old in os.listdir(out):
+            os.remove(os.path.join(out, old))
+        for name, key, color in TOOL_WINDOW_ICONS.values():
+            for dark in (False, True):
+                body = tool_window(key, color, style, dark)
+                for size, suffix in ((16, ""), (20, "@20x20")):
+                    path = os.path.join(out, name + suffix + ("_dark" if dark else "") + ".svg")
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(tool_window_svg(body, size))
+    with open(os.path.join(RES, "toolwindows", "mapping.txt"), "w", encoding="utf-8") as f:
+        f.write("# Generated by tools/generate-style-icons.py: platform tool window icon path, icon name\n")
+        for path, (name, _, _) in TOOL_WINDOW_ICONS.items():
+            f.write(f"{path} {name}\n")
+    print(f"{len(TOOL_WINDOW_ICONS)} tool window icons per style")
+
+
 def main():
+    tool_windows()
     names = sorted(f[:-4] for f in os.listdir(MATERIAL) if f.endswith(".svg"))
     for style, draw in (("outline", outline), ("minimal", minimal)):
         out = os.path.join(RES, style)
