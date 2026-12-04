@@ -329,6 +329,9 @@ class ProjectsList(internal val project: Project, parent: Disposable) {
   /** The selected row, which the actions of [MENU_GROUP] act on. */
   internal val selectedRow: WorkspaceRow? get() = rowOf(tree.selectionPath)
 
+  /** The project New Worktree acts in for the selected row ([WorkspaceList.worktreeTarget]); every row counts, not only shown ones. */
+  internal val worktreeTarget: Project? get() = WorkspaceList.worktreeTarget(selectedRow, rows, project) as? Project
+
   /** How [row]'s folder would be deleted; whether it exists was read with the list, not on the EDT. */
   internal fun deletion(row: WorkspaceRow): FolderDeletion =
     FolderDeletion.of(row, row.repository in withWorktrees, row.exists)
