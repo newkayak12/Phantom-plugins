@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+# Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
+"""Draws the Outline and Minimal icon styles, one icon and its _dark variant per Material icon name.
+
+Outline draws a line pictogram per kind (folders: an outline folder with the pictogram as a corner badge); Minimal a
+rounded square with a short label. The pictograms and the label font are drawn here; from each Material icon only its
+main color is read, so a kind keeps its color across styles. Run from the plugin folder: python3 -I tools/generate-style-icons.py
+"""
+import colorsys
+import os
+import re
+from collections import Counter
+
+RES = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "icons")
+MATERIAL = os.path.join(RES, "material")
+
+# Stroke glyphs on a 4-wide grid: x-height 2..6, ascender 0, baseline 6, descender 8.
+GLYPHS = {
+    "a": "M4 2V6M4 4A2 2 0 1 1 0 4A2 2 0 1 1 4 4",
+    "b": "M0 0V6M0 4A2 2 0 1 0 4 4A2 2 0 1 0 0 4",
+    "c": "M3.9 2.7A2.1 2.1 0 1 0 3.9 5.3",
+    "d": "M4 0V6M4 4A2 2 0 1 1 0 4A2 2 0 1 1 4 4",
+    "e": "M0.1 4H4A2 2 0 1 0 3.5 5.4",
+    "f": "M3.6 0.4Q3.2 0 2.6 0Q1.6 0 1.6 1.3V6M0.3 2.4H3.3",
+    "g": "M4 2V7Q4 8 2 8Q1 8 0.4 7.6M4 4A2 2 0 1 1 0 4A2 2 0 1 1 4 4",
+    "h": "M0 0V6M0 4Q0 2 2 2Q4 2 4 4V6",
+    "i": "M2 2.6V6M2 0.5V0.7",
+    "j": "M2.6 2.6V7Q2.6 8 1 8M2.6 0.5V0.7",
+    "k": "M0.4 0V6M3.8 2L0.4 4.6M1.7 3.6L4 6",
+    "l": "M1.6 0V4.8Q1.6 6 3 6",
+    "m": "M0 6V2M0 3.4Q0 2 1 2Q2 2 2 3.4V6M2 3.4Q2 2 3 2Q4 2 4 3.4V6",
+    "n": "M0 6V2M0 4Q0 2 2 2Q4 2 4 4V6",
+    "o": "M0 4A2 2 0 1 0 4 4A2 2 0 1 0 0 4",
+    "p": "M0 2V8M0 4A2 2 0 1 0 4 4A2 2 0 1 0 0 4",
+    "q": "M4 2V8M4 4A2 2 0 1 1 0 4A2 2 0 1 1 4 4",
+    "r": "M0.6 6V2M0.6 4Q0.6 2 2.6 2H3.6",
+    "s": "M3.7 2.4Q3 2 2 2Q0.3 2 0.3 3Q0.3 4 2 4Q3.7 4 3.7 5Q3.7 6 2 6Q1 6 0.3 5.6",
+    "t": "M1.8 0.4V4.8Q1.8 6 3.4 6M0.3 2.2H3.5",
+    "u": "M0 2V4Q0 6 2 6Q4 6 4 4M4 2V6",
+    "v": "M0 2L2 6L4 2",
+    "w": "M0 2L1 6L2 3.4L3 6L4 2",
+    "x": "M0.2 2L3.8 6M3.8 2L0.2 6",
+    "y": "M0 2L2 6M4 2L1.1 8",
+    "z": "M0.2 2H3.8L0.2 6H3.8",
+    "0": "M2 0Q0 0 0 3Q0 6 2 6Q4 6 4 3Q4 0 2 0Z",
+    "1": "M0.8 1.2L2.4 0V6",
+    "2": "M0.2 1Q0.8 0 2 0Q4 0 4 1.7Q4 3 0 6H4",
+    "3": "M0.3 0.5Q1 0 2 0Q3.8 0 3.8 1.5Q3.8 3 1.6 3Q4 3 4 4.5Q4 6 2 6Q1 6 0.2 5.5",
+    "4": "M3 6V0L0 4.2H4",
+    "5": "M3.8 0H0.6L0.3 2.8Q1 2.4 2 2.4Q4 2.4 4 4.2Q4 6 2 6Q1 6 0.2 5.5",
+    "6": "M3.5 0.3Q3 0 2 0Q0 0 0 3.6Q0 6 2 6Q4 6 4 4.2Q4 2.4 2 2.4Q0.6 2.4 0 3.4",
+    "7": "M0 0H4L1.4 6",
+    "8": "M2 3Q0.3 3 0.3 1.5Q0.3 0 2 0Q3.7 0 3.7 1.5Q3.7 3 2 3Q0 3 0 4.5Q0 6 2 6Q4 6 4 4.5Q4 3 2 3Z",
+    "9": "M0.5 5.7Q1 6 2 6Q4 6 4 2.4Q4 0 2 0Q0 0 0 1.8Q0 3.6 2 3.6Q3.4 3.6 4 2.6",
+    "+": "M2 2.2V5.8M0.2 4H3.8",
+    "#": "M1.4 1.6L0.9 6.4M3.1 1.6L2.6 6.4M0.1 3.2H3.9M0.1 4.8H3.9",
+}
+
+# Short labels for the common kinds; others are abbreviated from the icon name.
+LABELS = {
+    "kotlin": "kt", "java": "jv", "json": "jsn", "javascript": "js", "typescript": "ts", "react": "jsx",
+    "react_ts": "tsx", "python": "py", "go": "go", "rust": "rs", "ruby": "rb", "php": "php", "c": "c", "cpp": "c++",
+    "h": "h", "hpp": "h++", "csharp": "c#", "fsharp": "f#", "swift": "sw", "scala": "sc", "groovy": "gy",
+    "gradle": "gr", "maven": "mvn", "xml": "xml", "html": "htm", "css": "css", "sass": "sas", "less": "les",
+    "markdown": "md", "readme": "i", "yaml": "yml", "toml": "tml", "console": "sh", "powershell": "ps",
+    "database": "sql", "docker": "dk", "git": "git", "svg": "svg", "image": "img", "pdf": "pdf", "zip": "zip",
+    "document": "txt", "settings": "cfg", "tune": "env", "lock": "lck", "log": "log", "http": "api", "vue": "vue",
+    "svelte": "sv", "angular": "ng", "dart": "dt", "lua": "lua", "perl": "pl", "r": "r", "haskell": "hs",
+    "elixir": "ex", "erlang": "erl", "clojure": "clj", "julia": "jl", "kotlin_kts": "kts", "nodejs": "npm",
+    "npm": "npm", "yarn": "yrn", "proto": "pb", "graphql": "gql", "terraform": "tf", "certificate": "crt",
+    "key": "key", "font": "ttf", "audio": "mp3", "video": "mp4", "table": "csv", "license": "lic", "changelog": "chg",
+    "test-js": "tst", "test-ts": "tst", "test-jsx": "tst", "jar": "jar", "properties": "prp", "word": "doc",
+    "excel": "xls", "powerpoint": "ppt", "zig": "zig", "nim": "nim", "ocaml": "ml", "objective-c": "m", "assembly": "asm",
+    "makefile": "mk", "cmake": "cmk", "jupyter": "nb", "kubernetes": "k8s", "nginx": "ngx", "editorconfig": "ec",
+    "eslint": "es", "prettier": "pr", "babel": "bbl", "webpack": "wp", "vite": "vit", "jest": "jst",
+    "folder-src": "src", "folder-test": "tst", "folder-resource": "res", "folder-packages": "mod", "folder-git": "git",
+    "folder-github": "gh", "folder-idea": "ij", "folder-node": "npm", "folder-docs": "doc", "folder-dist": "out",
+    "folder-config": "cfg", "folder-images": "img", "folder-lib": "lib", "folder-scripts": "sh", "folder-gradle": "gr",
+    "folder-docker": "dk", "folder-kubernetes": "k8s", "folder-include": "inc", "folder-log": "log",
+}
+NO_LABEL = {"file", "folder", "folder-root"}
+
+
+def label(name):
+    base = name[:-6] if name.endswith("_light") else name
+    if base in NO_LABEL:
+        return ""
+    if base in LABELS:
+        return LABELS[base][:3]
+    word = re.sub(r"^folder-", "", base)
+    word = re.sub(r"[^a-z0-9]", "", word.lower())
+    if len(word) <= 3:
+        return word
+    # first letter, then consonants: "typescript" -> "tys" is unreadable, "tsc" less so
+    rest = [ch for ch in word[1:] if ch not in "aeiou"]
+    return (word[0] + "".join(rest))[:3] if len(rest) >= 2 else word[:3]
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def rgb_hex(rgb):
+    return "#" + "".join(f"{round(max(0, min(1, c)) * 255):02X}" for c in rgb)
+
+
+def main_color(svg):
+    colors = Counter(c.lower() for c in re.findall(r'fill="(#[0-9a-fA-F]{3,6})"', svg))
+    best, score = "#90a4ae", -1.0
+    for color, count in colors.items():
+        r, g, b = hex_rgb(color)
+        _, lightness, saturation = colorsys.rgb_to_hls(r, g, b)
+        if lightness > 0.92 or lightness < 0.08:
+            continue
+        weight = count * (0.4 + saturation)
+        if weight > score:
+            best, score = color, weight
+    return rgb_hex(hex_rgb(best))
+
+
+def shade(color, lightness_delta, saturation_scale=1.0):
+    h, l, s = colorsys.rgb_to_hls(*hex_rgb(color))
+    return rgb_hex(colorsys.hls_to_rgb(h, max(0, min(1, l + lightness_delta)), s * saturation_scale))
+
+
+def luminance(color):
+    return sum(w * c for w, c in zip((0.2126, 0.7152, 0.0722), hex_rgb(color)))
+
+
+def readable(color, dark):
+    """Darkens a pale color on a light background and lightens a dim one on a dark background."""
+    for _ in range(20):
+        lum = luminance(color)
+        if (dark and lum >= 0.28) or (not dark and lum <= 0.5):
+            break
+        color = shade(color, 0.04 if dark else -0.04)
+    return color
+
+
+def text(label_text, cx, cy, max_w, max_h, color, width):
+    """The label as stroked paths centered on (cx, cy), scaled to fit max_w x max_h."""
+    if not label_text:
+        return ""
+    n = len(label_text)
+    units = n * 4 + (n - 1) * 0.9
+    scale = min(max_w / units, max_h / 6)
+    x0 = cx - units * scale / 2
+    y0 = cy - 3 * scale
+    parts = []
+    for i, ch in enumerate(label_text):
+        glyph = GLYPHS.get(ch)
+        if glyph:
+            parts.append(f'<path transform="translate({x0 + i * 4.9 * scale:.2f} {y0:.2f}) scale({scale:.3f})" d="{glyph}"/>')
+    sw = width / scale
+    return (f'<g fill="none" stroke="{color}" stroke-width="{sw:.2f}" stroke-linecap="round" '
+            f'stroke-linejoin="round">{"".join(parts)}</g>')
+
+
+def svg(body):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">{body}</svg>\n'
+
+
+# Outline pictograms on the 16 px grid, drawn with 1.5 px strokes: (theme foreground strokes, accent strokes, accent fills).
+PICTOGRAMS = {
+    "page": ("M4 1.75H9.5L12.25 4.5V14.25H4ZM9.5 1.75V4.5H12.25", "M6.5 8.5H10M6.5 11.25H9", ""),
+    "code": ("M4 1.75H9.5L12.25 4.5V14.25H4ZM9.5 1.75V4.5H12.25", "M7 7.75L5.5 9.75L7 11.75M9.5 7.75L11 9.75L9.5 11.75", ""),
+    "gear": ("M8 1.75V3.25M8 12.75V14.25M1.75 8H3.25M12.75 8H14.25M3.6 3.6L4.65 4.65M11.35 11.35L12.4 12.4"
+             "M3.6 12.4L4.65 11.35M11.35 4.65L12.4 3.6M3.5 8A4.5 4.5 0 1 0 12.5 8A4.5 4.5 0 1 0 3.5 8", "",
+             "M6.25 8A1.75 1.75 0 1 0 9.75 8A1.75 1.75 0 1 0 6.25 8"),
+    "lock": ("M5 7V5A3 3 0 0 1 11 5V7M3.25 8.25Q3.25 7 4.5 7H11.5Q12.75 7 12.75 8.25V13Q12.75 14.25 11.5 14.25H4.5"
+             "Q3.25 14.25 3.25 13Z", "M8 9.75V11.5", ""),
+    "database": ("M3 4A5 2 0 1 0 13 4A5 2 0 1 0 3 4M3 4V12A5 2 0 0 0 13 12V4", "M3 8A5 2 0 0 0 13 8", ""),
+    "image": ("M3.25 2.75H12.75Q14 2.75 14 4V12Q14 13.25 12.75 13.25H3.25Q2 13.25 2 12V4Q2 2.75 3.25 2.75Z",
+              "M2.5 12L6.25 8.25L9 11L10.5 9.5L13.5 12.5", "M9.5 6A1.25 1.25 0 1 0 12 6A1.25 1.25 0 1 0 9.5 6"),
+    "globe": ("M2 8A6 6 0 1 0 14 8A6 6 0 1 0 2 8M2.25 8H13.75", "M8 2Q5 5 5 8Q5 11 8 14Q11 11 11 8Q11 5 8 2", ""),
+    "terminal": ("M3.25 2.75H12.75Q14 2.75 14 4V12Q14 13.25 12.75 13.25H3.25Q2 13.25 2 12V4Q2 2.75 3.25 2.75ZM8.25 10.5H11",
+                 "M4.75 6.25L7 8.25L4.75 10.25", ""),
+    "braces": ("M5.25 2.25Q3.5 2.25 3.5 4V6.25Q3.5 8 1.75 8Q3.5 8 3.5 9.75V12Q3.5 13.75 5.25 13.75"
+               "M10.75 2.25Q12.5 2.25 12.5 4V6.25Q12.5 8 14.25 8Q12.5 8 12.5 9.75V12Q12.5 13.75 10.75 13.75",
+               "M6.6 8H6.7M9.3 8H9.4", ""),
+    "angle": ("M5 3.75L1.75 8L5 12.25M11 3.75L14.25 8L11 12.25", "M9.25 2.75L6.75 13.25", ""),
+    "cup": ("M2.75 5.75H11V9.25A3.25 3.25 0 0 1 7.75 12.5H6A3.25 3.25 0 0 1 2.75 9.25Z"
+            "M11 6.75H12.25A1.5 1.5 0 0 1 12.25 9.75H10.75M2 14.25H11.75", "M5.25 1.75Q4.5 2.75 5.25 4M8.25 1.75Q7.5 2.75 8.25 4", ""),
+    "kotlin": ("M3.5 2.25V13.75M3.5 8.5H6.75", "M12.5 2.25L6.75 8L12.5 13.75", ""),
+    "container": ("M2.75 4.25H13.25Q14.25 4.25 14.25 5.25V11.25Q14.25 12.25 13.25 12.25H2.75Q1.75 12.25 1.75 11.25V5.25"
+                  "Q1.75 4.25 2.75 4.25Z", "M5 6.5V10M8 6.5V10M11 6.5V10", ""),
+    "branch": ("M3 3.5A1.5 1.5 0 1 0 6 3.5A1.5 1.5 0 1 0 3 3.5M3 12.5A1.5 1.5 0 1 0 6 12.5A1.5 1.5 0 1 0 3 12.5"
+               "M10 4.5A1.5 1.5 0 1 0 13 4.5A1.5 1.5 0 1 0 10 4.5M4.5 5V11", "M11.5 6Q11.5 10 5.75 11.5", ""),
+    "markdown": ("M3 3.75H13Q14.25 3.75 14.25 5V11Q14.25 12.25 13 12.25H3Q1.75 12.25 1.75 11V5Q1.75 3.75 3 3.75Z",
+                 "M4.25 10V6L6.25 8.25L8.25 6V10M11.25 6V10M9.75 8.5L11.25 10L12.75 8.5", ""),
+    "info": ("M2 8A6 6 0 1 0 14 8A6 6 0 1 0 2 8", "M8 7.25V11.25M8 4.75V4.85", ""),
+    "blocks": ("M2.25 9.25H7.25V14H2.25ZM8.75 9.25H13.75V14H8.75Z", "M5.5 2.5H10.5V7.25H5.5Z", ""),
+    "package": ("M8 1.75L13.75 4.75V11.25L8 14.25L2.25 11.25V4.75ZM2.5 4.9L8 7.75L13.5 4.9M8 7.75V14", "M5 3.3L10.75 6.3", ""),
+    "flask": ("M5.75 1.75H10.25M6.75 1.75V6.25L2.75 13Q2.5 14.25 3.75 14.25H12.25Q13.5 14.25 13.25 13L9.25 6.25V1.75",
+              "M4.5 10.75H11.5", ""),
+    "audio": ("M5.75 12V3.5L13.25 2V10.5", "", "M2.25 12A1.75 1.75 0 1 0 5.75 12A1.75 1.75 0 1 0 2.25 12"
+              "M9.75 10.5A1.75 1.75 0 1 0 13.25 10.5A1.75 1.75 0 1 0 9.75 10.5"),
+    "video": ("M3 3.75H9.25Q10.5 3.75 10.5 5V11Q10.5 12.25 9.25 12.25H3Q1.75 12.25 1.75 11V5Q1.75 3.75 3 3.75Z",
+              "M10.5 7L14.25 5V11L10.5 9", ""),
+    "archive": ("M4 1.75H12Q13.25 1.75 13.25 3V13Q13.25 14.25 12 14.25H4Q2.75 14.25 2.75 13V3Q2.75 1.75 4 1.75Z",
+                "M8 2V4.25M8 5.75V7.25M7 8.75H9V11.5H7Z", ""),
+    "table": ("M3 2.75H13Q14.25 2.75 14.25 4V12Q14.25 13.25 13 13.25H3Q1.75 13.25 1.75 12V4Q1.75 2.75 3 2.75ZM6 6.5V13",
+              "M2 6.5H14", ""),
+    "key": ("M2 8A3 3 0 1 0 8 8A3 3 0 1 0 2 8M8 8H14.25M12.25 8V10.5", "M14.25 8V10.25", ""),
+    "font": ("M2.75 13.75L8 2.25L13.25 13.75", "M5 9.5H11", ""),
+    "lines": ("M5.5 4H13.75M5.5 8H13.75M5.5 12H13.75", "M2.25 4H2.35M2.25 8H2.35M2.25 12H2.35", ""),
+    "ribbon": ("M4 6.25A4 4 0 1 0 12 6.25A4 4 0 1 0 4 6.25", "M5.5 9.5L4.5 14.25L8 12.5L11.5 14.25L10.5 9.5", ""),
+    "clock": ("M2 8A6 6 0 1 0 14 8A6 6 0 1 0 2 8", "M8 4.5V8L10.5 9.5", ""),
+    "drop": ("M8 1.75Q3.25 7.25 3.25 10A4.75 4.75 0 0 0 12.75 10Q12.75 7.25 8 1.75Z", "M5.75 10.25A2.25 2.25 0 0 0 8 12.5", ""),
+    "pen": ("M3 13Q4.5 4.5 13 3", "M1.75 11.75H4.25V14.25H1.75ZM11.75 1.75H14.25V4.25H11.75Z", ""),
+    "sliders": ("M2 4.5H14M2 11.5H14", "", "M3.75 4.5A1.75 1.75 0 1 0 7.25 4.5A1.75 1.75 0 1 0 3.75 4.5"
+                "M8.75 11.5A1.75 1.75 0 1 0 12.25 11.5A1.75 1.75 0 1 0 8.75 11.5"),
+    "home": ("M2.25 7.75L8 2.5L13.75 7.75M3.75 6.5V13.75H12.25V6.5", "M6.75 13.75V10H9.25V13.75", ""),
+    "export": ("M8 2.25V10.25M4.75 7L8 10.25L11.25 7", "M2.5 13.75H13.5", ""),
+}
+
+# The first rule whose pattern matches part of the icon name picks its pictogram; the order settles overlaps.
+PICTOGRAM_RULES = [
+    (r"^(file|document|word|pdf|powerpoint|text)$", "page"),
+    (r"test|spec|jest|mocha|cypress|vitest|karma|playwright|benchmark", "flask"),
+    (r"^(folder-root)$", "home"),
+    (r"^(java|javaclass|jar|folder-java)$", "cup"),
+    (r"kotlin", "kotlin"),
+    (r"docker|container|podman", "container"),
+    (r"^(git|folder-git|folder-github|folder-gitlab|github|gitlab)$|git", "branch"),
+    (r"lock|secure|auth|security|private|shield", "lock"),
+    (r"key|cert|certificate", "key"),
+    (r"database|sql|prisma|mongo|redis|folder-db|migration|graphql", "database"),
+    (r"image|img|picture|photo|icon|favicon|images", "image"),
+    (r"svg|vector|figma|sketch|design", "pen"),
+    (r"audio|music|sound|mp3", "audio"),
+    (r"video|movie|animation", "video"),
+    (r"zip|archive|tar|compressed", "archive"),
+    (r"table|csv|excel|sheet", "table"),
+    (r"font|typography", "font"),
+    (r"^log$|logs?$|folder-log", "lines"),
+    (r"license|legal", "ribbon"),
+    (r"changelog|history|cron|time|clock", "clock"),
+    (r"readme|info|help|contributing", "info"),
+    (r"markdown|^md$|mdx|docs?$|folder-docs|asciidoc|restructuredtext|^tex$|latex", "markdown"),
+    (r"http|api|url|server|network|web|www|public|cloud|netlify|vercel|nginx", "globe"),
+    (r"console|shell|bash|zsh|^folder-scripts?$|command|^bat$|powershell|terminal|makefile", "terminal"),
+    (r"json|jsonl|json5", "braces"),
+    (r"xml|html|xsl|xaml|vue|svelte|angular|template|views?$|layout", "angle"),
+    (r"css|sass|scss|less|stylus|tailwind|postcss|style|theme", "drop"),
+    (r"gradle|maven|build|make|cmake|bazel|webpack|vite|rollup|babel|gulp|grunt|^ant$|dist$|folder-out$", "blocks"),
+    (r"npm|node|yarn|pnpm|package|bower|module|lib|vendor|dependencies|nuget|composer|resource", "package"),
+    (r"export|download|upload|deploy|release", "export"),
+    (r"env|tune|yaml|yml|toml|properties|ini|dotenv|editorconfig", "sliders"),
+    (r"config|settings|lint|prettier|tool|admin|ci$|ci-", "gear"),
+    (r"^folder-(src|source|app|core)$", "code"),
+]
+
+
+def pictogram(name):
+    base = name[:-6] if name.endswith("_light") else name
+    for pattern, key in PICTOGRAM_RULES:
+        if re.search(pattern, base):
+            return key
+    if base.startswith("folder"):
+        return None
+    return "code"
+
+
+def strokes(d, color, width, extra=""):
+    if not d:
+        return ""
+    return (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width:g}" stroke-linecap="round" '
+            f'stroke-linejoin="round"{extra}/>')
+
+
+def draw_pictogram(key, fg, accent, width=1.5):
+    lines, accents, fills = PICTOGRAMS[key]
+    return strokes(lines, fg, width) + strokes(accents, accent, width) + (f'<path d="{fills}" fill="{accent}"/>' if fills else "")
+
+
+# A folder with its lower right corner left open for the badge.
+FOLDER_OPEN_CORNER = "M7 13.75H2.75Q1.75 13.75 1.75 12.75V3.25Q1.75 2.25 2.75 2.25H6L7.5 3.75H13.25Q14.25 3.75 14.25 4.75V7"
+FOLDER_FULL = "M1.75 3.25Q1.75 2.25 2.75 2.25H6L7.5 3.75H13.25Q14.25 3.75 14.25 4.75V12.75Q14.25 13.75 13.25 13.75H2.75Q1.75 13.75 1.75 12.75Z"
+
+
+def outline(name, color, dark):
+    fg = "#CED0D6" if dark else "#6C707E"
+    accent = readable(shade(color, 0.08 if dark else 0), dark)
+    key = pictogram(name)
+    if not name.startswith("folder"):
+        return svg(draw_pictogram(key, fg, accent))
+    if key is None:
+        return svg(strokes(FOLDER_FULL, fg, 1.5) + f'<path d="M2.5 4.5H13.5" stroke="{accent}" stroke-width="1.5" stroke-linecap="round"/>')
+    scale = 0.55
+    badge = draw_pictogram(key, accent, accent, 1.4 / scale)
+    return svg(strokes(FOLDER_OPEN_CORNER, fg, 1.5) + f'<g transform="translate(7 7) scale({scale})">{badge}</g>')
+
+
+def minimal(name, color, dark):
+    fill = shade(color, -0.06, 0.9) if dark else color
+    ink = "#1E1F22" if luminance(fill) > 0.62 else "#FFFFFF"
+    lab = label(name)
+    if name.startswith("folder"):
+        body = f'<path d="M1 3Q1 2 2 2H6L7.5 3.5H14Q15 3.5 15 4.5V13Q15 14 14 14H2Q1 14 1 13Z" fill="{fill}"/>'
+        body += text(lab, 8, 9, 12.5, 6, ink, 1.6 if len(lab) <= 2 else 1.35)
+    else:
+        body = f'<rect x="1" y="1" width="14" height="14" rx="3" fill="{fill}"/>'
+        body += text(lab, 8, 8.2, 14.5, 7.5, ink, 1.7 if len(lab) <= 2 else 1.3)
+    return svg(body)
+
+
+def main():
+    names = sorted(f[:-4] for f in os.listdir(MATERIAL) if f.endswith(".svg"))
+    for style, draw in (("outline", outline), ("minimal", minimal)):
+        out = os.path.join(RES, style)
+        os.makedirs(out, exist_ok=True)
+        for old in os.listdir(out):
+            os.remove(os.path.join(out, old))
+        for name in names:
+            with open(os.path.join(MATERIAL, name + ".svg"), encoding="utf-8") as f:
+                color = main_color(f.read())
+            if name in NO_LABEL:
+                color = "#8C95A8" if name != "folder-root" else "#5C8DE8"
+            for dark in (False, True):
+                with open(os.path.join(out, name + ("_dark" if dark else "") + ".svg"), "w", encoding="utf-8") as f:
+                    f.write(draw(name, color, dark))
+    print(f"{len(names)} icons per style")
+
+
+if __name__ == "__main__":
+    main()

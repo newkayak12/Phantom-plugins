@@ -27,6 +27,8 @@
     <projectViewNodeDecorator implementation="dev.phantom.iconpack.LogoFileNodeDecorator" order="last"/>
     <!-- a deleted or not yet fetched file in the VCS views keeps its icon -->
     <openapi.vcs.changes.ui.filePathIconProvider implementation="dev.phantom.iconpack.MaterialFilePathIconProvider"/>
+    <applicationConfigurable parentId="appearance" id="dev.phantom.iconpack" instance="dev.phantom.iconpack.IconPackConfigurable"
+                             bundle="messages.IconsPluginBundle" key="settings.title"/>
   </extensions>
   <!-- The Kotlin icons read Kotlin PSI only (no K1 descriptors), so they work under K2; without this the Kotlin plugin in K2 mode disables the plugin -->
   <extensions defaultExtensionNs="org.jetbrains.kotlin">

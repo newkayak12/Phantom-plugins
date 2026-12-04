@@ -86,7 +86,9 @@ object MaterialIcons {
 
   private fun tables(): List<Table> = if (JBColor.isBright()) rules.lightTables else rules.darkTables
 
-  private fun icon(name: String): Icon = IconLoader.getIcon("$ROOT$name.svg", MaterialIcons::class.java.classLoader)
+  // The rule table names Material icons; every style draws an icon of each name.
+  private fun icon(name: String): Icon =
+    IconLoader.getIcon(IconPackSettings.getInstance().style.resourcePath(name), MaterialIcons::class.java.classLoader)
 
   private fun load(): Rules {
     val dark = Array(3) { HashMap<String, String>(1024) }

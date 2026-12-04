@@ -1,0 +1,45 @@
+// Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
+package dev.phantom.iconpack
+
+import com.intellij.ide.projectView.ProjectView
+import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
+import com.intellij.openapi.options.BoundConfigurable
+import com.intellij.openapi.project.ProjectManager
+import com.intellij.openapi.vcs.FileStatusManager
+import com.intellij.ui.IconDeferrer
+import com.intellij.ui.dsl.builder.bindItem
+import com.intellij.ui.dsl.builder.panel
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
+
+/** Settings | Appearance & Behavior | Phantom Icon Pack: the icon style, applied without a restart. */
+internal class IconPackConfigurable : BoundConfigurable(IconsPluginBundle.message("settings.title")) {
+  private val settings = IconPackSettings.getInstance()
+
+  override fun createPanel() = panel {
+    row(IconsPluginBundle.message("settings.style.label")) {
+      comboBox(IconStyle.entries, textListCellRenderer { it?.let { style -> IconsPluginBundle.message(style.messageKey) } })
+        .bindItem({ settings.style }, { settings.style = it ?: IconStyle.MATERIAL })
+    }
+  }
+
+  override fun apply() {
+    val before = settings.style
+    super.apply()
+    if (settings.style != before) refreshIcons()
+  }
+}
+
+/**
+ * The Project view, editor tabs and other trees keep the icons they computed; ask each open project to compute them
+ * again so the new style shows at once.
+ */
+internal fun refreshIcons() {
+  IconDeferrer.getInstance().clearCache()
+  for (project in ProjectManager.getInstance().openProjects) {
+    if (project.isDisposed) continue
+    ProjectView.getInstance(project).refresh()
+    val editors = FileEditorManagerEx.getInstanceEx(project)
+    editors.openFiles.forEach(editors::updateFilePresentation)
+    FileStatusManager.getInstance(project).fileStatusesChanged()
+  }
+}
