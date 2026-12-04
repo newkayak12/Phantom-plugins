@@ -2,8 +2,9 @@
 
 ## 미배포
 
-- Material 도구 창 아이콘을 두 톤으로 채운 모양으로 다시 그려 플랫폼 아이콘과 바로 구별되고, Minimal 이름표를 두 글자 이하로 줄였으며, Outline에서 JavaScript, Python, Go, Rust가 각자 다른 그림을 쓴다. (#294)
+- 설정 창을 연 채로 플러그인을 업데이트한 뒤 확인을 눌러도 고른 아이콘 스타일이 Material로 돌아가지 않는다. (#295)
 
+- Material 도구 창 아이콘을 두 톤으로 채운 모양으로 다시 그려 플랫폼 아이콘과 바로 구별되고, Minimal 이름표를 두 글자 이하로 줄였으며, Outline에서 JavaScript, Python, Go, Rust가 각자 다른 그림을 쓴다. (#294)
 ## 0.3.12 (2026-12-04)
 
 - 사이드바 도구 창 아이콘(Project, Commit, Git, Terminal, Run, Debug, Gradle, Maven, Database 등)도 고른 아이콘 스타일(Material·Outline·Minimal)로 바뀐다. 설정의 "도구 창 아이콘도 스타일 적용"(기본 켜짐)으로 끌 수 있다. (#289)
