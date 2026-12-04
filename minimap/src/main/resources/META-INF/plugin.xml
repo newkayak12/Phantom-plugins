@@ -7,11 +7,13 @@
   <description><![CDATA[
   A scaled-down picture of the file beside each editor, in the colors of the editor's color scheme, with the visible
   area marked. Click or drag on it to scroll. Errors, warnings, search results and other marks the editor's scrollbar
-  shows appear along it. Width, side and the largest file it is drawn for are under Settings | Editor | Phantom Minimap.
+  shows appear along it. Size, drawing style, the visible-area box, which marks appear, mouse behavior and the files it is shown for are under
+  Settings | Editor | Phantom Minimap; View | Active Editor | Toggle Minimap turns it off or on for one file type.
   ]]></description>
 
   <dependencies>
     <plugin id="com.intellij.modules.platform"/>
+    <module name="intellij.platform.vcs.impl"/>
   </dependencies>
 
   <resource-bundle>messages.MinimapBundle</resource-bundle>
@@ -21,4 +23,11 @@
     <applicationConfigurable parentId="editor" id="dev.phantom.minimap" instance="dev.phantom.minimap.MinimapConfigurable"
                              key="settings.title"/>
   </extensions>
+
+  <actions>
+    <action id="dev.phantom.minimap.Toggle" class="dev.phantom.minimap.ToggleMinimapAction">
+      <add-to-group group-id="EditorToggleActions" anchor="last"/>
+      <add-to-group group-id="EditorContextBarMenu" anchor="last"/>
+    </action>
+  </actions>
 </idea-plugin>

@@ -27,4 +27,11 @@ class MinimapGeometryTest {
     assertEquals(1, MinimapGeometry.rowOf(starts, 5))
     assertEquals(2, MinimapGeometry.rowOf(starts, 20))
   }
+
+  @Test
+  fun `proportional clicks map the panel height onto the scroll range`() {
+    assertEquals(0, MinimapGeometry.proportionalScroll(0, 200, 1200, 200))
+    assertEquals(500, MinimapGeometry.proportionalScroll(100, 200, 1200, 200))
+    assertEquals(1000, MinimapGeometry.proportionalScroll(400, 200, 1200, 200))
+  }
 }
