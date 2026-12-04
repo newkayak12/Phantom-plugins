@@ -2,7 +2,7 @@
 
 ## 미배포
 
-- Material 도구 창 아이콘을 두 톤으로 채운 모양으로 다시 그려 플랫폼 아이콘과 바로 구별되고, Minimal 이름표를 두 글자 이하로 줄였으며, Outline에서 JavaScript, Python, Go, Rust가 각자 다른 그림을 쓴다. (#PR)
+- Material 도구 창 아이콘을 두 톤으로 채운 모양으로 다시 그려 플랫폼 아이콘과 바로 구별되고, Minimal 이름표를 두 글자 이하로 줄였으며, Outline에서 JavaScript, Python, Go, Rust가 각자 다른 그림을 쓴다. (#294)
 
 ## 0.3.12 (2026-12-04)
 
