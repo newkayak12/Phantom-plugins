@@ -8,6 +8,7 @@
 - **종류별 클래스 아이콘**: Java 클래스는 종류별 찻잔을 씁니다. class(가득 찬 잔), abstract class(반쯤 찬 잔), interface(빈 잔), enum(점 셋), record(줄 둘), exception(! 표시 빨간 잔), annotation(@)입니다. Kotlin 클래스도 같은 방식으로 Kotlin 로고를 씁니다. class(가득 찬 로고), abstract·sealed class(반쯤 찬 로고), interface(윤곽선), enum(점 셋), data class(줄 둘), object(점 하나), annotation(Kotlin 표시가 붙은 @)입니다. Structure 뷰, 자동 완성 등 클래스가 나오는 곳에서 쓰며, Java 클래스의 static/final 표시와 두 언어의 접근 제한자 표시는 그대로 둡니다.
 - **파일도 클래스 종류로**: Java 파일, 그리고 클래스 하나만 선언한 Kotlin 파일은 파일이 나오는 곳(Project 뷰, 내비게이션 바, 에디터 탭, Recent Files, Search Everywhere)에서도 그 클래스의 종류 아이콘을 보여 줍니다. 그 밖의 Kotlin 파일은 Kotlin 로고, 클래스가 없는 Java 파일은 Java 찻잔입니다.
 - VCS 화면에서 지워졌거나 아직 받지 않은 파일도 아이콘을 유지합니다.
+- **스타일**: Settings | Appearance & Behavior | Phantom Icon Pack에서 파일·폴더 아이콘 모양을 고릅니다. 재시작 없이 바로 바뀝니다. **Material (컬러)**가 기본이고, **Outline**은 테마 글자색 선에 종류별 색 포인트와 첫 글자를, **Minimal**은 `kt`, `java`, `json` 같은 짧은 이름표가 붙은 납작한 둥근 사각형(폴더는 납작한 폴더)을 씁니다. Outline과 Minimal은 `tools/generate-style-icons.py`가 Material 아이콘 이름마다 그리며, 각 종류의 색만 Material 아이콘에서 가져옵니다. 클래스 종류 아이콘은 어느 스타일에서나 그대로입니다.
 
 플러그인을 끄면 플랫폼 아이콘으로 돌아갑니다.
 
