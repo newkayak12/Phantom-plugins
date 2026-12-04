@@ -32,6 +32,7 @@ import dev.phantom.ai.terminal.AgentTabsHost
 import dev.phantom.ai.terminal.AgentTerminalService
 import dev.phantom.ai.terminal.DetachedSessions
 import dev.phantom.ai.terminal.DetachedSessionsUnload
+import dev.phantom.ai.terminal.KeptSessions
 import dev.phantom.ai.terminal.StartedTerminal
 import dev.phantom.ai.terminal.ScreenSnapshot
 import dev.phantom.ai.terminal.TerminalIo
@@ -191,13 +192,37 @@ class DetachedSessionsInIdeTest : BasePlatformTestCase() {
     DetachedSessionsUnload().beforePluginUnload(other, isUpdate = true)
     assertTrue("another plugin's unload changes nothing", store.get(detached)!!.detached)
 
-    DetachedSessionsUnload().beforePluginUnload(self, isUpdate = true)
+    DetachedSessionsUnload().beforePluginUnload(self, isUpdate = false)
     assertEquals("attached and detached end together, once", listOf(setOf("phantom-t1", "phantom-t2")), killedTogether.toList())
     assertNull(store.get(detached))
     assertNull(store.get(open))
     assertFalse(Files.exists(mcpConfig(detached)))
     assertFalse(Files.exists(mcpConfig(open)))
     assertTrue(DetachedSessions.owned().isEmpty())
+  }
+
+  fun testPluginUpdateKeepsAgentsForTheReloadedPlugin() {
+    val detached = detachedTab()
+    val open = service.launch("/w/keep/b", AgentKind.CLAUDE)!!
+    val dir = Files.createTempDirectory("kept")
+    DetachedSessions.keptFile = dir.resolve("kept.json")
+    try {
+      DetachedSessionsUnload().beforePluginUnload(PluginManagerCore.getPlugin(PluginId.getId(DetachedSessions.PLUGIN_ID))!!, isUpdate = true)
+      assertTrue("an update ends no agent", killedTogether.all { it.isEmpty() } && killed.isEmpty())
+      assertNull(store.get(open))
+      val kept = KeptSessions.read(dir.resolve("kept.json")).associateBy { it.tabId }
+      assertEquals(setOf(detached, open), kept.keys)
+      assertEquals("the open tab is kept as detached from its window", project.basePath, kept.getValue(open).detachedFrom)
+
+      DetachedSessions.resetUnloading()
+      DetachedSessions.restoreKept()
+      assertTrue(store.get(open)!!.detached)
+      assertEquals(setOf("phantom-t1", "phantom-t2"), DetachedSessions.owned())
+      assertFalse("read once, then gone", Files.exists(dir.resolve("kept.json")))
+    } finally {
+      DetachedSessions.keptFile = null
+      dir.toFile().deleteRecursively()
+    }
   }
 
   fun testAfterUnloadTabDisposalLooksNothingUpAndKillsNothing() {

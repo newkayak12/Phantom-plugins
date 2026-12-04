@@ -40,6 +40,12 @@ fun interface StatuslineListener {
 class HookServer : Disposable {
   val token: String = ByteArray(32).also { SecureRandom().nextBytes(it) }.let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
   private var server: HttpServer? = null
+
+  /** Listeners on the ports of a former run (a restart or plugin update kept its agents): their hooks still go there. */
+  private val adopted = CopyOnWriteArrayList<HttpServer>()
+
+  /** Tokens of a former run, given to agents that a restart or plugin update kept running ([adopt]). */
+  private val adoptedTokens = CopyOnWriteArrayList<String>()
   private var executor: java.util.concurrent.ExecutorService? = null
   private var mcpExecutor: java.util.concurrent.ExecutorService? = null
   val statuslineListeners = CopyOnWriteArrayList<StatuslineListener>()
@@ -53,9 +59,35 @@ class HookServer : Disposable {
     if (server != null) return
     // the usage widget's poller listens from the moment payloads can come in
     serviceIfCreated<dev.phantom.ai.usage.UsagePoller>()?.listenTo(this)
-    val s = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     val pool = threads("Phantom AI hook server")
     val mcpPool = threads("Phantom AI MCP server")
+    executor = pool
+    mcpExecutor = mcpPool
+    server = listen(0)
+  }
+
+  /**
+   * Agents kept running across a restart or a plugin update have the former run's port and token in their environment
+   * and MCP config, which cannot be changed from outside the process: the server listens on that port too (when it is
+   * still free) and accepts that token, so their hooks and MCP calls reach this run.
+   */
+  @Synchronized
+  fun adopt(port: Int, token: String) {
+    ensureStarted()
+    if (token != this.token && token !in adoptedTokens) adoptedTokens += token
+    if (port <= 0 || port == this.port || adopted.any { it.address.port == port }) return
+    runCatching { listen(port) }.onSuccess { adopted += it }
+  }
+
+  /** The ports this server listens on, its own first. */
+  fun ports(): List<Int> = listOf(port) + adopted.map { it.address.port }
+
+  @TestOnly fun accepts(token: String): Boolean = accepted(token)
+
+  private fun listen(port: Int): HttpServer {
+    val pool = executor!!
+    val mcpPool = mcpExecutor!!
+    val s = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
     s.createContext("/") { handle(it) }
     // an MCP tool may block for up to a minute (DbAgentTools' runBlocking, a consent dialog through invokeAndWait): MCP
     // calls run on their own threads, so hooks and the status line never wait behind them
@@ -69,9 +101,7 @@ class HookServer : Disposable {
     }
     s.executor = pool
     s.start()
-    server = s
-    executor = pool
-    mcpExecutor = mcpPool
+    return s
   }
 
   private fun threads(name: String) = Executors.newFixedThreadPool(THREADS) { r -> Thread(r, name).apply { isDaemon = true } }
@@ -115,7 +145,11 @@ class HookServer : Disposable {
     val given = ex.requestHeaders.getFirst(HookEnv.TOKEN_HEADER)
       ?: ex.requestHeaders.getFirst("Authorization")?.takeIf { it.startsWith("Bearer ") }?.removePrefix("Bearer ")?.trim()
       ?: return false
-    return MessageDigest.isEqual(given.toByteArray(StandardCharsets.UTF_8), token.toByteArray(StandardCharsets.UTF_8))
+    return accepted(given)
+  }
+
+  private fun accepted(given: String): Boolean = (listOf(token) + adoptedTokens).any {
+    MessageDigest.isEqual(given.toByteArray(StandardCharsets.UTF_8), it.toByteArray(StandardCharsets.UTF_8))
   }
 
   private fun hook(kind: AgentKind, tabId: String?, body: String) {
@@ -130,6 +164,8 @@ class HookServer : Disposable {
   override fun dispose() {
     server?.stop(0)
     server = null
+    adopted.forEach { it.stop(0) }
+    adopted.clear()
     executor?.shutdownNow()
     executor = null
     mcpExecutor?.shutdownNow()
