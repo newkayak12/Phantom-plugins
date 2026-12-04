@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- 사이드바 도구 창 아이콘(Project, Commit, Git, Terminal, Run, Debug, Gradle, Maven, Database 등)도 고른 아이콘 스타일(Material·Outline·Minimal)로 바뀐다. 설정의 "도구 창 아이콘도 스타일 적용"(기본 켜짐)으로 끌 수 있다. (#289)
+
 ## 0.3.11 (2026-12-04)
 
 - Outline·Minimal 스타일에서 Java·Kotlin 파일과 클래스도 그 스타일의 아이콘으로 바뀌고, 스타일을 바꾸면 프로젝트 뷰·편집기 탭·내비게이션 바가 바로 다시 그려진다. (#286)

@@ -10,6 +10,7 @@ import com.intellij.openapi.components.service
 
 class IconPackState : BaseState() {
   var style by enum(IconStyle.MATERIAL)
+  var restyleToolWindows by property(true)
 }
 
 /** The chosen [IconStyle], for the whole IDE. */
@@ -20,6 +21,12 @@ class IconPackSettings : SimplePersistentStateComponent<IconPackState>(IconPackS
     get() = state.style
     set(value) {
       state.style = value
+    }
+
+  var restyleToolWindows: Boolean
+    get() = state.restyleToolWindows
+    set(value) {
+      state.restyleToolWindows = value
     }
 
   companion object {
