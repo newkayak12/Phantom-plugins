@@ -8,4 +8,11 @@ enum class IconStyle(val directory: String, val messageKey: String) {
   MINIMAL("minimal", "settings.style.minimal");
 
   fun resourcePath(iconName: String): String = "/icons/$directory/$iconName.svg"
+
+  /**
+   * The icon for a Java or Kotlin class kind such as `java-enum`: Phantom's own kind icons under Material. Outline and
+   * Minimal draw no kinds, so classes and the files that show as them take the style's language icon (`java`, `kotlin`).
+   */
+  fun kindResourcePath(kindName: String): String =
+    if (this == MATERIAL) "/icons/phantom/$kindName.svg" else resourcePath(kindName.substringBefore('-'))
 }
