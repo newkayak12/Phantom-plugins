@@ -5,9 +5,11 @@
 #   tools/release.sh [--dry-run] <folder>...
 # 1. Tags <folder>-<version> (version from <folder>/build.gradle.kts on origin/main) and pushes at most three tags per
 #    push, because GitHub starts no workflow runs for a push of more than three tags.
-# 2. Waits for each plugin-release.yml run and reruns a failed one up to three times.
+# 2. Waits for each plugin-release.yml run and reruns a failed one up to three times. A pushed tag without a run after
+#    three minutes is deleted and pushed once more, because GitHub sometimes drops tag push events.
 # 3. Checks that each release holds <tag>.zip.
 # 4. Points the .phantom/marketplace.json entries at the new zips on a new branch and opens a pull request.
+# 5. Waits for that pull request's checks to appear and finish, reruns failed ones up to three times.
 # Needs git, gh and jq; gh reads GH_TOKEN from the environment. --dry-run prints the actions and changes nothing.
 set -euo pipefail
 
@@ -19,7 +21,7 @@ FOLDERS=()
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=true ;;
-    -h|--help) sed -n '4,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '4,14p' "$0"; exit 0 ;;
     -*) echo "unknown option: $arg" >&2; exit 2 ;;
     *) FOLDERS+=("$arg") ;;
   esac
@@ -74,13 +76,24 @@ if $DRY_RUN; then
   done
 else
   # 2. Waits for each run; GitHub may take a moment to list a run after the tag push.
-  for tag in "${TAGS[@]}"; do
-    id=""
-    for _ in $(seq 1 30); do
-      id=$(gh run list -R "$REPO" -w "$WORKFLOW" -b "$tag" -L 1 --json databaseId -q '.[0].databaseId // empty')
+  find_run() {
+    local id=""
+    for _ in $(seq 1 18); do
+      id=$(gh run list -R "$REPO" -w "$WORKFLOW" -b "$1" -L 1 --json databaseId -q '.[0].databaseId // empty')
       [ -n "$id" ] && break
       sleep 10
     done
+    echo "$id"
+  }
+  for tag in "${TAGS[@]}"; do
+    id=$(find_run "$tag")
+    # GitHub sometimes drops a tag push event; deleting and pushing the tag again starts the run.
+    if [ -z "$id" ] && [[ " ${NEW_TAGS[*]} " == *" refs/tags/$tag "* ]]; then
+      echo "$tag: no $WORKFLOW run after 3 minutes; pushing the tag again"
+      push --delete "refs/tags/$tag"
+      push "refs/tags/$tag"
+      id=$(find_run "$tag")
+    fi
     [ -n "$id" ] || { echo "$tag: no $WORKFLOW run found" >&2; exit 1; }
     attempt=0
     until gh run watch "$id" -R "$REPO" --exit-status >/dev/null; do
@@ -126,6 +139,7 @@ list=${list//,/, }
 echo "would update $MARKETPLACE for: $list"
 if $DRY_RUN; then
   echo "+ git worktree add -b $branch <tmp> origin/main; commit; push; gh pr create"
+  echo "would wait for the pull request's checks (up to 10 minutes to appear, $MAX_RERUNS reruns of failures)"
   exit 0
 fi
 tmp=$(mktemp -d)
@@ -138,3 +152,34 @@ echo "+ git push <remote> $branch"
 git -C "$tmp" push --quiet "$(remote)" "$branch"
 gh pr create -R "$REPO" --head "$branch" --base main --title "Marketplace points to $list" \
   --body "Points .phantom/marketplace.json at the released zips of $list. Each release was checked for its <tag>.zip asset by tools/release.sh."
+
+# 5. Pull request checks. "No checks reported" is not a pass: wait up to ten minutes for checks to appear.
+# gh pr checks exits non-zero while checks are pending or failing, and fails when none are reported yet.
+checks() {
+  local out
+  out=$(gh pr checks "$branch" -R "$REPO" --json name,bucket,link 2>/dev/null || true)
+  echo "${out:-[]}"
+}
+for _ in $(seq 1 60); do
+  [ "$(checks | jq length)" -gt 0 ] && break
+  sleep 10
+done
+[ "$(checks | jq length)" -gt 0 ] || { echo "$branch: no checks appeared within 10 minutes" >&2; exit 1; }
+attempt=0
+while :; do
+  while [ "$(checks | jq '[.[] | select(.bucket == "pending")] | length')" -gt 0 ]; do sleep 15; done
+  result=$(checks)
+  if [ "$(jq '[.[] | select(.bucket == "fail" or .bucket == "cancel")] | length' <<<"$result")" -eq 0 ]; then
+    echo "$branch: all checks passed"
+    break
+  fi
+  failed=$(jq -r '.[] | select(.bucket == "fail" or .bucket == "cancel") | .link' <<<"$result" |
+    sed -nE 's#.*/actions/runs/([0-9]+).*#\1#p' | sort -u)
+  attempt=$((attempt + 1))
+  if [ "$attempt" -gt "$MAX_RERUNS" ] || [ -z "$failed" ]; then
+    echo "$branch: checks still fail after $((attempt - 1)) reruns" >&2; exit 1
+  fi
+  echo "$branch: checks failed; rerun $attempt of $MAX_RERUNS"
+  for run_id in $failed; do gh run rerun "$run_id" -R "$REPO" --failed; done
+  sleep 30
+done
