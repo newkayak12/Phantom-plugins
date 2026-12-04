@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- 새 테마 Phantom Midnight, Phantom Dusk, Phantom Paper, Phantom High Contrast Dark와 각 에디터 색 구성이 추가되었다.
+
 ## 0.1.3 (2026-12-04)
 
 - 플러그인 아이콘이 라이트·다크로 나뉜 에디터 창 모양으로 바뀌었다. (#273)
