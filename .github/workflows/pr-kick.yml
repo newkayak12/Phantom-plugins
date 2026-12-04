@@ -1,0 +1,55 @@
+# GitHub sometimes delivers no pull_request event, so a pull request gets no checks at all until it is closed and
+# reopened. This finds such pull requests and does the close and reopen for them.
+name: Kick pull requests without checks
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: pr-kick
+  cancel-in-progress: false
+
+jobs:
+  kick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Reopen pull requests whose head has no pull_request runs
+        env:
+          # Events made with GITHUB_TOKEN start no workflow runs, so a close and reopen done with it alone does not
+          # bring the checks back. PR_KICK_TOKEN (a token allowed to write pull requests) makes the reopen count;
+          # without it the job still finds and logs the pull requests.
+          GH_TOKEN: ${{ secrets.PR_KICK_TOKEN || github.token }}
+          HAS_KICK_TOKEN: ${{ secrets.PR_KICK_TOKEN != '' }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_KICK_TOKEN" != true ]; then
+            echo "::warning::PR_KICK_TOKEN is not set; a reopen made with GITHUB_TOKEN starts no pull_request runs."
+          fi
+          now=$(date -u +%s)
+          gh pr list --state open --limit 100 --json number,isDraft,headRefOid \
+            --jq '.[] | select(.isDraft | not) | "\(.number) \(.headRefOid)"' |
+          while read -r number sha; do
+            runs=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$sha&event=pull_request&per_page=1" --jq '.total_count')
+            if [ "$runs" -gt 0 ]; then
+              continue
+            fi
+            # The committer date is when the head commit was made or rebased, the closest public stand-in for the push.
+            pushed=$(gh api "repos/$GH_REPO/commits/$sha" --jq '.commit.committer.date')
+            age=$(( now - $(date -u -d "$pushed" +%s) ))
+            if [ "$age" -lt 300 ]; then
+              echo "#$number $sha: no runs yet, head is ${age}s old; waiting"
+              continue
+            fi
+            echo "#$number $sha: no pull_request runs ${age}s after the head commit; closing and reopening"
+            gh pr close "$number"
+            gh pr reopen "$number"
+          done
