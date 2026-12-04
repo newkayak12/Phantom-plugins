@@ -3,8 +3,8 @@
 """Draws the Outline and Minimal icon styles, one icon and its _dark variant per Material icon name.
 
 Outline draws a line pictogram per kind (folders: an outline folder with the pictogram as a corner badge); Minimal a
-rounded square with a short label. The pictograms and the label font are drawn here; from each Material icon only its
-main color is read, so a kind keeps its color across styles. Also draws the tool window stripe icons in all three styles (icons/toolwindows/<style>/). Run from the plugin folder: python3 -I tools/generate-style-icons.py
+rounded square with a label of at most two letters. The pictograms and the label font are drawn here; from each
+Material icon only its main color is read, so a kind keeps its color across styles. Also draws the tool window stripe icons in all three styles (icons/toolwindows/<style>/). Run from the plugin folder: python3 -I tools/generate-style-icons.py
 """
 import colorsys
 import os
@@ -56,27 +56,28 @@ GLYPHS = {
     "#": "M1.4 1.6L0.9 6.4M3.1 1.6L2.6 6.4M0.1 3.2H3.9M0.1 4.8H3.9",
 }
 
-# Short labels for the common kinds; others are abbreviated from the icon name.
+# Short labels for the common kinds, two letters at most so they stay legible at 16 px; others are abbreviated
+# from the icon name.
 LABELS = {
-    "kotlin": "kt", "java": "jv", "json": "jsn", "javascript": "js", "typescript": "ts", "react": "jsx",
-    "react_ts": "tsx", "python": "py", "go": "go", "rust": "rs", "ruby": "rb", "php": "php", "c": "c", "cpp": "c++",
-    "h": "h", "hpp": "h++", "csharp": "c#", "fsharp": "f#", "swift": "sw", "scala": "sc", "groovy": "gy",
-    "gradle": "gr", "maven": "mvn", "xml": "xml", "html": "htm", "css": "css", "sass": "sas", "less": "les",
-    "markdown": "md", "readme": "i", "yaml": "yml", "toml": "tml", "console": "sh", "powershell": "ps",
-    "database": "sql", "docker": "dk", "git": "git", "svg": "svg", "image": "img", "pdf": "pdf", "zip": "zip",
-    "document": "txt", "settings": "cfg", "tune": "env", "lock": "lck", "log": "log", "http": "api", "vue": "vue",
-    "svelte": "sv", "angular": "ng", "dart": "dt", "lua": "lua", "perl": "pl", "r": "r", "haskell": "hs",
-    "elixir": "ex", "erlang": "erl", "clojure": "clj", "julia": "jl", "kotlin_kts": "kts", "nodejs": "npm",
-    "npm": "npm", "yarn": "yrn", "proto": "pb", "graphql": "gql", "terraform": "tf", "certificate": "crt",
-    "key": "key", "font": "ttf", "audio": "mp3", "video": "mp4", "table": "csv", "license": "lic", "changelog": "chg",
-    "test-js": "tst", "test-ts": "tst", "test-jsx": "tst", "jar": "jar", "properties": "prp", "word": "doc",
-    "excel": "xls", "powerpoint": "ppt", "zig": "zig", "nim": "nim", "ocaml": "ml", "objective-c": "m", "assembly": "asm",
-    "makefile": "mk", "cmake": "cmk", "jupyter": "nb", "kubernetes": "k8s", "nginx": "ngx", "editorconfig": "ec",
-    "eslint": "es", "prettier": "pr", "babel": "bbl", "webpack": "wp", "vite": "vit", "jest": "jst",
-    "folder-src": "src", "folder-test": "tst", "folder-resource": "res", "folder-packages": "mod", "folder-git": "git",
-    "folder-github": "gh", "folder-idea": "ij", "folder-node": "npm", "folder-docs": "doc", "folder-dist": "out",
-    "folder-config": "cfg", "folder-images": "img", "folder-lib": "lib", "folder-scripts": "sh", "folder-gradle": "gr",
-    "folder-docker": "dk", "folder-kubernetes": "k8s", "folder-include": "inc", "folder-log": "log",
+    "kotlin": "kt", "java": "jv", "json": "jn", "javascript": "js", "typescript": "ts", "react": "jx",
+    "react_ts": "tx", "python": "py", "go": "go", "rust": "rs", "ruby": "rb", "php": "ph", "c": "c", "cpp": "c+",
+    "h": "h", "hpp": "h+", "csharp": "c#", "fsharp": "f#", "swift": "sw", "scala": "sc", "groovy": "gy",
+    "gradle": "gr", "maven": "mv", "xml": "xm", "html": "ht", "css": "cs", "sass": "sa", "less": "ls",
+    "markdown": "md", "readme": "i", "yaml": "ym", "toml": "tm", "console": "sh", "powershell": "ps",
+    "database": "db", "docker": "dk", "git": "gt", "svg": "sv", "image": "im", "pdf": "pd", "zip": "zp",
+    "document": "tx", "settings": "cf", "tune": "en", "lock": "lk", "log": "lg", "http": "ap", "vue": "vu",
+    "svelte": "sl", "angular": "ng", "dart": "dt", "lua": "lu", "perl": "pl", "r": "r", "haskell": "hs",
+    "elixir": "ex", "erlang": "er", "clojure": "cj", "julia": "jl", "kotlin_kts": "ks", "nodejs": "nd", "npm": "np",
+    "yarn": "yn", "proto": "pb", "graphql": "gq", "terraform": "tf", "certificate": "ct", "key": "ky", "font": "ft",
+    "audio": "au", "video": "vd", "table": "cv", "license": "li", "changelog": "ch", "test-js": "te",
+    "test-ts": "te", "test-jsx": "te", "jar": "jr", "properties": "pp", "word": "dc", "excel": "xl",
+    "powerpoint": "pt", "zig": "zg", "nim": "nm", "ocaml": "ml", "objective-c": "m", "assembly": "as",
+    "makefile": "mk", "cmake": "cm", "jupyter": "nb", "kubernetes": "k8", "nginx": "nx", "editorconfig": "ec",
+    "eslint": "es", "prettier": "pr", "babel": "bb", "webpack": "wp", "vite": "vi", "jest": "jt",
+    "folder-src": "sr", "folder-test": "te", "folder-resource": "re", "folder-packages": "pk", "folder-git": "gt",
+    "folder-github": "gh", "folder-idea": "ij", "folder-node": "np", "folder-docs": "dc", "folder-dist": "ot",
+    "folder-config": "cf", "folder-images": "im", "folder-lib": "lb", "folder-scripts": "sh", "folder-gradle": "gr",
+    "folder-docker": "dk", "folder-kubernetes": "k8", "folder-include": "in", "folder-log": "lg",
 }
 NO_LABEL = {"file", "folder", "folder-root"}
 
@@ -86,14 +87,14 @@ def label(name):
     if base in NO_LABEL:
         return ""
     if base in LABELS:
-        return LABELS[base][:3]
+        return LABELS[base][:2]
     word = re.sub(r"^folder-", "", base)
     word = re.sub(r"[^a-z0-9]", "", word.lower())
-    if len(word) <= 3:
+    if len(word) <= 2:
         return word
-    # first letter, then consonants: "typescript" -> "tys" is unreadable, "tsc" less so
+    # first letter, then the next consonant: "typescript" -> "tp" reads better than "ty"
     rest = [ch for ch in word[1:] if ch not in "aeiou"]
-    return (word[0] + "".join(rest))[:3] if len(rest) >= 2 else word[:3]
+    return word[0] + rest[0] if rest else word[:2]
 
 
 def hex_rgb(h):
@@ -213,6 +214,12 @@ PICTOGRAMS = {
     "pen": ("M3 13Q4.5 4.5 13 3", "M1.75 11.75H4.25V14.25H1.75ZM11.75 1.75H14.25V4.25H11.75Z", ""),
     "sliders": ("M2 4.5H14M2 11.5H14", "", "M3.75 4.5A1.75 1.75 0 1 0 7.25 4.5A1.75 1.75 0 1 0 3.75 4.5"
                 "M8.75 11.5A1.75 1.75 0 1 0 12.25 11.5A1.75 1.75 0 1 0 8.75 11.5"),
+    "js": ("M3.25 2H12.75Q14 2 14 3.25V12.75Q14 14 12.75 14H3.25Q2 14 2 12.75V3.25Q2 2 3.25 2Z",
+           "M9.5 5.5V10Q9.5 11.75 7.75 11.75Q6.5 11.75 5.75 10.75", ""),
+    "python": ("M11 2.75Q11 1.75 9.5 1.75H6.5Q5 1.75 5 3.25V5.5Q5 7.5 7 7.5H9Q11 7.5 11 9.5V12.75Q11 14.25 9.5 14.25H6.5"
+               "Q5 14.25 5 13.25", "", "M7 4A0.75 0.75 0 1 0 8.5 4A0.75 0.75 0 1 0 7 4"),
+    "go": ("M6.25 8A3.75 3.75 0 1 0 13.75 8A3.75 3.75 0 1 0 6.25 8", "M1.75 5.5H4.5M1 8H4M1.75 10.5H4.5", ""),
+    "rust": ("M8 1.75L13.5 4.9V11.1L8 14.25L2.5 11.1V4.9Z", "M5.75 8A2.25 2.25 0 1 0 10.25 8A2.25 2.25 0 1 0 5.75 8", ""),
     "home": ("M2.25 7.75L8 2.5L13.75 7.75M3.75 6.5V13.75H12.25V6.5", "M6.75 13.75V10H9.25V13.75", ""),
     "export": ("M8 2.25V10.25M4.75 7L8 10.25L11.25 7", "M2.5 13.75H13.5", ""),
 }
@@ -252,6 +259,10 @@ PICTOGRAM_RULES = [
     (r"env|tune|yaml|yml|toml|properties|ini|dotenv|editorconfig", "sliders"),
     (r"config|settings|lint|prettier|tool|admin|ci$|ci-", "gear"),
     (r"^folder-(src|source|app|core)$", "code"),
+    (r"^(javascript|javascript-map|folder-javascript)$", "js"),
+    (r"^(python|python-misc|folder-python)$", "python"),
+    (r"^(go|go-mod|folder-go)$", "go"),
+    (r"^(rust|folder-rust)$", "rust"),
 ]
 
 
@@ -301,10 +312,10 @@ def minimal(name, color, dark):
     lab = label(name)
     if name.startswith("folder"):
         body = f'<path d="M1 3Q1 2 2 2H6L7.5 3.5H14Q15 3.5 15 4.5V13Q15 14 14 14H2Q1 14 1 13Z" fill="{fill}"/>'
-        body += text(lab, 8, 9, 12.5, 6, ink, 1.6 if len(lab) <= 2 else 1.35)
+        body += text(lab, 8, 9, 12, 6, ink, 1.6)
     else:
         body = f'<rect x="1" y="1" width="14" height="14" rx="3" fill="{fill}"/>'
-        body += text(lab, 8, 8.2, 14.5, 7.5, ink, 1.7 if len(lab) <= 2 else 1.3)
+        body += text(lab, 8, 8.2, 12, 7.5, ink, 1.7)
     return svg(body)
 
 
@@ -336,6 +347,70 @@ TOOL_WINDOW_PICTOGRAMS = {
                      "M12 11.25V6Q12 4 10 4H7.5M9 2.5L7.5 4L9 5.5", ""),
     "maven": ("M2.25 13V3.75L8 9.5L13.75 3.75V13", "M8 11.5V13", ""),
 }
+
+
+def circle(cx, cy, r):
+    return f"M{cx - r:g} {cy:g}A{r:g} {r:g} 0 1 0 {cx + r:g} {cy:g}A{r:g} {r:g} 0 1 0 {cx - r:g} {cy:g}Z"
+
+
+def rounded(x, y, w, h, r):
+    return (f"M{x + r:g} {y:g}H{x + w - r:g}Q{x + w:g} {y:g} {x + w:g} {y + r:g}V{y + h - r:g}Q{x + w:g} {y + h:g} {x + w - r:g} {y + h:g}"
+            f"H{x + r:g}Q{x:g} {y + h:g} {x:g} {y + h - r:g}V{y + r:g}Q{x:g} {y:g} {x + r:g} {y:g}Z")
+
+
+# Material tool window icons are filled two-tone shapes, unlike the platform's line icons, so the style is visible
+# in the stripe at a glance. Each part: (path, tone, stroke width or 0 for a fill); tones are the kind's color, a
+# lighter and a darker shade of it, and white.
+MATERIAL_TOOL_WINDOWS = {
+    "project": [("M1 3.5Q1 2.5 2 2.5H6L7.5 4H14Q15 4 15 5V12.5Q15 13.5 14 13.5H2Q1 13.5 1 12.5Z", "dark", 0),
+                (rounded(1, 5.5, 14, 8, 1), "main", 0)],
+    "commit": [("M1 7H15V9H1Z", "dark", 0), (circle(8, 8, 4.5) + circle(8, 8, 2), "main", 0)],
+    "branch": [("M4.5 4V12M11.5 5.5Q11.5 9.5 5 11", "dark", 2),
+               (circle(4.5, 3.5, 2) + circle(4.5, 12.5, 2) + circle(11.5, 4, 2), "main", 0)],
+    "notifications": [(circle(8, 13.25, 1.75), "dark", 0), ("M8 1.5Q12.5 1.5 12.5 6.5V10L14 12H2L3.5 10V6.5Q3.5 1.5 8 1.5Z", "main", 0)],
+    "problems": [("M8 1.25Q8.9 1.25 9.4 2.1L14.8 12.4Q15.4 14 13.6 14H2.4Q0.6 14 1.2 12.4L6.6 2.1Q7.1 1.25 8 1.25Z", "main", 0),
+                 ("M7.1 5.5H8.9L8.6 9.5H7.4Z" + circle(8, 11.5, 1), "white", 0)],
+    "structure": [("M3 5.5V12.75H6M3 7.75H6", "dark", 1.5), (rounded(1, 1.5, 7, 4, 1), "main", 0),
+                  (rounded(6, 6, 9, 3.5, 1) + rounded(6, 11, 9, 3.5, 1), "light", 0)],
+    "bookmarks": [("M3.5 2.5Q3.5 1 5 1H11Q12.5 1 12.5 2.5V15L8 11.5L3.5 15Z", "main", 0), ("M6 4H10", "white", 1.5)],
+    "todo": [(rounded(1, 1, 14, 14, 3), "main", 0), ("M4.5 8.25L7 10.75L11.75 5.5", "white", 2)],
+    "run": [("M4 2.6Q4 1.3 5.2 2L13.6 7Q14.6 8 13.6 9L5.2 14Q4 14.7 4 13.4Z", "main", 0)],
+    "debug": [("M1.5 8.5H4M12 8.5H14.5M2 13L4.5 11.5M14 13L11.5 11.5M2.5 4.5L4.5 6M13.5 4.5L11.5 6", "dark", 1.5),
+              ("M5.5 4.5Q5.5 2 8 2Q10.5 2 10.5 4.5Z", "dark", 0),
+              ("M4 7Q4 5 6 5H10Q12 5 12 7V10.5Q12 15 8 15Q4 15 4 10.5Z", "main", 0), ("M8 6.75V13.25", "white", 1.25)],
+    "services": [(rounded(1, 1.5, 14, 5.5, 1.5), "main", 0), (rounded(1, 9, 14, 5.5, 1.5), "dark", 0),
+                 (circle(4, 4.25, 1) + circle(4, 11.75, 1), "white", 0), ("M7 4.25H12M7 11.75H12", "white", 1.5)],
+    "build": [("M2.25 13.75L8.5 7.5", "dark", 2.5), ("M6 4.5L9 1.5L14.5 7L11.5 10Z", "main", 0)],
+    "find": [(circle(6.5, 6.5, 4), "light", 0), (circle(6.5, 6.5, 4), "main", 2), ("M10 10L14 14", "main", 3)],
+    "hierarchy": [("M8 5V8M3.5 8H12.5M3.5 8V11M12.5 8V11", "dark", 1.5), (rounded(5.5, 1, 5, 4, 1), "main", 0),
+                  (rounded(1, 11, 5, 4, 1) + rounded(10, 11, 5, 4, 1), "light", 0)],
+    "messages": [("M2.5 1.5H13.5Q15 1.5 15 3V10Q15 11.5 13.5 11.5H7L3.5 14.5V11.5H2.5Q1 11.5 1 10V3Q1 1.5 2.5 1.5Z", "main", 0),
+                 ("M4.5 5H11.5M4.5 8H9", "white", 1.5)],
+    "package": [("M8 1L15 4.5L8 8L1 4.5Z", "light", 0), ("M1 4.5L8 8V15L1 11.5Z", "main", 0), ("M15 4.5L8 8V15L15 11.5Z", "dark", 0)],
+    "more": [(circle(2.5, 8, 1.75) + circle(8, 8, 1.75) + circle(13.5, 8, 1.75), "main", 0)],
+    "terminal": [(rounded(1, 2, 14, 12, 2), "main", 0), ("M4 6L6.5 8.25L4 10.5M8 10.5H12", "white", 1.6)],
+    "pullRequests": [("M4 4.5V11.5M12 11.5V6.5Q12 4 9.5 4H8", "dark", 2), ("M9 1.5V6.5L6 4Z", "main", 0),
+                     (circle(4, 3.5, 2) + circle(4, 12.5, 2) + circle(12, 12.5, 2), "main", 0)],
+    "blocks": [(rounded(1, 8.5, 6.5, 6.5, 1), "main", 0), (rounded(8.5, 8.5, 6.5, 6.5, 1), "dark", 0),
+               (rounded(4.75, 1, 6.5, 6.5, 1), "light", 0)],
+    "maven": [(rounded(1, 1, 14, 14, 3), "main", 0), ("M4.25 11.5V4.75L8 9L11.75 4.75V11.5", "white", 1.8)],
+    "database": [("M2 3.5V12.5Q2 14.75 8 14.75Q14 14.75 14 12.5V3.5Z", "main", 0),
+                 ("M2 3.5A6 2.25 0 1 0 14 3.5A6 2.25 0 1 0 2 3.5Z", "light", 0), ("M2 8.25Q2 10.5 8 10.5Q14 10.5 14 8.25", "dark", 1.2)],
+}
+
+
+def material_tool_window(key, color, dark):
+    main = shade(color, 0.04) if dark else shade(color, -0.04)
+    tones = {"main": main, "light": shade(main, 0.18), "dark": shade(main, -0.16), "white": "#FFFFFF"}
+    parts = []
+    for d, tone, width in MATERIAL_TOOL_WINDOWS[key]:
+        if width:
+            parts.append(strokes(d, tones[tone], width))
+        else:
+            parts.append(f'<path d="{d}" fill="{tones[tone]}" fill-rule="evenodd"/>')
+    return "".join(parts)
+
+
 TOOL_WINDOW_ICONS = {
     "/expui/toolwindows/project.svg": ("project", "project", "#42A5F5"),
     "/expui/toolwindows/commit.svg": ("commit", "commit", "#66BB6A"),
@@ -367,13 +442,12 @@ def tool_window_svg(body, size):
 
 
 def tool_window(key, color, style, dark):
-    """Material: the pictogram in its color; Outline: theme strokes with a colored accent; Minimal: a colored tile."""
+    """Material: a filled two-tone shape in its color; Outline: theme strokes with a colored accent; Minimal: a colored tile."""
     lines, accents, fills = {**PICTOGRAMS, **TOOL_WINDOW_PICTOGRAMS}[key]
     fg = "#CED0D6" if dark else "#6C707E"
     accent = readable(shade(color, 0.08 if dark else 0), dark)
     if style == "material":
-        main = readable(shade(color, 0.04 if dark else -0.08), dark)
-        return strokes(lines, main, 1.5) + strokes(accents, accent, 1.5) + (f'<path d="{fills}" fill="{accent}"/>' if fills else "")
+        return material_tool_window(key, color, dark)
     if style == "outline":
         return strokes(lines, fg, 1.5) + strokes(accents, accent, 1.5) + (f'<path d="{fills}" fill="{accent}"/>' if fills else "")
     tile = shade(color, -0.06, 0.9) if dark else color
