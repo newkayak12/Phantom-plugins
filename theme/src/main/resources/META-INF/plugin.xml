@@ -5,7 +5,8 @@
   <category>User Interface</category>
   <description><![CDATA[
   Phantom Dark and Phantom Light, the default look of Phantom: charcoal panels on a near-black frame with the
-  app icon's amber for selections, tabs, the caret and focus, and a warmer editor palette. Colors only; nothing runs.
+  app icon's amber for selections, tabs, the caret and focus, and a warmer editor palette. Also Phantom Midnight, Phantom Dusk, Phantom Paper and Phantom High Contrast Dark, each with its
+  own editor color scheme. Colors only; nothing runs.
   ]]></description>
 
   <dependencies>
@@ -16,5 +17,13 @@
     <bundledColorScheme id="Phantom Dark" path="/themes/PhantomDarkScheme.xml"/>
     <themeProvider id="Phantom Dark" path="/themes/PhantomDark.theme.json" targetUi="islands"/>
     <themeProvider id="Phantom Light" path="/themes/PhantomLight.theme.json" targetUi="islands"/>
+    <bundledColorScheme id="Phantom Midnight" path="/themes/PhantomMidnightScheme.xml"/>
+    <themeProvider id="Phantom Midnight" path="/themes/PhantomMidnight.theme.json" targetUi="islands"/>
+    <bundledColorScheme id="Phantom Dusk" path="/themes/PhantomDuskScheme.xml"/>
+    <themeProvider id="Phantom Dusk" path="/themes/PhantomDusk.theme.json" targetUi="islands"/>
+    <bundledColorScheme id="Phantom Paper" path="/themes/PhantomPaperScheme.xml"/>
+    <themeProvider id="Phantom Paper" path="/themes/PhantomPaper.theme.json" targetUi="islands"/>
+    <bundledColorScheme id="Phantom High Contrast Dark" path="/themes/PhantomHighContrastDarkScheme.xml"/>
+    <themeProvider id="Phantom High Contrast Dark" path="/themes/PhantomHighContrastDark.theme.json" targetUi="islands"/>
   </extensions>
 </idea-plugin>
