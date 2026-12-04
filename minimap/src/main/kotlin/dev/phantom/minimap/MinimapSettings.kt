@@ -129,7 +129,8 @@ class MinimapConfigurable : BoundConfigurable(MinimapBundle.message("settings.ti
 
       group(MinimapBundle.message("settings.group.viewport")) {
         row(MinimapBundle.message("settings.viewportColor")) {
-          cell(ColorPanel()).bind(
+          val colorPanel = ColorPanel()
+          cell(colorPanel).bind(
             { it.selectedColor },
             { panel, color -> panel.selectedColor = color },
             MutableProperty(
@@ -137,6 +138,8 @@ class MinimapConfigurable : BoundConfigurable(MinimapBundle.message("settings.ti
               { state.viewportColor = it?.let { color -> "#" + ColorUtil.toHex(color) } ?: "" },
             ),
           ).comment(MinimapBundle.message("settings.viewportColor.comment"))
+          // ColorPanel has no way to clear a chosen color, so going back to the scheme's text color needs its own link.
+          link(MinimapBundle.message("settings.viewportColor.reset")) { colorPanel.selectedColor = null }
         }
         row(MinimapBundle.message("settings.viewportOpacity")) { spinner(0..100).bindIntValue(state::viewportOpacity) }
         row { checkBox(MinimapBundle.message("settings.viewportOnHover")).bindSelected(state::viewportOnHover) }

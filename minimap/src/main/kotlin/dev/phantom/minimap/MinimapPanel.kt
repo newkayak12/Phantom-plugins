@@ -24,6 +24,9 @@ import com.intellij.openapi.editor.ex.MarkupModelEx
 import com.intellij.openapi.editor.ex.RangeHighlighterEx
 import com.intellij.openapi.editor.impl.DocumentMarkupModel
 import com.intellij.openapi.editor.impl.event.MarkupModelListener
+import com.intellij.openapi.vcs.ex.LineStatusTracker
+import com.intellij.openapi.vcs.ex.LineStatusTrackerI
+import com.intellij.openapi.vcs.ex.LineStatusTrackerListener
 import com.intellij.openapi.vcs.ex.Range
 import com.intellij.openapi.vcs.impl.LineStatusTrackerManager
 import com.intellij.util.Alarm
@@ -45,6 +48,7 @@ import javax.swing.JComponent
 class MinimapPanel(private val editor: EditorEx, private val settings: MinimapState) : JComponent(), Disposable {
   private val imageWidth = settings.width.coerceIn(MIN_WIDTH, MAX_WIDTH)
   private val alarm = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
+  private val vcsAlarm = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
   private var image: BufferedImage? = null
   private var starts = IntArray(0)
   private var markers = IntArray(0)
@@ -56,6 +60,15 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
   private var hovered = false
   private var vcsRanges = IntArray(0)
   private var vcsColors = emptyArray<Color>()
+
+  @Volatile
+  private var tracker: LineStatusTrackerI<*>? = null
+
+  // A commit, rollback or base revision load changes the tracker's ranges without any document or markup event.
+  private val trackerListener = object : LineStatusTrackerListener {
+    override fun onBecomingValid() = scheduleVcs()
+    override fun onRangesChanged() = scheduleVcs()
+  }
   private val resizeListener = object : ComponentAdapter() {
     override fun componentResized(e: ComponentEvent) {
       updateVisibility()
@@ -95,6 +108,18 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
       ?.addMarkupModelListener(this, markerListener)
     ApplicationManager.getApplication().messageBus.connect(this)
       .subscribe(EditorColorsManager.TOPIC, EditorColorsListener { invalidateAll() })
+    editor.project?.let { project ->
+      watchTracker(LineStatusTrackerManager.getInstance(project).getLineStatusTracker(editor.document))
+      project.messageBus.connect(this).subscribe(LineStatusTrackerManager.TOPIC, object : LineStatusTrackerManager.Listener {
+        override fun onTrackerAdded(tracker: LineStatusTracker<*>) {
+          if (tracker.document == editor.document) watchTracker(tracker)
+        }
+
+        override fun onTrackerRemoved(tracker: LineStatusTracker<*>) {
+          if (tracker === this@MinimapPanel.tracker) watchTracker(null)
+        }
+      })
+    }
 
     val mouse = object : MouseAdapter() {
       override fun mousePressed(e: MouseEvent) {
@@ -136,6 +161,27 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     }
     return show
   }
+
+  /** Follows [newTracker]'s range changes instead of the previous tracker's. */
+  internal fun watchTracker(newTracker: LineStatusTrackerI<*>?) {
+    tracker?.removeListener(trackerListener)
+    tracker = newTracker
+    newTracker?.addListener(trackerListener)
+    scheduleVcs()
+  }
+
+  /** Debounces VCS mark updates; they are cheap, so they run without redrawing the picture. */
+  private fun scheduleVcs() {
+    vcsAlarm.cancelAllRequests()
+    vcsAlarm.addRequest({
+      if (!editor.isDisposed) {
+        collectVcsChanges()
+        repaint()
+      }
+    }, DEBOUNCE_MS)
+  }
+
+  internal val vcsMarkCount: Int get() = vcsColors.size
 
   private fun invalidateAll() {
     full = true
@@ -242,14 +288,9 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
   }
 
   private fun collectVcsChanges() {
-    val project = editor.project
     val rows = ArrayList<Int>()
     val colors = ArrayList<Color>()
-    val tracker = if (settings.markVcsChanges && project != null) {
-      LineStatusTrackerManager.getInstance(project).getLineStatusTracker(editor.document)
-    } else {
-      null
-    }
+    val tracker = if (settings.markVcsChanges) tracker else null
     for (range in tracker?.getRanges().orEmpty()) {
       val key = when (range.type) {
         Range.INSERTED -> EditorColors.ADDED_LINES_COLOR
@@ -323,6 +364,8 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
   }
 
   override fun dispose() {
+    tracker?.removeListener(trackerListener)
+    tracker = null
     editor.component.removeComponentListener(resizeListener)
     image = null
   }
