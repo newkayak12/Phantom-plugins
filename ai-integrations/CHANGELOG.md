@@ -1,2 +1,3 @@
-=======
-mcp__plugin_context-mode_context-mode__ctx_search({queries:["/tmp/ko-bundles/ai-integrations/CHANGELOG.md"], source:"sul"}) searches the whole output (10364 B). Or run: node '/Users/sanghyeonkim/.claude/plugins/cache/context-mode/context-mode/2.2.3/search.mjs' sul '/tmp/ko-bundles/ai-integrations/CHANGELOG.md' '/Users/sanghyeonkim/orca/workspaces/Phantom-plugins-newkayak12/chore-improve'
+- GitHub 토큰 조회와 에이전트 데이터베이스 도구가 취소 요청에 응답한다. (#167)
+## 0.4.1 (2026-11-22)
+mcp__plugin_context-mode_context-mode__ctx_search({queries:["git -C /tmp/ko-bundles show origin/main:ai-integrations/CHANGELOG.md"], source:"sum"}) searches the whole output (10193 B). Or run: node '/Users/sanghyeonkim/.claude/plugins/cache/context-mode/context-mode/2.2.3/search.mjs' sum 'git -C /tmp/ko-bundles show origin/main:ai-integrations/CHANGELOG.md' '/Users/sanghyeonkim/orca/workspaces/Phantom-plugins-newkayak12/chore-improve'
