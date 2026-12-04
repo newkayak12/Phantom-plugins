@@ -90,10 +90,10 @@ class WelcomeScreenLeftPanel(private val project: Project) : ProjectViewPane(pro
       border = JBUI.Borders.empty()
     }
 
-    // phantom-idea: Phantom Workspaces' list (ProjectsList) instead of the recent projects tree: open and recent projects
-    // grouped by repository with their worktrees, a click switches to an open project or opens one as a tab
+    // phantom-idea: Phantom Workspaces' tree (ProjectsList) instead of the recent projects tree: open and recent projects
+    // with the worktrees of their repositories, a double-click switches to an open project or opens one as a tab
     val projectsList = ProjectsList(project, this)
-    setupDragAndDrop(projectsList.list)
+    setupDragAndDrop(projectsList.tree)
 
     val topPanel = JBPanel<JBPanel<*>>().apply {
       layout = BoxLayout(this, BoxLayout.Y_AXIS)
@@ -104,7 +104,7 @@ class WelcomeScreenLeftPanel(private val project: Project) : ProjectViewPane(pro
     topPanel.add(separator())
 
     mainPanel.add(topPanel, BorderLayout.NORTH)
-    mainPanel.add(createScrollPane(projectsList.list, VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER),
+    mainPanel.add(createScrollPane(projectsList.tree, VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER),
                   BorderLayout.CENTER)
 
     return mainPanel

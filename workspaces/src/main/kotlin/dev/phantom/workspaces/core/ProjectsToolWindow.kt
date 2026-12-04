@@ -14,7 +14,6 @@ import com.intellij.ui.components.JBPanel
 import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
 import javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER
-import javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED
 
 /** The Projects and Files tool window: the open and recent projects by repository ([ProjectsList]), beside Project. */
 class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
@@ -24,14 +23,7 @@ class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
 
   override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
     val list = ProjectsList(project, toolWindow.disposable)
-    val panel = JBPanel<JBPanel<*>>(BorderLayout()).apply {
-      border = JBUI.Borders.empty()
-      add(JBPanel<JBPanel<*>>(BorderLayout()).apply {
-        border = JBUI.Borders.empty(4, 8)
-        add(list.searchField, BorderLayout.CENTER)
-      }, BorderLayout.NORTH)
-      add(ScrollPaneFactory.createScrollPane(list.list, VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER), BorderLayout.CENTER)
-    }
+    val panel = ProjectsToolWindow.panel(list)
     val content = toolWindow.contentManager.factory.createContent(panel, null, false)
     content.preferredFocusableComponent = list.searchField.textEditor
     content.putUserData(ProjectsList.CONTENT_KEY, list)
@@ -54,6 +46,17 @@ class ProjectsToolWindowFactory : ToolWindowFactory, DumbAware {
 
 internal object ProjectsToolWindow {
   const val ID: String = "Projects and Files"
+
+  /** The tool window's content: [list]'s search field above its tree. */
+  fun panel(list: ProjectsList): JBPanel<*> = JBPanel<JBPanel<*>>(BorderLayout()).apply {
+    border = JBUI.Borders.empty()
+    add(JBPanel<JBPanel<*>>(BorderLayout()).apply {
+      border = JBUI.Borders.empty(4, 8)
+      add(list.searchField, BorderLayout.CENTER)
+    }, BorderLayout.NORTH)
+    add(ScrollPaneFactory.createScrollPane(list.tree, true).apply { horizontalScrollBarPolicy = HORIZONTAL_SCROLLBAR_NEVER }, BorderLayout.CENTER)
+  }
+
   private val SHOWN = Key.create<Boolean>("phantom.workspaces.projectsToolWindowShown")
 
   /**
