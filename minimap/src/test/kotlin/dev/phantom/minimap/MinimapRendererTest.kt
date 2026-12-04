@@ -6,10 +6,16 @@ import org.junit.Test
 
 class MinimapRendererTest {
   private val red = 0xFF0000
+  private val blue = 0x0000FF
   private val pixel = 0xC0FF0000.toInt()
 
   private fun render(text: String, starts: IntArray, width: Int = 10) =
-    MinimapRenderer.newImage(width, starts.size).also { MinimapRenderer.render(it, text, starts, 0, starts.size) { red } }
+    render(text, starts, MinimapScale(MinimapRenderer.pixelsPerRow(starts.size)), width)
+
+  private fun render(text: String, starts: IntArray, scale: MinimapScale, width: Int = 10) =
+    MinimapRenderer.newImage(width, starts.size, scale.pixelsPerRow).also {
+      MinimapRenderer.render(it, text, starts, 0, starts.size, scale) { offset -> if (text[offset] == 'q') blue else red }
+    }
 
   @Test
   fun `characters become pixels and whitespace stays empty`() {
@@ -46,5 +52,30 @@ class MinimapRendererTest {
   fun `tall files get one pixel per row`() {
     assertEquals(2, MinimapRenderer.pixelsPerRow(100))
     assertEquals(1, MinimapRenderer.pixelsPerRow(20_000))
+    assertEquals(3, MinimapRenderer.pixelsPerRow(100, 3))
+    assertEquals(2, MinimapRenderer.pixelsPerRow(3000, 3))
+  }
+
+  @Test
+  fun `columns and lines take the configured number of pixels`() {
+    val image = render("aq", intArrayOf(0), MinimapScale(3, 2))
+    assertEquals(3, image.height)
+    assertEquals(pixel, image.getRGB(1, 2))
+    assertEquals(0xC00000FF.toInt(), image.getRGB(2, 0))
+    assertEquals(0xC00000FF.toInt(), image.getRGB(3, 2))
+    assertEquals(0, image.getRGB(4, 0))
+  }
+
+  @Test
+  fun `blocks draw each word as one bar in the color of its first character`() {
+    val image = render("aa qa", intArrayOf(0), MinimapScale(2, 1, RenderStyle.BLOCKS))
+    val redBar = 0x90FF0000.toInt()
+    val blueBar = 0x900000FF.toInt()
+    assertEquals(redBar, image.getRGB(0, 0))
+    assertEquals(redBar, image.getRGB(1, 0))
+    assertEquals(0, image.getRGB(2, 0))
+    assertEquals(blueBar, image.getRGB(3, 0))
+    assertEquals(blueBar, image.getRGB(4, 0))
+    assertEquals(0, image.getRGB(0, 1))
   }
 }

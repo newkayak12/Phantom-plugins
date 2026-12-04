@@ -9,5 +9,7 @@ version = "0.1.0"
 dependencies {
   intellijPlatform {
     testFramework(TestFrameworkType.Platform, providers.gradleProperty("platformTestBuild"))
+    // LineStatusTrackerManager, for the VCS change marks
+    bundledModule("intellij.platform.vcs.impl")
   }
 }

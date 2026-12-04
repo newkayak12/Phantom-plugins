@@ -1294,6 +1294,7 @@
     <ID>LongMethod:MermaidSpacingBuilder.kt:MermaidSpacingBuilder$private fun SpacingBuilder.addCustomizableRules: SpacingBuilder</ID>
     <ID>LongMethod:MermaidSpacingBuilder.kt:MermaidSpacingBuilder$private fun SpacingBuilder.addForceOneSpaceBetweenWordsRule: SpacingBuilder</ID>
     <ID>LongMethod:MetadataStorageImpl.kt:MetadataStorageImpl$override fun initializeMetadata</ID>
+    <ID>LongMethod:MinimapSettings.kt:MinimapConfigurable$override fun createPanel: DialogPanel</ID>
     <ID>LongMethod:NetworkntValidationService.kt:NetworkntValidationService$fun validateForAnnotation: Map&lt;PsiElement, JsonValidationError></ID>
     <ID>LongMethod:OfficeLayout.kt:OfficeLayout$fun layout: Scene</ID>
     <ID>LongMethod:OfficeRenderer.kt:OfficeRenderer$private fun drawTags: Tags</ID>
@@ -2862,6 +2863,7 @@
     <ID>TooManyFunctions:MermaidElementFactory.kt:MermaidElementFactory$Companion</ID>
     <ID>TooManyFunctions:MermaidHighlighter.kt:MermaidHighlighter$Companion</ID>
     <ID>TooManyFunctions:MermaidPreviewEditor.kt:MermaidPreviewEditor : FileEditorUserDataHolder</ID>
+    <ID>TooManyFunctions:MinimapPanel.kt:MinimapPanel : JComponentDisposable</ID>
     <ID>TooManyFunctions:MissingJsonSchemaObject.kt:MissingJsonSchemaObject : JsonSchemaObjectBackedByJacksonBase</ID>
     <ID>TooManyFunctions:ModelUpdatingTerminalDisplay.kt:ModelUpdatingTerminalDisplay : TerminalDisplay</ID>
     <ID>TooManyFunctions:MutableShellExecOptionsImpl.kt:MutableShellExecOptionsImpl : MutableShellExecOptions</ID>

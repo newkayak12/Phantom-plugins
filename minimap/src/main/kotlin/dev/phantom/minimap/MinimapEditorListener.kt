@@ -7,6 +7,7 @@ import com.intellij.openapi.editor.EditorKind
 import com.intellij.openapi.editor.event.EditorFactoryEvent
 import com.intellij.openapi.editor.event.EditorFactoryListener
 import com.intellij.openapi.editor.ex.EditorEx
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.Key
 import java.awt.BorderLayout
@@ -35,10 +36,12 @@ class MinimapEditorListener : EditorFactoryListener {
       if (!settings.enabled || editor !is EditorEx) return
       if (editor.isOneLineMode || editor.editorKind != kind) return
       if (editor.document.lineCount > settings.maxLines || panelOf(editor) != null) return
+      val file = FileDocumentManager.getInstance().getFile(editor.document)
+      if (!MinimapRules.allowedFor(settings, file?.extension, file?.fileType?.name)) return
       // The editor component lays out its scroll pane in the center of a BorderLayout; any other layout is left alone.
       val host = editor.component as? JComponent ?: return
       if (host.layout !is BorderLayout) return
-      val panel = MinimapPanel(editor, settings.width.coerceIn(MIN_WIDTH, MAX_WIDTH))
+      val panel = MinimapPanel(editor, settings)
       editor.putUserData(PANEL, panel)
       host.add(panel, if (settings.left) BorderLayout.WEST else BorderLayout.EAST)
       host.revalidate()
