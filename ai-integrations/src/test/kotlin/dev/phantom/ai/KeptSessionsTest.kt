@@ -42,12 +42,14 @@ class KeptSessionsTest {
       )
       val noTmux = AgentSession("t2", "/w/b", AgentKind.CLAUDE, detached = true, detachedFrom = "/w")
       val noWindow = AgentSession("t3", "/w/c", AgentKind.CLAUDE, tmuxSession = "phantom-3")
-      KeptSessions.write(file, listOf(s, noTmux, noWindow))
+      KeptSessions.write(file, listOf(s, noTmux, noWindow), KeptSessions.Endpoint(4711, "tok"))
       assertEquals(listOf(s), KeptSessions.read(file))
+      assertEquals(KeptSessions.Endpoint(4711, "tok"), KeptSessions.endpoint(file))
       assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)))
       KeptSessions.write(file, emptyList())
       assertFalse(Files.exists(file))
       assertEquals(emptyList<AgentSession>(), KeptSessions.read(file))
+      assertEquals(null, KeptSessions.endpoint(file))
     } finally {
       dir.toFile().deleteRecursively()
     }

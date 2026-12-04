@@ -2,7 +2,6 @@
 package dev.phantom.ai.terminal
 
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.intellij.openapi.application.PathManager
 import dev.phantom.ai.core.AgentKind
 import dev.phantom.ai.core.AgentSession
@@ -55,12 +54,18 @@ object KeptSessions {
     val startedAt: Long = 0,
   )
 
+  /** What the file holds: the agents, and the hook server endpoint (port, token) in their environment and MCP config. */
+  private data class Saved(val port: Int = 0, val token: String? = null, val sessions: List<Kept>? = null)
+
+  /** The hook server endpoint the kept agents were started with. */
+  data class Endpoint(val port: Int, val token: String)
+
   private val gson = Gson()
 
   fun defaultFile(): Path = Path.of(PathManager.getSystemPath(), "phantom-ai", "kept-tmux-sessions.json")
 
   /** Writes the sessions of [sessions] that run in tmux and know their window; replaces the file, deletes it when there are none. */
-  fun write(file: Path, sessions: Collection<AgentSession>) {
+  fun write(file: Path, sessions: Collection<AgentSession>, endpoint: Endpoint? = null) {
     val kept = sessions.mapNotNull { s ->
       val tmux = s.tmuxSession ?: return@mapNotNull null
       val from = s.detachedFrom ?: return@mapNotNull null
@@ -74,16 +79,14 @@ object KeptSessions {
     val tmp = Files.createTempFile(file.parent, "kept", ".tmp")
     // the file names the user's projects and conversations: no other account reads it
     runCatching { Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------")) }
-    Files.writeString(tmp, gson.toJson(kept))
+    Files.writeString(tmp, gson.toJson(Saved(endpoint?.port ?: 0, endpoint?.token, kept)))
     Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
   }
 
   /** The kept sessions, detached from their window; empty when there is no file or it cannot be read. */
   fun read(file: Path): List<AgentSession> {
     if (!Files.isRegularFile(file)) return emptyList()
-    val kept: List<Kept> = runCatching {
-      gson.fromJson<List<Kept>>(Files.readString(file), object : TypeToken<List<Kept>>() {}.type)
-    }.getOrNull() ?: return emptyList()
+    val kept = saved(file)?.sessions ?: return emptyList()
     return kept.mapNotNull { k ->
       val kind = AgentKind.entries.firstOrNull { it.name == k.kind } ?: return@mapNotNull null
       AgentSession(
@@ -91,5 +94,13 @@ object KeptSessions {
         startedAt = k.startedAt, accountId = k.accountId, tmuxSession = k.tmuxSession, detached = true, detachedFrom = k.detachedFrom,
       )
     }
+  }
+
+  /** The endpoint the kept agents reach Phantom at; null when there is no file or it names none. */
+  fun endpoint(file: Path): Endpoint? = saved(file)?.let { s -> s.token?.takeIf { s.port > 0 }?.let { Endpoint(s.port, it) } }
+
+  private fun saved(file: Path): Saved? {
+    if (!Files.isRegularFile(file)) return null
+    return runCatching { gson.fromJson(Files.readString(file), Saved::class.java) }.getOrNull()
   }
 }

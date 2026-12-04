@@ -9,12 +9,14 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.startup.ProjectActivity
+import com.intellij.openapi.components.serviceIfCreated
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.util.ShutDownTracker
 import dev.phantom.ai.core.AgentSession
 import dev.phantom.ai.core.SessionStore
 import dev.phantom.ai.core.Unloading
 import dev.phantom.ai.core.bestEffort
+import dev.phantom.ai.hooks.HookServer
 import dev.phantom.ai.mcp.McpConfigFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -112,7 +114,7 @@ object DetachedSessions {
     if (unloading()) return
     restarting = false
     if (isRestart) {
-      bestEffort { KeptSessions.write(keptFile(), keepable()) }
+      bestEffort { KeptSessions.write(keptFile(), keepable(), endpoint()) }
         .onSuccess { restarting = true }
         .onFailure { LOG.warn("keeping the agent sessions for the restart failed; they end with the IDE", it) }
     } else {
@@ -123,6 +125,10 @@ object DetachedSessions {
       }
     }
   }
+
+  /** The running hook server's endpoint, which the kept agents were given; null when it never started. */
+  private fun endpoint(): KeptSessions.Endpoint? =
+    serviceIfCreated<HookServer>()?.takeIf { it.port > 0 }?.let { KeptSessions.Endpoint(it.port, it.token) }
 
   /** The sessions running in tmux, each detached from the window it shows in (or detached from already). */
   private fun keepable(): List<AgentSession> {
@@ -146,7 +152,13 @@ object DetachedSessions {
     val file = keptFile()
     if (!java.nio.file.Files.exists(file)) return
     val kept = bestEffort { KeptSessions.read(file) }.getOrDefault(emptyList())
+    val endpoint = bestEffort { KeptSessions.endpoint(file) }.getOrNull()
     bestEffort { java.nio.file.Files.deleteIfExists(file) }
+    // the kept agents' hooks and MCP links name the former run's port and token: this run answers them too
+    if (kept.isNotEmpty() && endpoint != null) {
+      bestEffort { HookServer.getInstance().adopt(endpoint.port, endpoint.token) }
+        .onFailure { LOG.warn("the kept agents' hook endpoint could not be taken over; their status stops updating", it) }
+    }
     val store = SessionStore.getInstance()
     for (s in kept) {
       if (store.get(s.tabId) != null) continue
@@ -194,7 +206,7 @@ object DetachedSessions {
     }
     var kept = emptySet<String>()
     if (isUpdate) {
-      bestEffort { keepable().also { KeptSessions.write(keptFile(), it) }.mapNotNull { it.tmuxSession }.toSet() }
+      bestEffort { keepable().also { KeptSessions.write(keptFile(), it, endpoint()) }.mapNotNull { it.tmuxSession }.toSet() }
         .onSuccess { kept = it }
         .onFailure { LOG.warn("keeping the agent sessions for the update failed; they end with the plugin", it) }
       end(Ending.UPDATE, kept)
