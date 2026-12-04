@@ -2,6 +2,10 @@
 
 ## 미배포
 
+- Projects and Files가 Project 뷰와 같은 플랫폼 트리가 되었다. 저장소 아래에 worktree가 자식으로 붙어 화살표로 접히고, Recent Projects처럼 프로젝트 아바타(`.idea/icon.svg`나 색 글자)와 worktree의 브랜치 아이콘, 회색 브랜치·경로가 보인다. (#269)
+- Projects and Files는 한 번 클릭하면 고르기만 하고, 두 번 클릭이나 Enter로 열거나 전환한다. 트리에서 글자를 치면 speed search로 이름을 찾고, 비어 있으면 Open Project… 링크가 나온다. 열린 프로젝트의 ×는 줄 오른쪽 끝에 나온다. (#269)
+- Projects and Files 도구 창 제목에 Refresh, Git의 New Worktree, Collapse All 버튼이 생겼다. (#269)
+
 ## 0.7.11 (2026-12-03)
 
 - Projects and Files 목록이 다시 읽힐 때(다른 창, IDE가 앞으로 올 때) 고른 줄이 현재 프로젝트로 튀지 않고 그대로 남는다. (#264)
