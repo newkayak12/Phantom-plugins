@@ -9,6 +9,7 @@
 - **파일도 클래스 종류로**: Java 파일, 그리고 클래스 하나만 선언한 Kotlin 파일은 파일이 나오는 곳(Project 뷰, 내비게이션 바, 에디터 탭, Recent Files, Search Everywhere)에서도 그 클래스의 종류 아이콘을 보여 줍니다. 그 밖의 Kotlin 파일은 Kotlin 로고, 클래스가 없는 Java 파일은 Java 찻잔입니다.
 - VCS 화면에서 지워졌거나 아직 받지 않은 파일도 아이콘을 유지합니다.
 - **스타일**: Settings | Appearance & Behavior | Phantom Icon Pack에서 파일·폴더 아이콘 모양을 고릅니다. 재시작 없이 바로 바뀝니다. **Material (컬러)**가 기본이고, **Outline**은 종류별 선 그림(톱니바퀴, 자물쇠, 데이터베이스, 중괄호, 브랜치 등)을 테마 글자색으로 그리고 색 포인트 하나를 더하며, 폴더는 윤곽선 폴더 모서리에 그 그림을 배지로 붙입니다. **Minimal**은 `kt`, `jv`, `jsn`처럼 세 글자 이하의 굵은 이름표가 붙은 납작한 둥근 사각형(폴더는 납작한 폴더)을 씁니다. Outline과 Minimal은 `tools/generate-style-icons.py`가 Material 아이콘 이름마다 그리며, 각 종류의 색만 Material 아이콘에서 가져옵니다. 클래스 종류 아이콘은 어느 스타일에서나 그대로입니다.
+- **도구 창 아이콘**: **도구 창 아이콘도 스타일 적용**(기본 켜짐)이 켜져 있으면 사이드바 버튼(Project, Commit, Git, Pull Requests, Terminal, Run, Debug, Services, Structure, Problems, Bookmarks, TODO, Notifications, Gradle, Maven, Database 등)도 고른 스타일을 따릅니다. Material은 그림을 제 색으로, Outline은 테마 글자색에 색 포인트로, Minimal은 색 타일 위 흰 그림으로 그립니다. 플랫폼 아이콘 경로를 `IconPathPatcher`로 바꾸며, 체크를 끄거나 플러그인을 내리면 플랫폼 아이콘으로 돌아갑니다.
 
 플러그인을 끄면 플랫폼 아이콘으로 돌아갑니다.
 
