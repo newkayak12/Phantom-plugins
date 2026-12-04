@@ -1653,23 +1653,6 @@
       ]
     },
     {
-      "id": "org.jetbrains.idea.maven",
-      "name": "Support for Apache Maven",
-      "category": "Build Tools",
-      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detectFiles": [
-        "pom.xml"
-      ],
-      "version": "262.261202.0",
-      "vendor": "Phantom",
-      "since": "262.261202",
-      "until": "262.*",
-      "download": "maven-262.261202/Maven-262.261202.zip"
-    },
-    {
       "id": "dev.phantom.bookmarks",
       "name": "Phantom Bookmarks",
       "version": "0.1.0",
@@ -1734,6 +1717,23 @@
       "since": "262.261204",
       "until": "262.*",
       "download": "kotlin-262.261204/Kotlin-262.261204.zip"
+    },
+    {
+      "id": "org.jetbrains.idea.maven",
+      "name": "Support for Apache Maven",
+      "category": "Build Tools",
+      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detectFiles": [
+        "pom.xml"
+      ],
+      "version": "262.261204.0",
+      "vendor": "Phantom",
+      "since": "262.261204",
+      "until": "262.*",
+      "download": "maven-262.261204/Maven-262.261204.zip"
     }
   ]
 }
