@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- Projects and Files 제목 줄의 New Worktree가 현재 프로젝트가 아니라 선택한 줄(저장소나 worktree)의 저장소에 worktree를 만든다. 아무것도 선택하지 않았으면 현재 프로젝트의 저장소를 쓴다.
+
 ## 0.7.12 (2026-12-04)
 
 - Projects and Files가 Project 뷰와 같은 플랫폼 트리가 되었다. 저장소 아래에 worktree가 자식으로 붙어 화살표로 접히고, Recent Projects처럼 프로젝트 아바타(`.idea/icon.svg`나 색 글자)와 worktree의 브랜치 아이콘, 회색 브랜치·경로가 보인다. (#269)

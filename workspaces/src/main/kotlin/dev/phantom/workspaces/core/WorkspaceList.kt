@@ -100,6 +100,19 @@ object WorkspaceList {
   /** Whether [row] shows its ×: an open project, under the mouse or selected, as the close button of an editor tab. */
   fun showsClose(row: WorkspaceRow, hovered: Boolean, selected: Boolean): Boolean = row.isOpen && (hovered || selected)
 
+  /**
+   * The open project a new worktree of [selected]'s repository is made in: [selected] itself when open, else an open
+   * checkout of the same repository, the current one first. [current] with nothing selected; null when the selected row
+   * is outside git or no checkout of its repository is open, since git4idea only knows repositories of open projects.
+   */
+  fun worktreeTarget(selected: WorkspaceRow?, rows: List<WorkspaceRow>, current: Any?): Any? {
+    if (selected == null) return current
+    if (selected.isOpen) return selected.key
+    val repository = selected.repository ?: return null
+    val open = rows.filter { it.repository == repository && it.isOpen }
+    return (open.firstOrNull { it.isCurrent } ?: open.firstOrNull())?.key
+  }
+
   private fun row(project: KnownProject, indented: Boolean, current: Any?, home: String) = WorkspaceRow(
     path = project.path,
     name = project.name,

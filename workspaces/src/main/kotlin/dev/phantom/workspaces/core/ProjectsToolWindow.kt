@@ -5,8 +5,11 @@ import com.intellij.icons.AllIcons
 import com.intellij.ide.CommonActionsManager
 import com.intellij.ide.DefaultTreeExpander
 import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.CustomizedDataContext
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
@@ -75,9 +78,41 @@ internal object ProjectsToolWindow {
 
       override fun actionPerformed(e: AnActionEvent) = list.reload()
     },
-    ActionManager.getInstance().getAction(NEW_WORKTREE_ACTION),
+    ActionManager.getInstance().getAction(NEW_WORKTREE_ACTION)?.let { NewWorktreeAction(it, list) },
     CommonActionsManager.getInstance().createCollapseAllAction(DefaultTreeExpander(list.tree), list.tree),
   )
+
+  /**
+   * Git's New Worktree for the repository of the selected row. GitCreateWorkingTreeAction takes the repository of the
+   * event's project, which is the window's project in the title bar, so the action runs with the project of an open
+   * checkout of the selected repository ([ProjectsList.worktreeTarget]) put into its data context.
+   */
+  private class NewWorktreeAction(private val git: AnAction, private val list: ProjectsList) : DumbAwareAction() {
+    init {
+      copyFrom(git)
+    }
+
+    override fun getActionUpdateThread() = ActionUpdateThread.BGT
+
+    override fun update(e: AnActionEvent) {
+      // the tree's selection is read on the EDT; git's update itself runs in the background as it does on its own
+      val target = e.updateSession.compute(this, "worktreeTarget", ActionUpdateThread.EDT) { list.worktreeTarget }
+      if (target == null) {
+        e.presentation.isEnabled = false
+        return
+      }
+      git.update(e.forProject(target))
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+      val target = list.worktreeTarget ?: return
+      git.actionPerformed(e.forProject(target))
+    }
+
+    private fun AnActionEvent.forProject(project: Project) =
+      withDataContext(CustomizedDataContext.withSnapshot(dataContext) { it[CommonDataKeys.PROJECT] = project })
+  }
+
   private val SHOWN = Key.create<Boolean>("phantom.workspaces.projectsToolWindowShown")
 
   /**

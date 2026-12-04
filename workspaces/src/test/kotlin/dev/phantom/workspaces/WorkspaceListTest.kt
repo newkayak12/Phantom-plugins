@@ -86,4 +86,18 @@ class WorkspaceListTest {
     assertTrue(shown.endsWith("payments-gateway"))
     assertTrue(shown.contains("…"))
   }
+
+  @Test
+  fun `New Worktree acts in an open checkout of the selected row's repository, the current project with nothing selected`() {
+    val other = KnownProject("/Users/me/src/other", "other", "/Users/me/src/other/.git", "main", isMain = true, key = "other")
+    val rows = WorkspaceList.rows(listOf(other, shop, login, cart, blog), current = "other", userHome = home)
+    fun target(name: String?) = WorkspaceList.worktreeTarget(rows.firstOrNull { it.name == name }, rows, "other")
+    assertEquals("other", target(null))
+    assertEquals("cart", target("cart"))
+    // a closed worktree: an open checkout of its repository, not the window's project of another repository
+    assertEquals("shop", target("login"))
+    assertEquals(null, target("blog"))
+    val closedRepo = WorkspaceList.rows(listOf(shop.copy(key = null), login, other), current = "other", userHome = home)
+    assertEquals(null, WorkspaceList.worktreeTarget(closedRepo.first { it.name == "login" }, closedRepo, "other"))
+  }
 }
