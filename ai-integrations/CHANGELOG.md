@@ -2,7 +2,7 @@
 
 ## 미배포
 
-- tmux가 고정 경로(Homebrew, /usr/bin)에 없으면 로그인 셸의 PATH에서 찾는다(MacPorts, Nix 등). 셸에는 IDE 실행마다 한 번, EDT 밖에서 묻는다.
+- tmux가 고정 경로(Homebrew, /usr/bin)에 없으면 로그인 셸의 PATH에서 찾는다(MacPorts, Nix 등). 셸에는 IDE 실행마다 한 번, EDT 밖에서 묻는다. (#293)
 
 ## 0.7.11 (2026-12-04)
 
