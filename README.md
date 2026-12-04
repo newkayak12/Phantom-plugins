@@ -147,6 +147,7 @@ Phantom reads one file, `.phantom/marketplace.json`, from the repository's defau
 | `name`, `version`, `description`, `vendor`, `category` | no | Shown in the plugin list; `vendor` defaults to the repository owner |
 | `since`, `until` | no | Compatible Phantom builds; incompatible versions are hidden |
 | `depends` | no | Plugin ids the plugin needs |
+| `aliases` | no | Other plugin ids and content module names (`intellij.json`) the plugin provides; Phantom installs it for a descriptor that depends on one of them |
 | `source` | no | The plugin's folder, linked from the plugin page |
 | `detect` | no | `group:artifact` coordinates; Phantom suggests the plugin when a project uses one |
 | `detectFiles` | no | File names, such as `Chart.yaml`; Phantom suggests the plugin when a project contains one |
