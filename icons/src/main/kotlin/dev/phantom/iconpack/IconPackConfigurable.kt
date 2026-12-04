@@ -15,12 +15,17 @@ import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 
 /** Settings | Appearance & Behavior | Phantom Icon Pack: the icon style, applied without a restart. */
 internal class IconPackConfigurable : BoundConfigurable(IconsPluginBundle.message("settings.title")) {
-  private val settings = IconPackSettings.getInstance()
+  // Read the service on every access: a configurable created before a dynamic plugin update can outlive it in an open
+  // Settings dialog, and a cached instance would then write to a settings object the platform no longer saves.
+  private val settings: IconPackSettings
+    get() = IconPackSettings.getInstance()
 
   override fun createPanel() = panel {
     row(IconsPluginBundle.message("settings.style.label")) {
       comboBox(IconStyle.entries, textListCellRenderer { it?.let { style -> IconsPluginBundle.message(style.messageKey) } })
-        .bindItem({ settings.style }, { settings.style = it ?: IconStyle.MATERIAL })
+        // Match by name: after an update the stored enum can come from another class loader than this combo's items, and
+        // an unmatched value would leave the combo on its first item and save Material on OK.
+        .bindItem({ IconStyle.entries.firstOrNull { it.name == settings.style.name } }, { if (it != null) settings.style = it })
     }
     row {
       checkBox(IconsPluginBundle.message("settings.toolWindows")).bindSelected(settings::restyleToolWindows)
