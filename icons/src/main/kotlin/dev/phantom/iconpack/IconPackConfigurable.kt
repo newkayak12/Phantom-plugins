@@ -9,6 +9,7 @@ import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.vcs.FileStatusManager
 import com.intellij.ui.IconDeferrer
 import com.intellij.ui.dsl.builder.bindItem
+import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 
@@ -21,12 +22,17 @@ internal class IconPackConfigurable : BoundConfigurable(IconsPluginBundle.messag
       comboBox(IconStyle.entries, textListCellRenderer { it?.let { style -> IconsPluginBundle.message(style.messageKey) } })
         .bindItem({ settings.style }, { settings.style = it ?: IconStyle.MATERIAL })
     }
+    row {
+      checkBox(IconsPluginBundle.message("settings.toolWindows")).bindSelected(settings::restyleToolWindows)
+    }
   }
 
   override fun apply() {
     val before = settings.style
+    val toolWindowsBefore = settings.restyleToolWindows
     super.apply()
     if (settings.style != before) refreshIcons()
+    if (settings.style != before || settings.restyleToolWindows != toolWindowsBefore) ToolWindowIconPatcher.refresh()
   }
 }
 
