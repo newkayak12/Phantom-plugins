@@ -1,4 +1,5 @@
 // Copyright 2000-2021 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package org.jetbrains.java.decompiler.code;
 
 @SuppressWarnings({"unused", "SpellCheckingInspection"})
@@ -26,6 +27,11 @@ public interface CodeConstants {
   int BYTECODE_JAVA_20 = 64;
   int BYTECODE_JAVA_21 = 65;
   int BYTECODE_JAVA_22 = 66;
+  // phantom-idea: names the class-file versions of Java 23 to 26, which upstream does not list yet.
+  int BYTECODE_JAVA_23 = 67;
+  int BYTECODE_JAVA_24 = 68;
+  int BYTECODE_JAVA_25 = 69;
+  int BYTECODE_JAVA_26 = 70;
 
   // ----------------------------------------------------------------------
   // VARIABLE TYPES
