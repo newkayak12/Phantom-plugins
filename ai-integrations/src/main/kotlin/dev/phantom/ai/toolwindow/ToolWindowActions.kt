@@ -15,7 +15,7 @@ import dev.phantom.ai.core.PhantomAiBundle
 
 /** Hides or shows the tree column of the panel. The id is fixed, but the action is not registered: it belongs to one panel. */
 class ToggleTreeAction(private val panel: AgentToolWindowPanel) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   override fun update(e: AnActionEvent) {
     val hidden = panel.treeHidden
@@ -32,7 +32,7 @@ class ToggleTreeAction(private val panel: AgentToolWindowPanel) : AnAction(), Du
 
 /** Floats a docked tool window and docks a floating or windowed one. */
 class FloatDockAction(private val toolWindow: ToolWindow) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   private fun floating() = toolWindow.type == ToolWindowType.FLOATING || toolWindow.type == ToolWindowType.WINDOWED
 
@@ -48,7 +48,7 @@ class FloatDockAction(private val toolWindow: ToolWindow) : AnAction(), DumbAwar
 
 /** Reads the worktrees again (one added or removed outside Phantom); sessions and names refresh on their own. */
 class RefreshTreeAction(private val panel: AgentToolWindowPanel) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   override fun update(e: AnActionEvent) {
     e.presentation.text = PhantomAiBundle.message("sidebar.refresh")
@@ -63,7 +63,7 @@ class RefreshTreeAction(private val panel: AgentToolWindowPanel) : AnAction(), D
 
 /** New worktree in the repository of the selected row (also the + on a hovered row and the row's menu). */
 class NewWorktreeAction(private val panel: AgentToolWindowPanel) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   override fun update(e: AnActionEvent) {
     e.presentation.text = PhantomAiBundle.message("worktree.new")
@@ -75,7 +75,7 @@ class NewWorktreeAction(private val panel: AgentToolWindowPanel) : AnAction(), D
 
 /** Renames the selected worktree or session of the tree (also F2 and the row's menu). */
 class RenameSelectedAction(private val panel: AgentToolWindowPanel) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   override fun update(e: AnActionEvent) {
     e.presentation.text = PhantomAiBundle.message("sidebar.rename")
@@ -87,7 +87,7 @@ class RenameSelectedAction(private val panel: AgentToolWindowPanel) : AnAction()
 
 /** Opens the settings page of the plugin (accounts). */
 class SettingsAction(private val project: Project) : AnAction(), DumbAware {
-  override fun getActionUpdateThread() = ActionUpdateThread.EDT
+  override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
   override fun update(e: AnActionEvent) {
     e.presentation.text = PhantomAiBundle.message("toolwindow.settings")
@@ -100,7 +100,11 @@ class SettingsAction(private val project: Project) : AnAction(), DumbAware {
 }
 
 object ToolWindowActions {
-  /** Title actions in the order: New worktree, Refresh, Rename, tree toggle, Float/Dock, Settings. */
+  /**
+   * Title actions in the order: New worktree, Refresh, Rename, tree toggle, Float/Dock, Settings. They update on BGT: their
+   * update() only sets fixed text and icons or reads a flag, and an EDT update made ActionUpdater wait for a busy EDT
+   * (up to 1.7 s per title-bar update) before the tool window header could repaint.
+   */
   fun install(toolWindow: ToolWindow, project: Project, panel: AgentToolWindowPanel) {
     toolWindow.setTitleActions(listOf(NewWorktreeAction(panel), RefreshTreeAction(panel), RenameSelectedAction(panel), ToggleTreeAction(panel), FloatDockAction(toolWindow), SettingsAction(project)))
   }
