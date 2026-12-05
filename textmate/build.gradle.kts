@@ -5,7 +5,7 @@ plugins {
   id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-version = "0.1.6"
+version = "0.1.7"
 
 // The IntelliJ sources keep Java next to Kotlin
 sourceSets {
