@@ -6,7 +6,7 @@ plugins {
   id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-version = "0.3.1"
+version = "0.3.2"
 
 // The Java support modules (phantom.terminal.java.*) moved here from the IDE core. The core of earlier Phantom builds still
 // has them, so an installed zip must not load there
