@@ -513,7 +513,7 @@
     {
       "id": "dev.phantom.ai",
       "name": "Phantom AI Integration",
-      "version": "0.7.12",
+      "version": "0.7.13",
       "source": "ai-integrations",
       "description": "Claude Code and Codex next to your projects (0.3.16): a tree of the current project's worktrees and agent sessions beside the agent terminals in one tool window, a board editor tab, an agent dashboard, usage in the status bar and opt-in remote control from another device's browser. Select code in the editor and type an AI command to leave an AI memo (kept in memory only, following its code as lines move), then send the checked memos to a session as one prompt, queued while that session is busy. Agents open files at a line in the editor and read what you are looking at through Phantom's own MCP server, with no setup. A small public API, dev.phantom.ai.api, lets other plugins read sessions (with the subagents each started, since 0.3.1, and what each is doing right now, since 0.3.8) and worktrees and focus or start a session. Agents keep running in tmux when their project window closes and reattach when it reopens. Needs Phantom Workspaces. 0.3.22: agents read one declaration (read_symbol), replace one or insert next to it (replace_symbol, insert_code) as undoable IDE edits, and read the end of a Run console filtered by a pattern (get_run_output). 0.3.23: with Phantom Database Console, agents list its data sources, tables and columns and run read-only queries (list_databases, list_tables, describe_table, query_database); passwords stay in Phantom. 0.3.24: agent teams, detached-session reattach, the hook server and Remote Control wait until they are needed. 0.3.25: agents draft changes with draft_sql, which writes the SQL into the data source's console in the editor and never runs it; reads stay read-only and rolled back. 0.7.0: needs Phantom Local Shared Index, which answers find_symbol, find_usages, file_outline and get_file_problems and adds search_text (text through Find in Files, with the lines around each match).",
       "descriptionKo": "프로젝트 옆의 Claude Code와 Codex입니다(0.3.16). 한 도구 창에서 에이전트 터미널 옆에 현재 프로젝트의 워크트리와 에이전트 세션 트리, 보드 에디터 탭, 에이전트 대시보드, 상태 표시줄의 사용량, 다른 기기 브라우저에서 쓰는 선택형 원격 제어를 제공합니다. 에디터에서 코드를 고르고 AI 명령을 입력하면 AI 메모가 남고(메모리에만 두며 줄이 움직이면 코드를 따라감), 체크한 메모를 한 프롬프트로 세션에 보냅니다. 세션이 바쁘면 대기열에 넣습니다. 에이전트는 Phantom 자체 MCP 서버로, 설정 없이 에디터에서 파일을 특정 줄로 열고 사용자가 보고 있는 것을 읽습니다. 작은 공개 API dev.phantom.ai.api로 다른 플러그인이 세션(0.3.1부터 각 세션이 시작한 서브에이전트, 0.3.8부터 지금 하는 일 포함)과 워크트리를 읽고 세션에 포커스하거나 시작할 수 있습니다. 프로젝트 창을 닫아도 에이전트는 tmux에서 계속 돌고, 다시 열면 다시 붙습니다. Phantom Workspaces가 필요합니다. 0.3.22: 에이전트가 선언 하나를 읽고(read_symbol), 바꾸거나 그 옆에 넣으며(replace_symbol, insert_code) 되돌릴 수 있는 IDE 편집으로 처리하고, Run 콘솔 끝부분을 패턴으로 걸러 읽습니다(get_run_output). 0.3.23: Phantom Database Console이 있으면 에이전트가 데이터 소스, 테이블, 컬럼을 나열하고 읽기 전용 쿼리를 실행합니다(list_databases, list_tables, describe_table, query_database). 비밀번호는 Phantom 안에 남습니다. 0.3.24: 에이전트 팀, 분리된 세션 다시 붙기, 훅 서버, Remote Control은 필요할 때까지 기다립니다. 0.3.25: 에이전트가 draft_sql로 변경 초안을 만들면 에디터의 데이터 소스 콘솔에 SQL을 쓰기만 하고 실행하지 않습니다. 읽기는 읽기 전용이며 롤백됩니다. 0.7.0: Phantom Local Shared Index가 필요하며, 이것이 find_symbol, find_usages, file_outline, get_file_problems에 답하고 search_text(Find in Files로 찾은 텍스트와 앞뒤 줄)를 더합니다.",
@@ -529,7 +529,7 @@
         "Git4Idea",
         "org.jetbrains.plugins.github"
       ],
-      "download": "ai-integrations-0.7.12/ai-integrations-0.7.12.zip",
+      "download": "ai-integrations-0.7.13/ai-integrations-0.7.13.zip",
       "versions": [
         {
           "version": "0.6.0",
@@ -673,7 +673,7 @@
     {
       "id": "dev.phantom.bytecode",
       "name": "Phantom Bytecode Viewer",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "bytecode",
       "description": "The bytecode of a compiled Java or Kotlin class in the ASM format: select a .java, .kt or .class file, or put the caret in a class, and open View | Show Bytecode. The Bytecode tool window follows the editor's caret and selection to the matching instructions and can hide debug information. Ported from the upstream platform's Bytecode Viewer (Apache 2.0) so it updates without a new Phantom build; turn the bundled Bytecode Viewer off if your Phantom still bundles it.",
       "descriptionKo": "컴파일된 Java나 Kotlin 클래스의 바이트코드를 ASM 형식으로 보여 줍니다. .java, .kt, .class 파일을 고르거나 클래스 안에 캐럿을 두고 View | Show Bytecode를 엽니다. Bytecode 도구 창은 에디터의 캐럿과 선택을 따라 해당 명령어로 가고 디버그 정보를 숨길 수 있습니다. 상위 플랫폼의 Bytecode Viewer(Apache 2.0)를 옮겨 와 새 Phantom 빌드 없이 업데이트됩니다. 사용하는 Phantom이 아직 번들 Bytecode Viewer를 포함한다면 그것은 꺼 주세요.",
@@ -684,7 +684,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "bytecode-0.1.3/bytecode-0.1.3.zip",
+      "download": "bytecode-0.1.4/bytecode-0.1.4.zip",
       "detect": []
     },
     {
@@ -739,7 +739,7 @@
     {
       "id": "dev.phantom.cpu",
       "name": "Phantom CPU Indicator",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "source": "cpu",
       "description": "CPU use of the IDE and the whole machine in the status bar: a one-minute graph and the current numbers, highlighted while the IDE stays busy. Hover it to see what used the IDE's CPU in the last ten seconds (indexing, Kotlin/Java code analysis, GC, JIT, other), the three busiest processes and a thread dump link. Draws without offscreen images and repaints only on change; per-thread analysis and ps run only while hovered or busy. Replaces krasa.cpu.",
       "descriptionKo": "상태 표시줄에 IDE와 컴퓨터 전체의 CPU 사용량을 보여 줍니다. 1분 그래프와 현재 수치를 표시하며 IDE가 계속 바쁘면 강조합니다. 마우스를 올리면 지난 10초 동안 IDE CPU를 쓴 것(인덱싱, Kotlin/Java 코드 분석, GC, JIT, 기타), 가장 바쁜 프로세스 세 개, 스레드 덤프 링크를 보여 줍니다. 오프스크린 이미지 없이 그리고 바뀔 때만 다시 그립니다. 스레드별 분석과 ps는 마우스를 올렸거나 바쁠 때만 실행합니다. krasa.cpu를 대신합니다.",
@@ -750,7 +750,7 @@
       "depends": [
         "com.intellij.modules.platform"
       ],
-      "download": "cpu-0.1.6/cpu-0.1.6.zip"
+      "download": "cpu-0.1.7/cpu-0.1.7.zip"
     },
     {
       "id": "dev.phantom.logs",
@@ -901,7 +901,7 @@
     {
       "id": "dev.phantom.yaml",
       "name": "Phantom YAML",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "yaml",
       "description": "YAML files: highlighting, formatting, structure view, anchors and aliases, inspections, and JSON Schema completion, validation and documentation; Phantom's docker, kubernetes, openapi and migrations plugins depend on it. Based on the upstream platform's YAML plugin (Apache 2.0); org.jetbrains.plugins.yaml stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "YAML 파일: 하이라이팅, 포매팅, 구조 뷰, 앵커와 별칭, 인스펙션, JSON Schema 자동완성, 검증, 문서. Phantom의 docker, kubernetes, openapi, migrations 플러그인이 이것에 의존합니다. 상위 플랫폼의 YAML 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.yaml는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -912,7 +912,7 @@
       "depends": [
         "com.intellij.modules.json"
       ],
-      "download": "yaml-0.1.1/yaml-0.1.1.zip",
+      "download": "yaml-0.1.2/yaml-0.1.2.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.plugins.yaml",
@@ -923,7 +923,7 @@
     {
       "id": "dev.phantom.sh",
       "name": "Phantom Shell Script",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "sh",
       "description": "Shell scripts: highlighting, completion, rename, a run configuration, ShellCheck and shfmt, shell blocks in Markdown and the terminal. Based on the upstream platform's Shell Script plugin (Apache 2.0); com.jetbrains.sh stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "셸 스크립트: 하이라이팅, 자동완성, 이름 바꾸기, 실행 구성, ShellCheck와 shfmt, Markdown과 터미널의 셸 블록. 상위 플랫폼의 Shell Script 플러그인(Apache 2.0)을 바탕으로 합니다. com.jetbrains.sh는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -934,7 +934,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "sh-0.1.1/sh-0.1.1.zip",
+      "download": "sh-0.1.2/sh-0.1.2.zip",
       "detect": [],
       "aliases": [
         "com.jetbrains.sh",
@@ -944,7 +944,7 @@
     {
       "id": "dev.phantom.lombok",
       "name": "Support for Lombok",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "lombok",
       "description": "Project Lombok in the editor: generated getters, setters, constructors, builders, loggers and more resolve and complete; lombok.config, inspections, quick fixes and Delombok. Based on the upstream platform's Lombok plugin (Apache 2.0); Lombook Plugin stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "에디터의 Project Lombok: Lombok이 만드는 getter, setter, 생성자, 빌더, 로거 등이 해석되고 자동완성됩니다. lombok.config, 인스펙션, 빠른 수정, Delombok을 제공합니다. 상위 플랫폼의 Lombok 플러그인(Apache 2.0)을 바탕으로 합니다. Lombook Plugin는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -955,7 +955,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "lombok-0.1.3/lombok-0.1.3.zip",
+      "download": "lombok-0.1.4/lombok-0.1.4.zip",
       "detect": [
         "org.projectlombok:lombok"
       ],
@@ -966,7 +966,7 @@
     {
       "id": "dev.phantom.decompiler",
       "name": "Phantom Bytecode Decompiler for Java",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "decompiler",
       "description": "Opening a .class file without sources shows Java source decompiled by Fernflower instead of a stub, with the debugger mapping its lines back; Kotlin's bytecode decompiler builds on it. Based on the upstream platform's Java Bytecode Decompiler plugin (Apache 2.0); org.jetbrains.java.decompiler stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "소스 없는 .class 파일을 열면 스텁 대신 Fernflower가 디컴파일한 Java 소스를 보여 주고, 디버거가 그 줄을 원래 줄에 맞춥니다. Kotlin 바이트코드 디컴파일러가 이것을 바탕으로 합니다. 상위 플랫폼의 Java Bytecode Decompiler 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.java.decompiler는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -977,7 +977,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "decompiler-0.1.3/decompiler-0.1.3.zip",
+      "download": "decompiler-0.1.4/decompiler-0.1.4.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -993,7 +993,7 @@
     {
       "id": "dev.phantom.coverage",
       "name": "Phantom Code Coverage for Java",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "coverage",
       "description": "Run with Coverage for Java run configurations, with the upstream or the JaCoCo runner: the Coverage tool window, line and branch marks in the editor and the Project view, HTML reports and imported reports. Based on the upstream platform's Code Coverage for Java plugin (Apache 2.0); Coverage stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java 실행 구성을 상위 러너나 JaCoCo 러너로 Run with Coverage 합니다. Coverage 도구 창, 에디터와 Project 뷰의 줄과 분기 표시, HTML 보고서와 보고서 가져오기를 제공합니다. 상위 플랫폼의 Code Coverage for Java 플러그인(Apache 2.0)을 바탕으로 합니다. Coverage는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1004,7 +1004,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "coverage-0.1.5/coverage-0.1.5.zip",
+      "download": "coverage-0.1.6/coverage-0.1.6.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -1020,7 +1020,7 @@
     {
       "id": "dev.phantom.textmate",
       "name": "Support for TextMate Bundles",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "source": "textmate",
       "description": "Highlighting, brace matching, commenting and snippets from TextMate and VS Code grammars for file types no other plugin covers: 22 bundled grammars and any you add. Based on the upstream platform's TextMate Bundles plugin (Apache 2.0); org.jetbrains.plugins.textmate stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "다른 플러그인이 다루지 않는 파일 형식에 TextMate와 VS Code 문법으로 하이라이팅, 괄호 짝, 주석, 스니펫을 제공합니다. 기본 문법 22개와 직접 추가한 문법을 씁니다. 상위 플랫폼의 TextMate Bundles 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.textmate는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1031,7 +1031,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "textmate-0.1.6/textmate-0.1.6.zip",
+      "download": "textmate-0.1.7/textmate-0.1.7.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.plugins.textmate",
@@ -1041,7 +1041,7 @@
     {
       "id": "dev.phantom.markdown",
       "name": "Support for Markdown",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "markdown",
       "description": "Markdown files: highlighting, completion, navigation, inspections, table and list editing, images, language injection in code fences, front matter, and the JCEF preview; Shell Script, Kotlin and others build on it. Based on the upstream platform's Markdown plugin (Apache 2.0); org.intellij.plugins.markdown stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261112 (Nov 12, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Markdown 파일: 하이라이팅, 자동완성, 탐색, 인스펙션, 표와 목록 편집, 이미지, 코드 블록 언어 주입, front matter, JCEF 미리보기. Shell Script, Kotlin 등이 이것을 바탕으로 합니다. 상위 플랫폼의 Markdown 플러그인(Apache 2.0)을 바탕으로 합니다. org.intellij.plugins.markdown는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261112(2026년 11월 12일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1052,7 +1052,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "markdown-0.1.4/markdown-0.1.4.zip",
+      "download": "markdown-0.1.5/markdown-0.1.5.zip",
       "detect": [],
       "aliases": [
         "org.intellij.plugins.markdown",
@@ -1062,7 +1062,7 @@
     {
       "id": "dev.phantom.github",
       "name": "Support for GitHub",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "source": "github",
       "description": "GitHub in the IDE: GitHub and GitHub Enterprise accounts (OAuth or token), cloning, Share Project on GitHub, pull requests (list, review with comments in the diff and editor, create, merge), gists, Open on GitHub, and GitHub Actions workflow schemas. Based on the upstream platform's GitHub plugin (Apache 2.0); org.jetbrains.plugins.github stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "IDE 안의 GitHub: GitHub와 GitHub Enterprise 계정(OAuth 또는 토큰), 클론, GitHub에 프로젝트 공유, 풀 리퀘스트(목록, diff와 에디터에서 코멘트를 다는 리뷰, 생성, 병합), Gist, GitHub에서 열기, GitHub Actions 워크플로 스키마. 상위 플랫폼의 GitHub 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.github는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1073,7 +1073,7 @@
       "depends": [
         "Git4Idea"
       ],
-      "download": "github-0.1.7/github-0.1.7.zip",
+      "download": "github-0.1.8/github-0.1.8.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.plugins.github"
@@ -1082,7 +1082,7 @@
     {
       "id": "dev.phantom.editorconfig",
       "name": "Support for EditorConfig",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "source": "editorconfig",
       "description": "EditorConfig files: properties from .editorconfig applied to the code style, indentation, encoding and trailing spaces of every supported language, plus editing support for the files themselves (highlighting, completion, inspections and quick fixes, navigation, rename, a preview of affected files, and code style scheme export). Based on the upstream platform's EditorConfig plugin (Apache 2.0); org.editorconfig.editorconfigjetbrains stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "EditorConfig 파일: .editorconfig의 속성을 지원하는 모든 언어의 코드 스타일, 들여쓰기, 인코딩, 줄 끝 공백에 적용하고, 파일 자체의 편집(하이라이팅, 자동완성, 인스펙션과 빠른 수정, 탐색, 이름 바꾸기, 적용되는 파일 미리보기, 코드 스타일 스킴 내보내기)을 지원합니다. 상위 플랫폼의 EditorConfig 플러그인(Apache 2.0)을 바탕으로 합니다. org.editorconfig.editorconfigjetbrains는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1093,7 +1093,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "editorconfig-0.1.4/editorconfig-0.1.4.zip",
+      "download": "editorconfig-0.1.5/editorconfig-0.1.5.zip",
       "detect": [],
       "aliases": [
         "org.editorconfig.editorconfigjetbrains"
@@ -1102,7 +1102,7 @@
     {
       "id": "dev.phantom.copyright",
       "name": "Phantom Copyright",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "copyright",
       "description": "Copyright notices: profiles with Velocity templates applied to scopes, per-language comment formatting, Update and Generate Copyright actions, updating on save and before commit, and profiles imported from Gradle; Shell Script, Java, Kotlin and others add their file types through it. Based on the upstream platform's Copyright plugin (Apache 2.0); com.intellij.copyright stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "저작권 표시: 범위에 적용하는 Velocity 템플릿 프로필, 언어별 주석 형식, Update와 Generate Copyright 동작, 저장할 때와 커밋 전 갱신, Gradle에서 가져온 프로필. Shell Script, Java, Kotlin 등이 이것으로 자기 파일 형식을 더합니다. 상위 플랫폼의 Copyright 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.copyright는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1114,7 +1114,7 @@
         "com.intellij.modules.lang",
         "com.intellij.modules.xml"
       ],
-      "download": "copyright-0.1.1/copyright-0.1.1.zip",
+      "download": "copyright-0.1.2/copyright-0.1.2.zip",
       "detect": [],
       "aliases": [
         "com.intellij.copyright"
@@ -1123,7 +1123,7 @@
     {
       "id": "dev.phantom.htmltools",
       "name": "Phantom HTML Tools",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "htmltools",
       "description": "HTML editing: inspections for deprecated tags and attributes, accessibility (missing alt, lang, title, form labels), image sizes and unreachable web links, with quick fixes; Update Image Size, table column actions and cell navigation, Go to Symbol for element ids, Extract Include, and image drag and drop. Based on the upstream platform's HTML Tools plugin (Apache 2.0); HtmlTools stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "HTML 편집: 폐기된 태그와 속성, 접근성(빠진 alt, lang, title, 폼 레이블), 이미지 크기, 도달할 수 없는 웹 링크 인스펙션과 빠른 수정, Update Image Size, 표 열 동작과 셀 이동, 요소 id의 Go to Symbol, Extract Include, 이미지 끌어다 놓기. 상위 플랫폼의 HTML Tools 플러그인(Apache 2.0)을 바탕으로 합니다. HtmlTools는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1134,7 +1134,7 @@
       "depends": [
         "com.intellij.platform.images"
       ],
-      "download": "htmltools-0.1.1/htmltools-0.1.1.zip",
+      "download": "htmltools-0.1.2/htmltools-0.1.2.zip",
       "detect": [],
       "aliases": [
         "HtmlTools"
@@ -1143,7 +1143,7 @@
     {
       "id": "dev.phantom.testng",
       "name": "Support for TestNG",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "testng",
       "description": "TestNG for Java: run configurations for classes, methods, packages, groups, patterns and suite files with the test tree, forked runs and debugging; test generation; references from dataProvider, dependsOnMethods, groups and testng.xml; inspections and quick fixes such as converting JUnit tests to TestNG. Based on the upstream platform's TestNG plugin (Apache 2.0); TestNG-J stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java용 TestNG: 클래스, 메서드, 패키지, 그룹, 패턴, suite 파일 단위 실행 구성과 테스트 트리, 포크 실행, 디버깅, 테스트 생성, dataProvider, dependsOnMethods, groups, testng.xml에서 가는 참조, JUnit 테스트를 TestNG로 바꾸는 것 같은 인스펙션과 빠른 수정. 상위 플랫폼의 TestNG 플러그인(Apache 2.0)을 바탕으로 합니다. TestNG-J는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1154,7 +1154,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "testng-0.1.5/testng-0.1.5.zip",
+      "download": "testng-0.1.6/testng-0.1.6.zip",
       "detect": [
         "org.testng:testng"
       ],
@@ -1165,7 +1165,7 @@
     {
       "id": "dev.phantom.java-i18n",
       "name": "Phantom Internationalization for Java",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "java-i18n",
       "description": "Java internationalization: inspections for hard-coded strings, unresolved property keys, message format parameters, inconsistent resource bundles and title capitalization; I18nize to move literals into properties files; folding of message calls to their text; references, find usages and rename between Java and properties keys. Based on the upstream platform's Java Internationalization plugin (Apache 2.0); com.intellij.java-i18n stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java 국제화: 하드코딩된 문자열, 해석되지 않는 속성 키, 메시지 형식 파라미터, 일관되지 않은 리소스 번들, 제목 대소문자 인스펙션, 리터럴을 properties 파일로 옮기는 I18nize, 메시지 호출을 텍스트로 접기, Java와 properties 키 사이 참조, 사용처 찾기, 이름 바꾸기. 상위 플랫폼의 Java Internationalization 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.java-i18n는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1177,7 +1177,7 @@
         "com.intellij.java",
         "com.intellij.properties"
       ],
-      "download": "java-i18n-0.1.1/java-i18n-0.1.1.zip",
+      "download": "java-i18n-0.1.2/java-i18n-0.1.2.zip",
       "detect": [],
       "detectFiles": [
         "pom.xml",
@@ -1193,7 +1193,7 @@
     {
       "id": "dev.phantom.terminal",
       "name": "Phantom Terminal",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "source": "terminal",
       "description": "The integrated terminal: Bash, Zsh, Fish, PowerShell and cmd sessions in tabs and split panes, shell integration (command blocks, prompt, working directory tracking), command completion from bundled command specs, clickable file links, and commands that open in the IDE; Shell Script and others build on it. Based on the upstream platform's Terminal plugin (Apache 2.0); org.jetbrains.plugins.terminal stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "통합 터미널: 탭과 분할 창에서 Bash, Zsh, Fish, PowerShell, cmd 세션, 셸 통합(명령 블록, 프롬프트, 작업 디렉터리 추적), 내장 명령 스펙으로 명령 자동완성, 클릭할 수 있는 파일 링크, IDE에서 열리는 명령. Shell Script 등이 이것을 바탕으로 합니다. 상위 플랫폼의 Terminal 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.terminal는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1204,7 +1204,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "terminal-0.3.1/terminal-0.3.1.zip",
+      "download": "terminal-0.3.2/terminal-0.3.2.zip",
       "versions": [
         {
           "version": "0.2.0",
@@ -1221,7 +1221,7 @@
     {
       "id": "dev.phantom.grammar",
       "name": "Phantom Grammar",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "source": "grammar",
       "description": "Grammar, style and spelling checks for any text in the IDE: comments, string literals, documentation, commit messages, Markdown, XML, JSON, YAML, properties and plain text, with LanguageTool running locally; English is built in, other languages download when enabled; TOML, YAML, Markdown, Kotlin and others build on it. Built only on open-source code: the IDE layer of the upstream platform's Natural Languages plugin (Apache 2.0) and LanguageTool (LGPL 2.1), without the vendor's closed-source Grazie libraries. Replaces Phantom Natural Languages (dev.phantom.grazie); tanvd.grazi and dev.phantom.grazie stay as aliases, so plugins depending on them keep working. Compared with it: no Grazie rule engine checks or writing style profiles, no auto-fix, no downloaded Hunspell dictionaries for German, Russian and Ukrainian.",
       "descriptionKo": "IDE 안 모든 텍스트의 문법, 문체, 맞춤법 검사입니다. 주석, 문자열 리터럴, 문서, 커밋 메시지, Markdown, XML, JSON, YAML, properties, 일반 텍스트를 로컬에서 실행하는 LanguageTool로 검사합니다. 영어는 내장되어 있고 다른 언어는 켤 때 내려받습니다. TOML, YAML, Markdown, Kotlin 등이 이것을 바탕으로 합니다. 오픈 소스 코드로만 만들었습니다. 상위 플랫폼 Natural Languages 플러그인(Apache 2.0)의 IDE 계층과 LanguageTool(LGPL 2.1)을 쓰고, 벤더의 비공개 Grazie 라이브러리는 쓰지 않습니다. Phantom Natural Languages(dev.phantom.grazie)를 대신하며, tanvd.grazi와 dev.phantom.grazie는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. 그것과 비교해 Grazie 규칙 엔진 검사와 문체 프로필, 자동 수정, 독일어, 러시아어, 우크라이나어용 Hunspell 사전 다운로드가 없습니다.",
@@ -1232,7 +1232,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "grammar-0.2.5/grammar-0.2.5.zip",
+      "download": "grammar-0.2.6/grammar-0.2.6.zip",
       "detect": [],
       "aliases": [
         "tanvd.grazi",
@@ -1243,7 +1243,7 @@
     {
       "id": "dev.phantom.properties",
       "name": "Phantom Properties",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "properties",
       "description": "Properties files: highlighting, formatting, folding, completion, find usages and rename of keys, the Resource Bundle editor, inspections for unused, duplicate, incomplete and unsorted properties, structural search, properties-aware diff and merge, XML properties files and copyright headers; Java I18n, Spring Boot, Grazie, Groovy, Gradle and Maven build on it. Based on the upstream platform's Properties plugin (Apache 2.0); com.intellij.properties stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Properties 파일: 하이라이팅, 포매팅, 접기, 자동완성, 키의 사용처 찾기와 이름 바꾸기, Resource Bundle 에디터, 미사용, 중복, 불완전, 정렬되지 않은 속성 인스펙션, 구조 검색, properties를 이해하는 diff와 병합, XML properties 파일, 저작권 헤더. Java I18n, Spring Boot, Grazie, Groovy, Gradle, Maven이 이것을 바탕으로 합니다. 상위 플랫폼의 Properties 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.properties는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1254,7 +1254,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "properties-0.1.1/properties-0.1.1.zip",
+      "download": "properties-0.1.2/properties-0.1.2.zip",
       "detect": [],
       "aliases": [
         "com.intellij.properties",
@@ -1266,7 +1266,7 @@
     {
       "id": "dev.phantom.junit",
       "name": "Support for JUnit",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "junit",
       "description": "JUnit 3, 4, 5 and 6 for Java: run configurations for a class, method, package, directory, pattern, tags or unique id, run from the gutter with the test tree, rerun of failed tests, forked runs and debugging; test generation and navigation between a test and its subject; references from @MethodSource, @FieldSource and @EnumSource to their targets; and inspections and quick fixes such as malformed test declarations and JUnit 4 to 5 migration. Based on the upstream platform's JUnit plugin (Apache 2.0); JUnit stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Java용 JUnit 3, 4, 5, 6: 클래스, 메서드, 패키지, 디렉터리, 패턴, 태그, unique id 단위 실행 구성, 거터에서 실행과 테스트 트리, 실패한 테스트 다시 실행, 포크 실행과 디버깅, 테스트 생성과 테스트와 대상 사이 이동, @MethodSource, @FieldSource, @EnumSource에서 대상으로 가는 참조, 잘못 선언된 테스트와 JUnit 4에서 5로 옮기기 같은 인스펙션과 빠른 수정. 상위 플랫폼의 JUnit 플러그인(Apache 2.0)을 바탕으로 합니다. JUnit는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1277,7 +1277,7 @@
       "depends": [
         "com.intellij.java"
       ],
-      "download": "junit-0.1.3/junit-0.1.3.zip",
+      "download": "junit-0.1.4/junit-0.1.4.zip",
       "detect": [
         "junit:junit",
         "org.junit.jupiter:junit-jupiter-api",
@@ -1290,7 +1290,7 @@
     {
       "id": "dev.phantom.repository-search",
       "name": "Phantom Repository Search",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "repository-search",
       "description": "Dependency completion for Apache Maven pom.xml and Gradle build scripts (group, artifact and version suggestions from the local Maven index, Gradle caches and project modules) and the repository search API Maven and Gradle build on; the vendor's Package Search service is never called and no usage statistics are collected. Based on the upstream platform's Repository Search plugin (Apache 2.0); org.jetbrains.idea.reposearch stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Apache Maven pom.xml과 Gradle 빌드 스크립트의 의존성 자동완성(로컬 Maven 인덱스, Gradle 캐시, 프로젝트 모듈에서 그룹, 아티팩트, 버전 제안)과 Maven, Gradle이 바탕으로 하는 저장소 검색 API입니다. 벤더의 Package Search 서비스는 호출하지 않으며 사용 통계를 모으지 않습니다. 상위 플랫폼의 Repository Search 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.idea.reposearch는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1301,7 +1301,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "repository-search-0.1.3/repository-search-0.1.3.zip",
+      "download": "repository-search-0.1.4/repository-search-0.1.4.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.idea.reposearch",
@@ -1311,7 +1311,7 @@
     {
       "id": "dev.phantom.json",
       "name": "Phantom JSON",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "json",
       "description": "JSON, JSON5 and JSON Lines files: highlighting, formatting, folding, structure view, Copy JSON Pointer, and JSON Schema mappings, the schemastore.org catalog, completion, validation, documentation and quick fixes; YAML, TOML, OpenAPI and others build on it. Based on the upstream platform's JSON plugin (Apache 2.0); com.intellij.modules.json stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "JSON, JSON5, JSON Lines 파일: 하이라이팅, 포매팅, 접기, 구조 뷰, Copy JSON Pointer, JSON Schema 매핑, schemastore.org 카탈로그, 자동완성, 검증, 문서, 빠른 수정. YAML, TOML, OpenAPI 등이 이것을 바탕으로 합니다. 상위 플랫폼의 JSON 플러그인(Apache 2.0)을 바탕으로 합니다. com.intellij.modules.json는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1322,7 +1322,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "json-0.1.3/json-0.1.3.zip",
+      "download": "json-0.1.4/json-0.1.4.zip",
       "detect": [],
       "aliases": [
         "com.intellij.modules.json",
@@ -1383,7 +1383,7 @@
     {
       "id": "dev.phantom.groovy",
       "name": "Support for Groovy",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "groovy",
       "description": "Apache Groovy: highlighting, completion, inspections and quick fixes, intentions, refactorings, formatting, structural search, GDSL scripts, Groovy and Gant run configurations with debugger hot swap, the Groovy console, Grape, compilation in the IDE build (Groovy or Eclipse compiler, stub generation), Spock and Geb support, and the Ant, Git and Copyright integrations; Gradle, Maven and others build on it. Based on the upstream platform's Groovy plugin (Apache 2.0); org.intellij.groovy stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261116 (Nov 16, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Apache Groovy: 하이라이팅, 자동완성, 인스펙션과 빠른 수정, 인텐션, 리팩터링, 포매팅, 구조 검색, GDSL 스크립트, 디버거 핫 스왑을 지원하는 Groovy와 Gant 실행 구성, Groovy 콘솔, Grape, IDE 빌드에서의 컴파일(Groovy 또는 Eclipse 컴파일러, 스텁 생성), Spock과 Geb 지원, Ant, Git, Copyright 연동. Gradle, Maven 등이 이것을 바탕으로 합니다. 상위 플랫폼의 Groovy 플러그인(Apache 2.0)을 바탕으로 합니다. org.intellij.groovy는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261116(2026년 11월 16일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1396,7 +1396,7 @@
         "com.intellij.properties",
         "com.intellij.groovy.scripting"
       ],
-      "download": "groovy-0.1.5/groovy-0.1.5.zip",
+      "download": "groovy-0.1.6/groovy-0.1.6.zip",
       "detect": [
         "org.apache.groovy:groovy",
         "org.codehaus.groovy:groovy"
@@ -1432,7 +1432,7 @@
     {
       "id": "dev.phantom.images",
       "name": "Phantom Images",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "images",
       "description": "Image files open in a viewer with zoom, grid, transparency chessboard, thumbnails, Set Background Image, external editor and a scientific view (channels, grayscale, binarize, normalize, rotate); SVG files are XML with a preview and Convert SVG to PNG. Based on the upstream platform's Images plugin (Apache 2.0), without its usage statistics; com.intellij.platform.images stays as an alias, so plugins depending on it (htmltools, markdown, webp and others) keep working. Bundled with Phantom from build 262.261117; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "이미지 파일을 확대, 격자, 투명 체스판, 썸네일, Set Background Image, 외부 에디터, 과학 뷰(채널, 회색조, 이진화, 정규화, 회전)가 있는 뷰어로 엽니다. SVG 파일은 미리보기가 있는 XML로 열리며 Convert SVG to PNG를 제공합니다. 상위 플랫폼의 Images 플러그인(Apache 2.0)을 사용 통계 없이 바탕으로 합니다. com.intellij.platform.images는 별칭으로 남아 있어 이에 의존하는 플러그인(htmltools, markdown, webp 등)이 계속 동작합니다. Phantom 빌드 262.261117부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1443,7 +1443,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "images-0.1.1/images-0.1.1.zip",
+      "download": "images-0.1.2/images-0.1.2.zip",
       "detect": [],
       "aliases": [
         "com.intellij.platform.images"
@@ -1498,7 +1498,7 @@
     {
       "id": "dev.phantom.gradle-core",
       "name": "Support for Gradle",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "gradle-core",
       "description": "Gradle projects: import and sync of the Gradle model, the Gradle tool window, Gradle run configurations and tasks, daemons, and editing help for Gradle files (completion in build scripts, version catalogs and gradle.properties). A fork of the upstream platform's Gradle plugin (Apache 2.0); com.intellij.gradle stays as an alias, so plugins depending on it keep working. Not bundled from Phantom 262.261126 on, which no longer bundles Gradle; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Gradle 프로젝트: Gradle 모델 가져오기와 동기화, Gradle 도구 창, Gradle 실행 구성과 태스크, 데몬, Gradle 파일 편집 도움(빌드 스크립트, 버전 카탈로그, gradle.properties 자동완성). 상위 플랫폼 Gradle 플러그인(Apache 2.0)의 포크입니다. com.intellij.gradle은 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. 더는 Gradle을 번들하지 않는 Phantom 262.261126부터는 번들되지 않습니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1509,7 +1509,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "gradle-core-0.1.2/gradle-core-0.1.2.zip",
+      "download": "gradle-core-0.1.3/gradle-core-0.1.3.zip",
       "detectFiles": [
         "build.gradle",
         "build.gradle.kts",
@@ -1526,7 +1526,7 @@
     {
       "id": "dev.phantom.gradle-java",
       "name": "Support for Gradle (Java)",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "gradle-java",
       "description": "Java support for Gradle projects: Java import, running and debugging tests and applications through Gradle, the Groovy DSL, the New Project wizard, coverage and the JPS builder. Needs Support for Java and Support for Gradle. A fork of the upstream platform's Gradle for Java plugin (Apache 2.0); org.jetbrains.plugins.gradle stays as an alias. Not bundled from Phantom 262.261126 on; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Gradle 프로젝트의 Java 지원: Java 가져오기, Gradle로 테스트와 애플리케이션 실행 및 디버깅, Groovy DSL, 새 프로젝트 마법사, 커버리지, JPS 빌더. Support for Java와 Support for Gradle이 필요합니다. 상위 플랫폼 Gradle for Java 플러그인(Apache 2.0)의 포크이며 org.jetbrains.plugins.gradle은 별칭으로 남아 있습니다. Phantom 262.261126부터는 번들되지 않습니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1538,7 +1538,7 @@
         "com.intellij.java",
         "com.intellij.gradle"
       ],
-      "download": "gradle-java-0.1.1/gradle-java-0.1.1.zip",
+      "download": "gradle-java-0.1.2/gradle-java-0.1.2.zip",
       "detectFiles": [
         "build.gradle",
         "build.gradle.kts",
@@ -1556,7 +1556,7 @@
     {
       "id": "dev.phantom.navbar",
       "name": "Phantom Navigation Bar",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "navbar",
       "description": "The navigation bar: the path of the current file above or below the editor, with popups to browse and open files. Based on the upstream platform's Navbar plugin (Apache 2.0); intellij.navbar.plugin stays as an alias and the content module names stay the upstream ones. Bundled with Phantom from build 262.261120; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "내비게이션 바: 에디터 위나 아래에 현재 파일 경로를 보여 주고, 팝업으로 파일을 둘러보고 엽니다. 상위 플랫폼의 Navbar 플러그인(Apache 2.0)을 바탕으로 합니다. intellij.navbar.plugin은 별칭으로 남아 있고 콘텐츠 모듈 이름도 상위 그대로입니다. Phantom 빌드 262.261120부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1567,7 +1567,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "navbar-0.1.3/navbar-0.1.3.zip",
+      "download": "navbar-0.1.4/navbar-0.1.4.zip",
       "detect": [],
       "aliases": [
         "intellij.navbar.plugin",
@@ -1597,7 +1597,7 @@
     {
       "id": "dev.phantom.serviceview",
       "name": "Phantom Services View",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "serviceview",
       "description": "The Services tool window: run configurations, servers, databases, Docker and other services in one place, with the run dashboard. Based on the upstream platform's Services View plugin (Apache 2.0); intellij.execution.serviceView.plugin stays as an alias and the content module names stay the upstream ones. Needs Phantom Navigation Bar. Bundled with Phantom from build 262.261120; older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "Services 도구 창: 실행 구성, 서버, 데이터베이스, Docker 등 서비스를 한곳에서 보고 실행 대시보드를 제공합니다. 상위 플랫폼의 Services View 플러그인(Apache 2.0)을 바탕으로 합니다. intellij.execution.serviceView.plugin은 별칭으로 남아 있고 콘텐츠 모듈 이름도 상위 그대로입니다. Phantom Navigation Bar가 필요합니다. Phantom 빌드 262.261120부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1609,7 +1609,7 @@
         "com.intellij.modules.lang",
         "intellij.navbar.plugin"
       ],
-      "download": "serviceview-0.1.3/serviceview-0.1.3.zip",
+      "download": "serviceview-0.1.4/serviceview-0.1.4.zip",
       "detect": [],
       "aliases": [
         "intellij.execution.serviceView.plugin"
@@ -1748,6 +1748,21 @@
       "until": "262.*",
       "depends": [],
       "download": "sync-0.1.5/sync-0.1.5.zip",
+      "detect": []
+    },
+    {
+      "id": "dev.phantom.grid",
+      "name": "Phantom Grid",
+      "version": "0.1.3",
+      "source": "grid",
+      "description": "The data grid that other plugins show tables in: sorting, filtering, paging, cell editing with value editors, record and transposed views, column statistics, and copying or exporting rows through extractors (CSV, TSV, HTML, XLSX and scripts). CSV and TSV files open as a table next to the text editor. Phantom's ai-integrations and mybatis build on it.",
+      "descriptionKo": "다른 플러그인이 표를 보여 줄 때 쓰는 데이터 그리드입니다: 정렬, 필터, 페이지 나누기, 값 편집기로 셀 편집, 레코드 보기와 행·열 바꿔 보기, 열 통계, 그리고 추출기(CSV, TSV, HTML, XLSX, 스크립트)로 행을 복사하거나 내보내기. CSV와 TSV 파일은 텍스트 편집기 옆에서 표로 열립니다. Phantom의 ai-integrations와 mybatis 플러그인이 이것을 바탕으로 동작합니다.",
+      "vendor": "Phantom",
+      "category": "Editor",
+      "since": "262",
+      "until": "262.*",
+      "depends": [],
+      "download": "grid-0.1.3/grid-0.1.3.zip",
       "detect": []
     }
   ]
