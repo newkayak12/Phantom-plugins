@@ -23,7 +23,7 @@ class AtlassianAgentTools : AgentTools {
       try {
         tool.call(strings)
       } catch (e: AtlassianError) {
-        throw McpToolError(e.message ?: "Failed")
+        throw McpToolError(e.message ?: "Failed").apply { initCause(e) }
       }
     }
   }

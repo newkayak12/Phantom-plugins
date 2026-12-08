@@ -2,12 +2,13 @@
 package dev.phantom.atlassian
 
 import com.intellij.util.io.HttpRequests
+import com.intellij.util.io.RequestBuilder
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Base64
 
 /** A request Atlassian answered with an error, or that never got there; [message] is what the user or agent is told. */
-class AtlassianError(message: String, val status: Int = 0) : RuntimeException(message)
+class AtlassianError(message: String, val status: Int = 0, cause: Throwable? = null) : RuntimeException(message, cause)
 
 /**
  * One call to the configured site: [path] starts with "/" (`/rest/api/3/...`, `/wiki/api/v2/...`), [body] is JSON or
@@ -24,8 +25,29 @@ fun interface AtlassianTransport {
  */
 class HttpAtlassianTransport(private val site: String, private val email: String, private val token: String) : AtlassianTransport {
   override fun send(method: String, path: String, body: String?): String {
-    val base = siteUrl(site) ?: throw AtlassianError(AtlassianBundle.message("error.site"))
-    if (email.isBlank() || token.isBlank()) throw AtlassianError(AtlassianBundle.message("error.not.configured"))
+    val request = request(method, path)
+    return try {
+      request.connect { r ->
+        if (body != null) r.write(body)
+        val status = (r.connection as HttpURLConnection).responseCode
+        val text = if (status == HttpURLConnection.HTTP_NO_CONTENT) "" else r.readString()
+        if (status !in 200..299) throw AtlassianError(AtlassianResponses.errorText(status, text), status)
+        text
+      }
+    } catch (e: java.io.IOException) {
+      throw AtlassianError(AtlassianBundle.message("error.io", e.message ?: e.toString()), cause = e)
+    }
+  }
+
+  /** The request with its credentials, or the reason none can be made; nothing is sent here. */
+  private fun request(method: String, path: String): RequestBuilder {
+    val base = siteUrl(site)
+    val problem = when {
+      base == null -> "error.site"
+      email.isBlank() || token.isBlank() -> "error.not.configured"
+      else -> null
+    }
+    if (problem != null) throw AtlassianError(AtlassianBundle.message(problem))
     val auth = "Basic " + Base64.getEncoder().encodeToString("$email:$token".toByteArray())
     val url = base + path
     val request = when (method) {
@@ -35,22 +57,8 @@ class HttpAtlassianTransport(private val site: String, private val email: String
       "DELETE" -> HttpRequests.delete(url, JSON)
       else -> error("Unsupported method $method")
     }
-    return try {
-      request
-        .accept(JSON)
-        .isReadResponseOnError(true)
-        .throwStatusCodeException(false)
-        .tuner { it.setRequestProperty("Authorization", auth) }
-        .connect { r ->
-          if (body != null) r.write(body)
-          val status = (r.connection as HttpURLConnection).responseCode
-          val text = if (status == HttpURLConnection.HTTP_NO_CONTENT) "" else r.readString()
-          if (status !in 200..299) throw AtlassianError(AtlassianResponses.errorText(status, text), status)
-          text
-        }
-    } catch (e: java.io.IOException) {
-      throw AtlassianError(AtlassianBundle.message("error.io", e.message ?: e.toString()))
-    }
+    return request.accept(JSON).isReadResponseOnError(true).throwStatusCodeException(false)
+      .tuner { it.setRequestProperty("Authorization", auth) }
   }
 
   companion object {

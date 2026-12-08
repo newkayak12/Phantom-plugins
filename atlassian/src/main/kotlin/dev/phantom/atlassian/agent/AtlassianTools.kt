@@ -49,7 +49,9 @@ object AtlassianTools {
     else -> all().filter { it.readOnly }
   }
 
-  fun all(): List<AtlassianTool> = listOf(
+  fun all(): List<AtlassianTool> = jiraTools() + confluenceTools()
+
+  private fun jiraTools(): List<AtlassianTool> = listOf(
     read("jira_search", "List Jira issues by JQL: one line per issue (key, status, type, assignee, summary). Without jql: the user's open issues.",
       listOf(p("jql", "JQL, e.g. project = APP AND status = \"In Progress\" ORDER BY updated DESC"), limit(JiraClient.DEFAULT_LIMIT, JiraClient.MAX_LIMIT))) { a ->
       val issues = settings.jira().search(a["jql"]?.takeIf { it.isNotBlank() } ?: JiraClient.DEFAULT_JQL, int(a, "limit") ?: JiraClient.DEFAULT_LIMIT)
@@ -83,6 +85,9 @@ object AtlassianTools {
       jira.transition(key, t.id)
       "$key is now ${t.to ?: t.name}."
     },
+  )
+
+  private fun confluenceTools(): List<AtlassianTool> = listOf(
     read("confluence_search", "Find Confluence pages by words or by CQL: one line per page (id, space, title) and an excerpt.",
       listOf(p("query", "Words, or CQL such as space = DEV AND title ~ \"plan\""), limit(ConfluenceClient.DEFAULT_LIMIT, ConfluenceClient.MAX_LIMIT)), listOf("query")) { a ->
       val hits = settings.confluence().search(required(a, "query"), int(a, "limit") ?: ConfluenceClient.DEFAULT_LIMIT)
