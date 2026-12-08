@@ -1,0 +1,9 @@
+<idea-plugin package="dev.phantom.ai.atlassian">
+  <!-- Loads only with Support for Atlassian: its Jira and Confluence tools reach the agents through MCP -->
+  <dependencies>
+    <plugin id="dev.phantom.atlassian"/>
+  </dependencies>
+  <extensions defaultExtensionNs="dev.phantom.ai">
+    <agentTools implementation="dev.phantom.ai.atlassian.AtlassianAgentTools"/>
+  </extensions>
+</idea-plugin>

@@ -59,6 +59,8 @@
   <!-- with Phantom Database Console: the agents' read-only database tools -->
   <content namespace="jetbrains">
     <module name="phantom.ai.db"/>
+    <!-- with Support for Atlassian: the agents' Jira and Confluence tools -->
+    <module name="phantom.ai.atlassian"/>
   </content>
 
   <extensions defaultExtensionNs="com.intellij">

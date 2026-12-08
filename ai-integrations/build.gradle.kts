@@ -19,6 +19,8 @@ dependencies {
     testBundledPlugin("com.intellij.java") // a real language for the IDE index queries
     // Phantom Database Console: the optional phantom.ai.db module uses its data sources (not bundled in the zip)
     localPlugin(project(":db"))
+    // Support for Atlassian: the optional phantom.ai.atlassian module serves its agent tools (not bundled in the zip)
+    localPlugin(project(":atlassian"))
     bundledPlugin("intellij.grid.core.plugin")
     bundledModule("intellij.grid")
     bundledModule("intellij.grid.core.impl")
