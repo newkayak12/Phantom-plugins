@@ -1,0 +1,19 @@
+<idea-plugin>
+  <id>dev.phantom.atlassian</id>
+  <name>Support for Atlassian</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.AtlassianBundle</resource-bundle>
+  <category>Tools Integration</category>
+  <description><![CDATA[
+  Jira issues and Confluence pages of an Atlassian Cloud site in a tool window: issues by JQL with their status history
+  and workflow transitions, pages by search with create, edit and delete. Uses your account e-mail and an API token,
+  kept in the IDE's password store, and calls only your site, only when you ask. With Phantom AI Integration the agents
+  get the same as tools, off until you allow it, and every change they ask for is confirmed in the IDE.
+  Atlassian, Jira and Confluence are trademarks of Atlassian; this plugin is not affiliated with or endorsed by Atlassian.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+  </dependencies>
+
+</idea-plugin>
