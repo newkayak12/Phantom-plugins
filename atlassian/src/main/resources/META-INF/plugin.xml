@@ -17,6 +17,9 @@
   </dependencies>
 
   <extensions defaultExtensionNs="com.intellij">
+    <!-- opens no connection by itself: the Jira list loads when its tab is first shown, Confluence on a search -->
+    <toolWindow id="Atlassian" anchor="right" secondary="false" icon="/icons/phantom/toolwindow/atlassian.svg" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.atlassian.ui.AtlassianToolWindowFactory"/>
     <applicationConfigurable parentId="tools" instance="dev.phantom.atlassian.AtlassianConfigurable"
                              id="dev.phantom.atlassian" key="settings.title" bundle="messages.AtlassianBundle"/>
   </extensions>
