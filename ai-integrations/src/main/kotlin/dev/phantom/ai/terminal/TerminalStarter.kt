@@ -89,6 +89,8 @@ class LocalTerminalStarter(private val project: Project) : TerminalStarter {
     val jediTerm = ShellTerminalWidget.asShellJediTermWidget(widget)
     if (jediTerm != null) {
       TerminalDrop.install(jediTerm.terminalPanel, parent) { jediTerm.terminalStarter?.sendString(it, true) }
+      // files and images on the clipboard are pasted as paths too; JediTerm's paste takes only text
+      TerminalPaste.install(jediTerm.terminalPanel) { jediTerm.terminalStarter?.sendString(it, true) }
       val sendEscape = { jediTerm.terminalStarter?.sendString(ESC, true); Unit }
       escapeBeforeThePanel(jediTerm.terminalPanel, sendEscape)
       escapeToAgent(jediTerm.terminalPanel, parent, sendEscape)
