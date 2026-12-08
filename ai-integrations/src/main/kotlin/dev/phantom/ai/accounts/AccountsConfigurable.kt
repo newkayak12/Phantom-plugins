@@ -39,6 +39,7 @@ class AccountsConfigurable(
   private var skipBox: JBCheckBox? = null
   private var dbBox: JBCheckBox? = null
   private var prBox: JBCheckBox? = null
+  private var attentionBox: JBCheckBox? = null
 
   override fun getDisplayName(): String = PhantomAiBundle.message("accounts.title")
 
@@ -56,9 +57,10 @@ class AccountsConfigurable(
     val k = JBCheckBox(PhantomAiBundle.message("settings.skip.permissions")).apply { name = "settings.skip.permissions" }
     val d = JBCheckBox(PhantomAiBundle.message("settings.db.tools")).apply { name = "settings.db.tools" }
     val pr = JBCheckBox(PhantomAiBundle.message("settings.pr.titles")).apply { name = "settings.pr.titles" }
-    hooksBox = h; skipBox = k; dbBox = d; prBox = pr
+    val at = JBCheckBox(PhantomAiBundle.message("settings.attention")).apply { name = "settings.attention" }
+    hooksBox = h; skipBox = k; dbBox = d; prBox = pr; attentionBox = at
     val options = JPanel().apply { layout = BoxLayout(this, BoxLayout.Y_AXIS); border = JBUI.Borders.emptyTop(12) }
-    for ((box, help) in listOf(h to "settings.hooks.help", k to "settings.skip.permissions.help", d to "settings.db.tools.help", pr to "settings.pr.titles.help")) {
+    for ((box, help) in listOf(h to "settings.hooks.help", k to "settings.skip.permissions.help", d to "settings.db.tools.help", pr to "settings.pr.titles.help", at to "settings.attention.help")) {
       options.add(JPanel(FlowLayout(FlowLayout.LEFT, 4, 0)).apply { add(box) })
       options.add(JPanel(FlowLayout(FlowLayout.LEFT, 4, 0)).apply { add(help(PhantomAiBundle.message(help)).apply { name = help }) })
     }
@@ -82,6 +84,7 @@ class AccountsConfigurable(
     skipBox?.isSelected = s.skipPermissions
     dbBox?.isSelected = s.dbTools
     prBox?.isSelected = s.prTitles
+    attentionBox?.isSelected = s.attentionNotifications
   }
 
   private fun optionsModified(): Boolean {
@@ -89,7 +92,8 @@ class AccountsConfigurable(
     return hooksBox?.let { it.isSelected != (hooks.consent() == HookConsent.ALLOWED) } == true ||
       skipBox?.let { it.isSelected != s.skipPermissions } == true ||
       dbBox?.let { it.isSelected != s.dbTools } == true ||
-      prBox?.let { it.isSelected != s.prTitles } == true
+      prBox?.let { it.isSelected != s.prTitles } == true ||
+      attentionBox?.let { it.isSelected != s.attentionNotifications } == true
   }
 
   private fun rebuild() {
@@ -158,6 +162,7 @@ class AccountsConfigurable(
     skipBox?.let { s.skipPermissions = it.isSelected }
     dbBox?.let { s.dbTools = it.isSelected }
     prBox?.let { s.prTitles = it.isSelected }
+    attentionBox?.let { s.attentionNotifications = it.isSelected }
     // turning the tools off also forgets which data sources were allowed: turned on again, each is asked for again
     if (!s.dbTools) s.dbAllowedSources = mutableListOf()
     hooksBox?.let { box ->
@@ -176,6 +181,6 @@ class AccountsConfigurable(
 
   override fun disposeUIResources() {
     root = null
-    hooksBox = null; skipBox = null; dbBox = null; prBox = null
+    hooksBox = null; skipBox = null; dbBox = null; prBox = null; attentionBox = null
   }
 }
