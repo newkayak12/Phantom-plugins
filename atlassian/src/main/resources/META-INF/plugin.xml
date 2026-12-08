@@ -16,4 +16,8 @@
     <plugin id="com.intellij.modules.platform"/>
   </dependencies>
 
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationConfigurable parentId="tools" instance="dev.phantom.atlassian.AtlassianConfigurable"
+                             id="dev.phantom.atlassian" key="settings.title" bundle="messages.AtlassianBundle"/>
+  </extensions>
 </idea-plugin>
