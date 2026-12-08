@@ -1,0 +1,38 @@
+# Support for Atlassian
+
+`dev.phantom.atlassian` · [English](./README.md)
+
+Atlassian Cloud 사이트 하나의 Jira 이슈와 Confluence 페이지를 Atlassian 도구 창에서 다루고, Phantom AI Integration이 있으면
+에이전트의 도구로도 제공합니다.
+
+Atlassian, Jira, Confluence는 Atlassian의 상표입니다. 이 플러그인은 Atlassian과 제휴·후원·보증 관계가 없으며, 사용자의
+사이트 REST API를 사용자 계정으로 호출합니다.
+
+- **설정:** Settings | Tools | Atlassian에 사이트(`acme` 또는 `acme.atlassian.net`), 계정 이메일, API 토큰(id.atlassian.com |
+  보안 | API 토큰)을 넣습니다. 토큰은 설정 파일이 아니라 IDE의 암호 저장소에 보관합니다. 연결 테스트는 사이트에 계정을
+  물어 확인합니다.
+- **Jira 탭:** JQL로 이슈를 찾습니다(기본은 내 미해결 이슈, JQL은 기억됨). 이슈를 고르면 본문과 상태 이력(언제, 어느
+  상태에서 어느 상태로, 누가)이 나옵니다. 상태 전이...는 그 이슈의 워크플로가 지금 허용하는 전이를 보여 주고 고른 것을
+  적용합니다. 브라우저에서 열기는 이슈를 엽니다.
+- **Confluence 탭:** 검색어나 CQL(`space = DEV AND title ~ "plan"`)로 찾고, 고른 페이지를 텍스트로 읽습니다. 새 페이지...
+  (스페이스 키, 선택적 상위 페이지 id, 제목, 본문), 수정...(제목과 본문), 삭제(먼저 묻고 스페이스의 휴지통으로 보냄)가
+  있습니다. 본문은 저장 형식(Confluence의 XHTML)으로 편집합니다. 그대로 다시 저장되는 형식이기 때문이며, 서식 편집기는
+  없습니다.
+- **에이전트 (Phantom AI Integration 사용 시, 기본 꺼짐):** "에이전트가 Jira 이슈와 Confluence 페이지를 읽도록 허용"을 켜면
+  Claude Code와 Codex가 `jira_search`, `jira_get_issue`(상태 이력과 가능한 전이 포함), `confluence_search`,
+  `confluence_get_page`를 씁니다. "에이전트가 ... 변경을 요청하도록 허용"을 켜면 `jira_transition`,
+  `confluence_create_page`, `confluence_update_page`, `confluence_delete_page`가 더해지며, 호출마다 무엇을 바꾸는지
+  대화 상자로 보여 주고 확인하지 않으면 아무것도 하지 않습니다. 꺼진 도구는 에이전트에게 보이지 않습니다.
+
+## 사용 전에 읽어 주세요
+
+- **에이전트가 읽은 내용은 그 AI 제공자에게 갑니다.** 도구가 돌려준 이슈 본문, 상태 이력, 페이지 내용은 에이전트의
+  대화에 들어가고, Claude Code는 이를 Anthropic에, Codex는 OpenAI에 보냅니다.
+- **사용자의 사이트만, 요청할 때만 호출합니다.** 요청은 `https://<site>.atlassian.net`으로만 가며, Atlassian Cloud 호스트가
+  아닌 사이트는 토큰을 쓰기 전에 거절합니다. 시작할 때나 주기적으로는 아무것도 요청하지 않습니다. Jira 목록은 탭이 처음
+  보일 때, Enter, 새로 고침에서, Confluence는 Enter에서, 에이전트는 도구 호출로만 요청합니다.
+- **API 토큰은 사용자 권한 그대로입니다.** 계정이 보고 바꿀 수 있는 것은 플러그인도, 허용한 뒤에는 에이전트도 요청할 수
+  있습니다. 에이전트의 변경은 항상 IDE에서 확인합니다.
+
+제한: Atlassian Cloud만 지원합니다(Data Center·Server, OAuth 없음). 사이트는 하나입니다. 이슈 목록은 최대 50개, 페이지
+검색은 25개를 보여 줍니다. 댓글, 첨부, 보드, 이슈 생성은 없습니다.
