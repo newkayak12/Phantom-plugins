@@ -84,6 +84,8 @@ class AiStateData : BaseState() {
   var ghostModeDeclined by property(false)
   /** The user chose "Don't Show Again" on the tmux hint shown when an agent session starts without tmux. */
   var tmuxHintDeclined by property(false)
+  /** A balloon (and a system notification in the background) when an agent needs an answer or finishes; on by default. */
+  var attentionNotifications by property(true)
 }
 
 /** The user's answer to changing the agents' own config files: not asked yet, allowed, or refused. */
