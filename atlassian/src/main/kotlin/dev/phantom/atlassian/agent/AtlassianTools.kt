@@ -42,6 +42,13 @@ object AtlassianTools {
 
   private val settings get() = AtlassianSettings.getInstance()
 
+  /** The tools the settings allow now: none, the four that read, or all eight. Agents are not shown the others. */
+  fun available(): List<AtlassianTool> = when {
+    !settings.state.agentTools -> emptyList()
+    settings.state.agentWrites -> all()
+    else -> all().filter { it.readOnly }
+  }
+
   fun all(): List<AtlassianTool> = listOf(
     read("jira_search", "List Jira issues by JQL: one line per issue (key, status, type, assignee, summary). Without jql: the user's open issues.",
       listOf(p("jql", "JQL, e.g. project = APP AND status = \"In Progress\" ORDER BY updated DESC"), limit(JiraClient.DEFAULT_LIMIT, JiraClient.MAX_LIMIT))) { a ->
