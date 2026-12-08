@@ -4,12 +4,23 @@ package dev.phantom.ai.terminal
 import com.intellij.ide.dnd.DnDDropHandler
 import com.intellij.ide.dnd.DnDSupport
 import com.intellij.ide.dnd.FileCopyPasteUtil
+import com.intellij.ide.dnd.FileFlavorProvider
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.ide.CopyPasteManager
+import com.intellij.openapi.util.SystemInfo
+import com.intellij.terminal.JBTerminalPanel
+import com.intellij.util.ui.ImageUtil
 import dev.phantom.ai.core.bestEffort
+import java.awt.Image
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.Transferable
+import java.awt.event.InputEvent
+import java.awt.event.KeyEvent
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import javax.imageio.ImageIO
 import javax.swing.JComponent
 
 /**
@@ -59,8 +70,11 @@ object TerminalDrop {
       .disableAsSource()
       .enableAsNativeTarget()
       .setTargetChecker { event ->
-        event.isDropPossible = FileCopyPasteUtil.getFileListFromAttachedObject(event.attachedObject).isNotEmpty()
-        true
+        // only the flavors are asked while the drag is over the terminal: the files of a drag from outside the IDE
+        // cannot be read before the drop, and FileCopyPasteUtil turns that failure into "no files"
+        event.isDropPossible = droppable(FileCopyPasteUtil.isFileListFlavorAvailable(event), event.attachedObject)
+        // DnDTargetChecker: true hands the event to the parent component, which is right only for what is not ours
+        !event.isDropPossible
       }
       .setDropHandler(DnDDropHandler { event ->
         val files = FileCopyPasteUtil.getFileListFromAttachedObject(event.attachedObject)
@@ -73,6 +87,9 @@ object TerminalDrop {
       .install()
   }
 
+  /** Pure: a drag carries files when it offers a file list flavor, or is one from inside the IDE that can give files. */
+  fun droppable(fileListFlavor: Boolean, attached: Any?): Boolean = fileListFlavor || attached is FileFlavorProvider
+
   /** A file under macOS's `TemporaryItems/NSIRD_*` (a screenshot preview) is copied out; any other file is used as is. */
   private fun keep(file: File): File {
     if (!file.path.contains("/TemporaryItems/NSIRD_")) return file
@@ -80,5 +97,50 @@ object TerminalDrop {
       val dir = Files.createTempDirectory("phantom-drop-")
       Files.copy(file.toPath(), dir.resolve(file.name), StandardCopyOption.REPLACE_EXISTING).toFile()
     }.onFailure { LOG.debug("copying the dropped screenshot failed", it) }.getOrDefault(file)
+  }
+}
+
+/**
+ * What Paste types into an agent terminal when the clipboard holds no text: files copied in Finder or the Project view
+ * as their paths, and a copied image or screenshot as the path of a PNG written for it ([TerminalDropText], so the agent
+ * takes an image as an attachment). JediTerm's own paste knows only text and would paste nothing.
+ */
+object TerminalPaste {
+  private val LOG = logger<TerminalPaste>()
+
+  /** The text to type for [clipboard]; null when the terminal's own paste should run (text, or nothing we know). */
+  fun text(clipboard: Transferable?): String? {
+    if (clipboard == null) return null
+    val files = FileCopyPasteUtil.getFileList(clipboard).orEmpty()
+    if (files.isNotEmpty()) return TerminalDropText.of(files.map { it.path })
+    // a copied piece of text may come with a rendering of it: text wins
+    if (clipboard.isDataFlavorSupported(DataFlavor.stringFlavor) || !clipboard.isDataFlavorSupported(DataFlavor.imageFlavor)) return null
+    return bestEffort {
+      val image = ImageUtil.toBufferedImage(clipboard.getTransferData(DataFlavor.imageFlavor) as Image)
+      val file = Files.createTempDirectory("phantom-paste-").resolve("pasted-image.png").toFile()
+      ImageIO.write(image, "png", file)
+      TerminalDropText.of(listOf(file.path))
+    }.onFailure { LOG.debug("writing the pasted image failed", it) }.getOrNull()
+  }
+
+  /** Paste on this system: Cmd+V on macOS, Ctrl+Shift+V elsewhere (Ctrl+V is the agent's own key). */
+  fun isPasteKey(e: KeyEvent): Boolean {
+    if (e.id != KeyEvent.KEY_PRESSED || e.keyCode != KeyEvent.VK_V) return false
+    val wanted = if (SystemInfo.isMac) InputEvent.META_DOWN_MASK else InputEvent.CTRL_DOWN_MASK or InputEvent.SHIFT_DOWN_MASK
+    val all = InputEvent.META_DOWN_MASK or InputEvent.CTRL_DOWN_MASK or InputEvent.SHIFT_DOWN_MASK or InputEvent.ALT_DOWN_MASK
+    return e.modifiersEx and all == wanted
+  }
+
+  /**
+   * Runs before the panel's own key handling, as Esc does ([escapeBeforeThePanel]): a paste of files or of an image is
+   * typed by [type] and consumed; a paste of text is left to the terminal.
+   */
+  fun install(panel: JBTerminalPanel, clipboard: () -> Transferable? = { CopyPasteManager.getInstance().contents }, type: (String) -> Unit) {
+    panel.addPreKeyEventHandler { e ->
+      if (!isPasteKey(e)) return@addPreKeyEventHandler
+      val text = text(clipboard()) ?: return@addPreKeyEventHandler
+      type(text)
+      e.consume()
+    }
   }
 }
