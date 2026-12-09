@@ -45,19 +45,25 @@ class ConfluenceTreeTest {
     assertTrue(transport.calls.single().second.endsWith("body-format=export_view"))
   }
 
-  @Test fun siteImagesAreInlinedAndOthersStay() {
+  @Test fun attachmentImagesAreFetchedThroughTheRestDownload() {
     val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
     val asked = ArrayList<String>()
+    val sent = ArrayList<String>()
     val transport = object : AtlassianTransport {
-      override fun send(method: String, path: String, body: String?) = ""
+      override fun send(method: String, path: String, body: String?): String {
+        sent += path
+        return """{"results":[{"id":"att5","title":"a b.png"}]}"""
+      }
       override fun download(path: String, limit: Int): ByteArray { asked += path; return png }
     }
     val site = "https://acme.atlassian.net"
-    val html = """<img src="$site/wiki/download/a.png?v=1&amp;x=2"><img src="/wiki/download/b.png"><img src="https://other.example/c.png">"""
+    val html = """<img src="$site/wiki/download/attachments/42/a%20b.png?api=v2"><img src="/wiki/download/thumbnails/42/missing.png"><img src="https://other.example/c.png">"""
     val out = ConfluenceClient(transport).inlineImages(html, site)
-    assertEquals(listOf("/wiki/download/a.png?v=1&x=2", "/wiki/download/b.png"), asked)
-    assertEquals(2, Regex("data:image/png;base64,").findAll(out).count())
-    assertTrue(out.contains("https://other.example/c.png"))
+    assertEquals(listOf("/wiki/rest/api/content/42/child/attachment/att5/download"), asked)
+    assertEquals(1, sent.size)
+    assertTrue(sent.single().startsWith("/wiki/api/v2/pages/42/attachments"))
+    assertEquals(1, Regex("data:image/png;base64,").findAll(out).count())
+    assertTrue(out.contains("missing.png") && out.contains("https://other.example/c.png"))
   }
 
   @Test fun pageLinksOfTheSiteOpenInATab() {

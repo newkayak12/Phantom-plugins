@@ -81,8 +81,25 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     return page(json) to json.obj("body")?.obj("export_view")?.string("value").orEmpty()
   }
 
-  /** [html] with the site's images inlined ([AtlassianImages]). */
-  fun inlineImages(html: String, site: String): String = AtlassianImages.inline(html, site, transport)
+  /**
+   * [html] with the site's images inlined ([AtlassianImages]). Confluence renders attachments as
+   * `/wiki/download/attachments/<page>/<file>`, a browser path that answers 401 to an API token; each is fetched
+   * through the REST download of that attachment instead, looked up once per page by file name.
+   */
+  fun inlineImages(html: String, site: String): String {
+    val ids = HashMap<String, Map<String, String>>()
+    return AtlassianImages.inline(html, site, transport) { path ->
+      val m = DOWNLOAD.find(path) ?: return@inline path
+      val page = m.groupValues[1]
+      val file = java.net.URLDecoder.decode(m.groupValues[2], Charsets.UTF_8)
+      val id = ids.getOrPut(page) { runCatching { attachmentIds(page) }.getOrDefault(emptyMap()) }[file] ?: return@inline null
+      "/wiki/rest/api/content/${JiraClient.enc(page)}/child/attachment/${JiraClient.enc(id)}/download"
+    }
+  }
+
+  /** The attachments of a page, file name to id. */
+  private fun attachmentIds(pageId: String): Map<String, String> =
+    paged("/wiki/api/v2/pages/${JiraClient.enc(pageId)}/attachments?limit=$PAGE").associate { it.string("title").orEmpty() to it.string("id").orEmpty() }
 
   /** Every result of a v2 list, following its `next` links. */
   private fun paged(first: String): List<JsonObject> {
@@ -155,6 +172,7 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     const val DEFAULT_LIMIT = 25
     const val MAX_LIMIT = 50
     private const val PAGE = 250
+    private val DOWNLOAD = Regex("""^/wiki/download/(?:attachments|thumbnails)/(\d+)/([^?/]+)""")
     private const val MAX_PAGES = 20
     /** The search marks matches in the excerpt with these. */
     private val HIGHLIGHT = Regex("@@@(end)?hl@@@")
