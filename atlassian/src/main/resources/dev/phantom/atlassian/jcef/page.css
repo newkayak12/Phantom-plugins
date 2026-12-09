@@ -1,0 +1,43 @@
+/* Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license. */
+/* Confluence and Jira render macros as HTML with their own class names and leave the look to the site's CSS, which the
+   tab does not load. Colors are translucent so they read on light and dark IDE themes alike. */
+.confluence-information-macro{position:relative;margin:12px 0;padding:10px 12px 10px 40px;border-radius:4px;background:rgba(76,154,255,.14)}
+.confluence-information-macro-icon{position:absolute;left:12px;top:10px;font-style:normal}
+.confluence-information-macro-icon::before{content:"ℹ";display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#4c9aff;color:#fff;font-size:12px;font-weight:700}
+.confluence-information-macro-tip{background:rgba(54,179,126,.15)}
+.confluence-information-macro-tip .confluence-information-macro-icon::before{content:"✓";background:#36b37e}
+.confluence-information-macro-note{background:rgba(135,119,217,.16)}
+.confluence-information-macro-note .confluence-information-macro-icon::before{content:"✎";background:#8777d9}
+.confluence-information-macro-warning{background:rgba(255,171,0,.16)}
+.confluence-information-macro-warning .confluence-information-macro-icon::before{content:"!";background:#ffab00;color:#172b4d}
+.aui-iconfont-error.confluence-information-macro-icon::before{content:"✕";background:#ff5630}
+.confluence-information-macro-body>:first-child{margin-top:0}.confluence-information-macro-body>:last-child{margin-bottom:0}
+/* custom panels carry the light background they were given on the site; on a dark theme that hides the text */
+.panel,.panelContent{background-color:rgba(128,128,128,.12)!important;border-color:rgba(128,128,128,.35)!important}
+.panel{margin:12px 0;border:1px solid;border-radius:4px}.panelContent{padding:8px 12px}
+.panelHeader{padding:6px 12px;font-weight:600;border-bottom:1px solid rgba(128,128,128,.35)}
+.code.panel .codeContent{padding:0}.code.panel pre{margin:0;white-space:pre-wrap}
+.expand-container{margin:8px 0}
+.expand-control{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px;opacity:.85}
+.expand-control:hover{opacity:1}
+.expand-control-icon img{display:none}
+.expand-control-icon::before{content:"▸";display:inline-block;transition:transform .12s}
+.expand-container.open>.expand-control .expand-control-icon::before{transform:rotate(90deg)}
+.expand-content{display:none;margin:6px 0 0 18px}
+.expand-container.open>.expand-content{display:block}
+.aui-lozenge,time[class^="date-"]{display:inline-block;padding:0 5px;border-radius:3px;font-size:11px;font-weight:700;line-height:18px;text-transform:uppercase;background:rgba(128,128,128,.25)}
+time[class^="date-"]{text-transform:none;font-weight:600}
+.aui-lozenge-success{background:rgba(54,179,126,.3)}
+.aui-lozenge-complete,.aui-lozenge-current,.aui-lozenge-progress{background:rgba(76,154,255,.3)}
+.aui-lozenge-error{background:rgba(255,86,48,.3)}
+.aui-lozenge-moved{background:rgba(255,171,0,.3)}
+.date-past{background:rgba(255,86,48,.25)}
+.user-mention{padding:0 4px;border-radius:10px;background:rgba(76,154,255,.18);text-decoration:none}
+.columnLayout{display:flex;gap:24px;margin:8px 0}.columnLayout>.cell{flex:1;min-width:0}.columnLayout>.cell.aside{flex:0 0 30%}
+.inline-task-list,.placeholder-inline-tasks{list-style:none;padding-left:4px}
+.inline-task-list>li::before{content:"☐ ";opacity:.8}.inline-task-list>li.checked::before{content:"☑ "}
+.inline-task-list>li.checked{opacity:.7}
+.decision-list{list-style:none;padding-left:4px}.decision-list>li::before{content:"◆ ";color:#36b37e}
+.table-wrap{overflow-x:auto}.confluenceTh{background:rgba(128,128,128,.15);text-align:left}
+.emoticon{height:1.1em;vertical-align:-0.15em}
+.image-center-wrapper,.image-center{display:block;margin-left:auto;margin-right:auto}

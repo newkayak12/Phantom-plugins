@@ -89,6 +89,8 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
   fun inlineImages(html: String, site: String): String {
     val ids = HashMap<String, Map<String, String>>()
     return AtlassianImages.inline(html, site, transport) { path ->
+      // the site's own icons (the expand arrow) are drawn by the tab's stylesheet instead
+      if (path.startsWith("/wiki/images/")) return@inline null
       val m = DOWNLOAD.find(path) ?: return@inline path
       val page = m.groupValues[1]
       val file = java.net.URLDecoder.decode(m.groupValues[2], Charsets.UTF_8)
