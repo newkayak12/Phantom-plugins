@@ -1,5 +1,5 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
-package dev.phantom.atlassian.ui
+package dev.phantom.atlassian.jcef
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
@@ -14,7 +14,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.UserDataHolderBase
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.testFramework.LightVirtualFile
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
@@ -25,6 +24,8 @@ import com.intellij.util.ui.UIUtil
 import dev.phantom.atlassian.AtlassianBundle
 import dev.phantom.atlassian.AtlassianSettings
 import dev.phantom.atlassian.AtlassianText
+import dev.phantom.atlassian.ui.ConfluenceLinks
+import dev.phantom.atlassian.ui.ConfluencePageFile
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
 import org.cef.handler.CefRequestHandlerAdapter
@@ -34,23 +35,6 @@ import java.beans.PropertyChangeListener
 import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.SwingConstants
-
-/** A Confluence page opened as an editor tab; one tab per page id. */
-class ConfluencePageFile(val pageId: String, title: String) : LightVirtualFile(title) {
-  init {
-    isWritable = false
-  }
-
-  override fun equals(other: Any?): Boolean = other is ConfluencePageFile && other.pageId == pageId
-
-  override fun hashCode(): Int = pageId.hashCode()
-
-  companion object {
-    fun open(project: Project, pageId: String, title: String) {
-      FileEditorManager.getInstance(project).openFile(ConfluencePageFile(pageId, title), true)
-    }
-  }
-}
 
 class ConfluencePageEditorProvider : FileEditorProvider, DumbAware {
   override fun accept(project: Project, file: VirtualFile): Boolean = file is ConfluencePageFile
@@ -155,16 +139,5 @@ class ConfluencePageEditor(private val project: Project, private val file: Confl
         pre,code{font-family:"JetBrains Mono",monospace;background:#8882;border-radius:3px} pre{padding:8px;overflow:auto}
         </style><title>$escaped</title></head><body><h1>$escaped</h1>$body</body></html>"""
     }
-  }
-}
-
-/** Pure: the page id a link of the site points at, from `/wiki/spaces/<key>/pages/<id>/...` or `?pageId=<id>`. */
-object ConfluenceLinks {
-  private val PATH = Regex("""/wiki/spaces/[^/]+/pages/(\d+)""")
-  private val QUERY = Regex("""[?&]pageId=(\d+)""")
-
-  fun pageId(url: String, site: String): String? {
-    if (site.isEmpty() || !(url.startsWith("$site/") || url.startsWith("/wiki/"))) return null
-    return (PATH.find(url) ?: QUERY.find(url))?.groupValues?.get(1)
   }
 }

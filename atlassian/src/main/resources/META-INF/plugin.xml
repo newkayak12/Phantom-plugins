@@ -16,12 +16,15 @@
     <plugin id="com.intellij.modules.platform"/>
   </dependencies>
 
+  <!-- the Confluence page tab: JCEF classes are visible only to a module that depends on the JCEF modules -->
+  <content namespace="jetbrains">
+    <module name="dev.phantom.atlassian.jcef" loading="optional"/>
+  </content>
+
   <extensions defaultExtensionNs="com.intellij">
     <!-- opens no connection by itself: the Jira list and the Confluence spaces load when their tab is first shown -->
     <toolWindow id="Atlassian" anchor="right" secondary="false" icon="/icons/phantom/toolwindow/atlassian.svg" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.atlassian.ui.AtlassianToolWindowFactory"/>
-    <!-- the page tab starts JCEF only when it is first shown -->
-    <fileEditorProvider implementation="dev.phantom.atlassian.ui.ConfluencePageEditorProvider"/>
     <applicationConfigurable parentId="tools" instance="dev.phantom.atlassian.AtlassianConfigurable"
                              id="dev.phantom.atlassian" key="settings.title" bundle="messages.AtlassianBundle"/>
   </extensions>
