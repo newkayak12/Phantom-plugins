@@ -8,5 +8,6 @@
   <extensions defaultExtensionNs="com.intellij">
     <!-- the page tab starts JCEF only when it is first shown -->
     <fileEditorProvider implementation="dev.phantom.atlassian.jcef.ConfluencePageEditorProvider"/>
+    <fileEditorProvider implementation="dev.phantom.atlassian.jcef.JiraIssueEditorProvider"/>
   </extensions>
 </idea-plugin>
