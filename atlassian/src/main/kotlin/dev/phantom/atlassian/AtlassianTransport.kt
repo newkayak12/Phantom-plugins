@@ -16,6 +16,9 @@ class AtlassianError(message: String, val status: Int = 0, cause: Throwable? = n
  */
 fun interface AtlassianTransport {
   fun send(method: String, path: String, body: String?): String
+
+  /** The bytes at [path] on the site (an attachment); null when there are none or they exceed [limit]. */
+  fun download(path: String, limit: Int): ByteArray? = null
 }
 
 /**
@@ -37,6 +40,16 @@ class HttpAtlassianTransport(private val site: String, private val email: String
     } catch (e: java.io.IOException) {
       throw AtlassianError(AtlassianBundle.message("error.io", e.message ?: e.toString()), cause = e)
     }
+  }
+
+  override fun download(path: String, limit: Int): ByteArray? = try {
+    request("GET", path).accept("*/*").connect { r ->
+      val connection = r.connection as HttpURLConnection
+      if (connection.responseCode !in 200..299 || connection.contentLengthLong > limit) null
+      else r.inputStream.readNBytes(limit + 1).takeIf { it.size <= limit }
+    }
+  } catch (_: java.io.IOException) {
+    null
   }
 
   /** The request with its credentials, or the reason none can be made; nothing is sent here. */
