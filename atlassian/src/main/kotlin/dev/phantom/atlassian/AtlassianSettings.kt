@@ -22,6 +22,8 @@ class AtlassianState : BaseState() {
   var agentTools by property(false)
   /** Agents may also ask to change things; every change is still confirmed in the IDE. Off by default. */
   var agentWrites by property(false)
+  /** The key of the space the Confluence tab shows, kept between runs. */
+  var confluenceSpace by string()
   /** The JQL of the Jira tab, kept between runs. */
   var jql by string()
 }

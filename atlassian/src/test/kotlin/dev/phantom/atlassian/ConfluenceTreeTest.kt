@@ -18,13 +18,23 @@ class ConfluenceTreeTest {
     assertEquals("/wiki/api/v2/spaces?cursor=abc", transport.calls[1].second)
   }
 
-  @Test fun rootPagesAndChildrenAreAskedPerNode() {
-    val transport = FakeTransport("""{"results":[{"id":"10","title":"Home"}]}""", """{"results":[{"id":"11","title":"Child"}]}""")
-    val client = ConfluenceClient(transport)
-    assertEquals("Home", client.rootPages("1").single().title)
-    assertEquals("11", client.children("10").single().id)
-    assertTrue(transport.calls[0].second.startsWith("/wiki/api/v2/spaces/1/pages?depth=root"))
-    assertTrue(transport.calls[1].second.startsWith("/wiki/api/v2/pages/10/children"))
+  @Test fun spaceRootIsWhatSitsUnderTheHomePageFoldersIncluded() {
+    val transport = FakeTransport(
+      """{"results":[{"id":"10","title":"Home"},{"id":"20","title":"Orphan"}]}""",
+      """{"results":[{"id":"12","title":"Second","type":"page","childPosition":2},{"id":"11","title":"Specs","type":"folder","childPosition":1},{"id":"13","title":"Old","type":"page","status":"archived"}]}""",
+    )
+    val root = ConfluenceClient(transport).root(ConfluenceSpace("1", "DEV", "Development", homepageId = "10"))
+    assertEquals(listOf("Specs", "Second", "Orphan"), root.map { it.title })
+    assertEquals("folder", root[0].type)
+    assertTrue(transport.calls[1].second.startsWith("/wiki/api/v2/pages/10/direct-children"))
+  }
+
+  @Test fun aFolderIsExpandedThroughTheFoldersCollection() {
+    val transport = FakeTransport("""{"results":[{"id":"30","title":"Inside","type":"page"}]}""")
+    assertEquals("Inside", ConfluenceClient(transport).children(ConfluenceNode("11", "Specs", "folder")).single().title)
+    assertTrue(transport.calls.single().second.startsWith("/wiki/api/v2/folders/11/direct-children"))
+    assertEquals("whiteboards", ConfluenceClient.collection("whiteboard"))
+    assertEquals("pages", ConfluenceClient.collection("something-new"))
   }
 
   @Test fun renderedPageReadsTheExportView() {
@@ -56,5 +66,10 @@ class ConfluenceTreeTest {
     assertEquals("43", ConfluenceLinks.pageId("$site/wiki/pages/viewpage.action?pageId=43", site))
     assertNull(ConfluenceLinks.pageId("https://evil.example/wiki/spaces/DEV/pages/42", site))
     assertNull(ConfluenceLinks.pageId("$site/wiki/spaces/DEV/overview", site))
+  }
+
+  @Test fun wordsSearchTheChosenSpaceAndCqlStaysAsTyped() {
+    assertEquals("space = \"DEV\" AND type = page AND (title ~ \"plan\" OR text ~ \"plan\")", ConfluenceClient.cql("plan", "DEV"))
+    assertEquals("title ~ \"plan\"", ConfluenceClient.cql("title ~ \"plan\"", "DEV"))
   }
 }
