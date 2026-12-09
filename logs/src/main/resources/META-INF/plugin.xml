@@ -7,7 +7,7 @@
   Readable logs in Run and Debug consoles: a JSON log line (logstash-logback-encoder, ECS, Log4j2 JSON) is shown as
   <code>time LEVEL [thread] logger : message</code> with its MDC values and the stack trace below it; plain text WARN,
   ERROR and DEBUG lines take their level's console color; a trace id (traceId=, JSON, the Spring Boot [traceId-spanId] and
-  Sleuth patterns) is a link that lists every console line of that request.
+  Sleuth patterns) is a link that lists every console line of that request; ERROR and WARN lines are marked on the console's scrollbar.
   ]]></description>
 
   <dependencies>
@@ -19,5 +19,6 @@
   <extensions defaultExtensionNs="com.intellij">
     <consoleInputFilterProvider implementation="dev.phantom.logs.LogInputFilterProvider"/>
     <consoleFilterProvider implementation="dev.phantom.logs.TraceIdFilterProvider"/>
+    <editorFactoryListener implementation="dev.phantom.logs.ConsoleStripeListener"/>
   </extensions>
 </idea-plugin>

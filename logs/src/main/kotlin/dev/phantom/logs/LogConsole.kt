@@ -6,9 +6,21 @@ import com.intellij.execution.filters.ConsoleInputFilterProvider
 import com.intellij.execution.filters.Filter
 import com.intellij.execution.filters.HyperlinkInfo
 import com.intellij.execution.filters.InputFilter
+import com.intellij.execution.impl.ConsoleViewUtil
 import com.intellij.execution.ui.ConsoleViewContentType
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.ScrollType
+import com.intellij.openapi.editor.colors.CodeInsightColors
+import com.intellij.openapi.editor.colors.EditorColors
+import com.intellij.openapi.editor.colors.EditorColorsManager
+import com.intellij.openapi.editor.event.EditorFactoryEvent
+import com.intellij.openapi.editor.event.EditorFactoryListener
+import com.intellij.openapi.editor.ex.EditorMarkupModel
+import com.intellij.openapi.editor.markup.HighlighterLayer
+import com.intellij.openapi.editor.markup.HighlighterTargetArea
+import com.intellij.openapi.editor.markup.RangeHighlighter
+import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.openapi.util.Key
 import com.intellij.openapi.editor.impl.EditorComponentImpl
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
@@ -70,9 +82,38 @@ object LogInputFilter : InputFilter {
   }
 }
 
-/** Trace ids in console lines as links: a click lists every line of the console with the same id. */
+/**
+ * Trace ids in console lines as links: a click lists every line of the console with the same id. ERROR and WARN lines
+ * get a mark on the console's scrollbar, so the moment an error started shows without scrolling back.
+ */
 class TraceIdFilterProvider : ConsoleFilterProvider {
-  override fun getDefaultFilters(project: Project): Array<Filter> = arrayOf(TraceIdFilter)
+  override fun getDefaultFilters(project: Project): Array<Filter> = arrayOf(TraceIdFilter, LevelMarkFilter)
+}
+
+/** A highlight with only a scrollbar color for ERROR and WARN lines; the line's own colors do not change. */
+object LevelMarkFilter : Filter {
+  override fun applyFilter(line: String, entireLength: Int): Filter.Result? {
+    val key = when (LogLines.level(line)) {
+      LogLevel.ERROR -> CodeInsightColors.ERRORS_ATTRIBUTES
+      LogLevel.WARN -> CodeInsightColors.WARNINGS_ATTRIBUTES
+      else -> return null
+    }
+    val color = EditorColorsManager.getInstance().globalScheme.getAttributes(key)?.errorStripeColor ?: return null
+    val attributes = TextAttributes().apply { errorStripeColor = color }
+    val lineStart = entireLength - line.length
+    return Filter.Result(listOf(Filter.ResultItem(lineStart, lineStart + line.trimEnd('\n').length, null, attributes)))
+  }
+}
+
+/**
+ * Console editors are created without the error stripe (ConsoleViewImpl never turns it on), so the marks of
+ * [LevelMarkFilter] would not show; this turns it on for each console editor.
+ */
+class ConsoleStripeListener : EditorFactoryListener {
+  override fun editorCreated(event: EditorFactoryEvent) {
+    val editor = event.editor
+    if (ConsoleViewUtil.isConsoleViewEditor(editor)) (editor.markupModel as? EditorMarkupModel)?.isErrorStripeVisible = true
+  }
 }
 
 object TraceIdFilter : Filter {
@@ -92,6 +133,7 @@ class TraceIdLink(val traceId: String) : HyperlinkInfo {
     val editor = UIUtil.getParentOfType(EditorComponentImpl::class.java, focused)?.editor ?: return
     val lines = TraceLines.of(editor.document.charsSequence, traceId)
     if (lines.isEmpty()) return
+    TraceHighlight.show(editor, lines)
     JBPopupFactory.getInstance().createPopupChooserBuilder(lines)
       .setTitle(PhantomLogsBundle.message("trace.popup.title", traceId, lines.size))
       .setRenderer(com.intellij.ui.SimpleListCellRenderer.create("") { "${it.number + 1}: ${it.text.take(240)}" })
@@ -107,6 +149,24 @@ class TraceIdLink(val traceId: String) : HyperlinkInfo {
     editor.selectionModel.setSelection(offset, editor.document.getLineEndOffset(line.number))
     editor.scrollingModel.scrollToCaret(ScrollType.CENTER)
   }
+}
+
+/** The lines of the request last clicked, highlighted and marked on the scrollbar until another trace id is clicked. */
+object TraceHighlight {
+  private val KEY = Key.create<List<RangeHighlighter>>("dev.phantom.logs.traceHighlight")
+
+  fun show(editor: Editor, lines: List<TraceLine>) {
+    val markup = editor.markupModel
+    editor.getUserData(KEY)?.forEach(markup::removeHighlighter)
+    val attributes = EditorColorsManager.getInstance().globalScheme.getAttributes(EditorColors.SEARCH_RESULT_ATTRIBUTES)
+    editor.putUserData(KEY, lines.map { line ->
+      val document = editor.document
+      markup.addRangeHighlighter(document.getLineStartOffset(line.number), document.getLineEndOffset(line.number),
+        HighlighterLayer.SELECTION - 1, attributes, HighlighterTargetArea.LINES_IN_RANGE)
+    })
+  }
+
+  fun of(editor: Editor): List<RangeHighlighter> = editor.getUserData(KEY).orEmpty()
 }
 
 class TraceLine(val number: Int, val text: String)
