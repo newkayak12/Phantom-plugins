@@ -14,10 +14,11 @@ object AtlassianImages {
   private val IMG_SRC = Regex("""(<img\b[^>]*?\bsrc=")([^"]+)(")""", RegexOption.IGNORE_CASE)
   private val SITE_PATHS = listOf("/wiki/", "/rest/api/", "/secure/attachment/", "/secure/thumbnail/")
 
-  fun inline(html: String, site: String, transport: AtlassianTransport): String {
+  /** [resolve] turns a site path into the one to download (Confluence's browser paths reject API tokens); null skips it. */
+  fun inline(html: String, site: String, transport: AtlassianTransport, resolve: (String) -> String? = { it }): String {
     var count = 0
     return IMG_SRC.replace(html) { m ->
-      val path = sitePath(m.groupValues[2].replace("&amp;", "&"), site)
+      val path = sitePath(m.groupValues[2].replace("&amp;", "&"), site)?.let(resolve)
       if (path == null || count >= COUNT) return@replace m.value
       count++
       val bytes = transport.download(path, LIMIT) ?: return@replace m.value
