@@ -68,4 +68,26 @@ class LogConsoleTest : BasePlatformTestCase() {
     assertEquals(110, item.highlightStartOffset)
     assertEquals("64f1a2b3c4d5e6f7", (item.hyperlinkInfo as TraceIdLink).traceId)
   }
+
+  fun `test error and warn lines get a scrollbar mark only`() {
+    val line = "10:00:00 ERROR c.Foo - bad\n"
+    val item = LevelMarkFilter.applyFilter(line, 50 + line.length)!!.resultItems.single()
+    assertEquals(50, item.highlightStartOffset)
+    assertEquals(50 + line.length - 1, item.highlightEndOffset)
+    assertNull(item.hyperlinkInfo)
+    assertNotNull(item.highlightAttributes!!.errorStripeColor)
+    assertNull(item.highlightAttributes!!.foregroundColor)
+    assertNotNull(LevelMarkFilter.applyFilter("10:00:00 WARN c.Foo - slow\n", 30))
+    assertNull(LevelMarkFilter.applyFilter("10:00:00 INFO c.Foo - fine\n", 30))
+  }
+
+  fun `test a clicked request's lines are highlighted and replace the last request`() {
+    myFixture.configureByText("a.txt", "a abc\nb def\nc abc\n")
+    val editor = myFixture.editor
+    TraceHighlight.show(editor, TraceLines.of(editor.document.charsSequence, "abc"))
+    assertEquals(listOf(0, 2), TraceHighlight.of(editor).map { editor.document.getLineNumber(it.startOffset) })
+    TraceHighlight.show(editor, TraceLines.of(editor.document.charsSequence, "def"))
+    assertEquals(listOf(1), TraceHighlight.of(editor).map { editor.document.getLineNumber(it.startOffset) })
+    assertEquals(1, editor.markupModel.allHighlighters.size)
+  }
 }
