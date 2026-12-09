@@ -43,7 +43,7 @@ class JiraPanel(project: Project) : AtlassianTab(project) {
   private val model = object : DefaultTableModel(COLUMNS.map { AtlassianBundle.message(it) }.toTypedArray(), 0) {
     override fun isCellEditable(row: Int, column: Int) = false
   }
-  private val table = JBTable(model).apply { selectionModel.selectionMode = ListSelectionModel.SINGLE_SELECTION; name = "jira.issues" }
+  private val table = JBTable(model).apply { selectionModel.selectionMode = ListSelectionModel.MULTIPLE_INTERVAL_SELECTION; name = "jira.issues" }
   private val detail = JBTextArea().apply { isEditable = false; lineWrap = true; wrapStyleWord = true; border = JBUI.Borders.empty(6); name = "jira.detail" }
   private val transition = JButton(AtlassianBundle.message("jira.transition")).apply { isEnabled = false; name = "jira.transition" }
   private val open = JButton(AtlassianBundle.message("action.open.browser")).apply { isEnabled = false }
@@ -121,7 +121,10 @@ class JiraPanel(project: Project) : AtlassianTab(project) {
     return true
   }
 
-  private fun selected(): JiraIssue? = issues.getOrNull(table.selectedRow)
+  /** The one selected issue; null when none or several are selected. */
+  private fun selected(): JiraIssue? = table.selectedRows.singleOrNull()?.let { issues.getOrNull(it) }
+
+  private fun selectedAll(): List<JiraIssue> = table.selectedRows.toList().mapNotNull { issues.getOrNull(it) }
 
   fun refresh() {
     val query = jql.text.trim().ifEmpty { JiraClient.DEFAULT_JQL }
@@ -139,7 +142,7 @@ class JiraPanel(project: Project) : AtlassianTab(project) {
 
   private fun showSelected() {
     val issue = selected()
-    transition.isEnabled = issue != null
+    transition.isEnabled = table.selectedRowCount > 0
     open.isEnabled = issue != null
     if (issue == null) return
     load(AtlassianBundle.message("status.loading"), { settings.jira().issue(issue.key) }) {
@@ -151,20 +154,37 @@ class JiraPanel(project: Project) : AtlassianTab(project) {
     }
   }
 
+  /** One issue: what its workflow allows. Several: the transitions open to all of them, matched by name and target. */
   private fun chooseTransition() {
-    val issue = selected() ?: return
-    load(AtlassianBundle.message("status.loading"), { settings.jira().transitions(issue.key) }) { list ->
-      say(issue.key)
-      JBPopupFactory.getInstance().createPopupChooserBuilder(list)
-        .setTitle(AtlassianBundle.message("jira.transition.title", issue.key))
+    val chosen = selectedAll()
+    if (chosen.isEmpty()) return
+    load(AtlassianBundle.message("status.loading"), { chosen.associate { it.key to settings.jira().transitions(it.key) } }) { byIssue ->
+      val common = JiraClient.common(byIssue)
+      val title = if (chosen.size == 1) AtlassianBundle.message("jira.transition.title", chosen[0].key)
+      else AtlassianBundle.message("jira.transition.many", chosen.size)
+      if (common.isEmpty()) return@load say(AtlassianBundle.message("jira.transition.none", chosen.size))
+      say(title)
+      JBPopupFactory.getInstance().createPopupChooserBuilder(common)
+        .setTitle(title)
         .setRenderer(com.intellij.ui.SimpleListCellRenderer.create("") { t: JiraTransition -> "${t.name}  →  ${t.to.orEmpty()}" })
-        .setItemChosenCallback { apply(issue, it) }
+        .setItemChosenCallback { apply(byIssue, it) }
         .createPopup().showUnderneathOf(transition)
     }
   }
 
-  private fun apply(issue: JiraIssue, t: JiraTransition) {
-    load(AtlassianBundle.message("status.working"), { settings.jira().transition(issue.key, t.id) }) { refresh() }
+  /** Applies [t] to every issue with that issue's own transition id (ids differ between workflows); failures are listed. */
+  private fun apply(byIssue: Map<String, List<JiraTransition>>, t: JiraTransition) {
+    load(AtlassianBundle.message("status.working"), {
+      byIssue.mapNotNull { (key, list) ->
+        val id = list.first { it.name == t.name && it.to == t.to }.id
+        runCatching { settings.jira().transition(key, id) }.exceptionOrNull()?.let { key to (it.message ?: it.toString()) }
+      }
+    }) { failed ->
+      refresh()
+      if (byIssue.size > 1 || failed.isNotEmpty()) {
+        say(AtlassianBundle.message("jira.transition.result", byIssue.size - failed.size, failed.size, failed.joinToString("; ") { "${it.first} ${it.second}" }))
+      }
+    }
   }
 
   companion object {

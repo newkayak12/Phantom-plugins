@@ -21,7 +21,7 @@ class JiraIssueTabTest {
     assertEquals(listOf("auth"), issue.labels)
     assertEquals("Kim", issue.comments.single().author)
     assertEquals("<p>Seen it</p>", issue.comments.single().html)
-    assertTrue(transport.calls[0].second.contains("expand=renderedFields,changelog"))
+    assertTrue(transport.calls[0].second.contains("fields=*all&expand=renderedFields,changelog,names"))
     assertTrue(transport.calls[1].second.contains("/comment?orderBy=created") && transport.calls[1].second.contains("expand=renderedBody"))
   }
 
@@ -63,5 +63,27 @@ class JiraIssueTabTest {
     assertEquals("/rest/api/3/attachment/content/10", AtlassianImages.sitePath("$site/rest/api/3/attachment/content/10", site))
     assertEquals("/secure/attachment/10/a.png", AtlassianImages.sitePath("/secure/attachment/10/a.png", site))
     assertNull(AtlassianImages.sitePath("/plugins/servlet/other", site))
+  }
+
+  @Test fun detailsListTheOtherFieldsByTheirSiteNames() {
+    val transport = FakeTransport(
+      """{"key":"CL-1","names":{"customfield_10016":"Story point estimate","customfield_10020":"Sprint","customfield_10019":"Rank","parent":"Parent"},
+        "fields":{"summary":"S","status":{"name":"Done"},"customfield_10016":3.0,"customfield_10020":[{"name":"Sprint-1"}],
+        "customfield_10019":"0|i03f5x:","parent":{"key":"CL-248","fields":{"summary":"Epic"}},"customfield_10000":"{repository={count=2}}"}}""",
+      """{"comments":[]}""",
+    )
+    val details = JiraClient(transport).rendered("CL-1").details.toMap()
+    assertEquals("3.0", details["Story point estimate"])
+    assertEquals("Sprint-1", details["Sprint"])
+    assertEquals("CL-248 Epic", details["Parent"])
+    assertNull(details["Rank"])
+    assertNull(details["customfield_10000"])
+    assertNull(details["상태"] ?: details["Status"])
+  }
+
+  @Test fun severalIssuesShareOnlyTheTransitionsOpenToAll() {
+    val a = listOf(JiraTransition("11", "Start", "In Progress"), JiraTransition("21", "Done", "Done"))
+    val b = listOf(JiraTransition("31", "Done", "Done"), JiraTransition("41", "Review", "Review"))
+    assertEquals(listOf("Done"), JiraClient.common(mapOf("A-1" to a, "B-1" to b)).map { it.name })
   }
 }
