@@ -1,0 +1,60 @@
+// Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
+package dev.phantom.atlassian
+
+import dev.phantom.atlassian.ui.ConfluenceLinks
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ConfluenceTreeTest {
+  @Test fun spacesFollowTheNextLink() {
+    val transport = FakeTransport(
+      """{"results":[{"id":"1","key":"DEV","name":"Development"}],"_links":{"next":"/wiki/api/v2/spaces?cursor=abc"}}""",
+      """{"results":[{"id":"2","key":"OPS","name":"Operations"}],"_links":{}}""",
+    )
+    val spaces = ConfluenceClient(transport).spaces()
+    assertEquals(listOf("DEV", "OPS"), spaces.map { it.key })
+    assertEquals("/wiki/api/v2/spaces?cursor=abc", transport.calls[1].second)
+  }
+
+  @Test fun rootPagesAndChildrenAreAskedPerNode() {
+    val transport = FakeTransport("""{"results":[{"id":"10","title":"Home"}]}""", """{"results":[{"id":"11","title":"Child"}]}""")
+    val client = ConfluenceClient(transport)
+    assertEquals("Home", client.rootPages("1").single().title)
+    assertEquals("11", client.children("10").single().id)
+    assertTrue(transport.calls[0].second.startsWith("/wiki/api/v2/spaces/1/pages?depth=root"))
+    assertTrue(transport.calls[1].second.startsWith("/wiki/api/v2/pages/10/children"))
+  }
+
+  @Test fun renderedPageReadsTheExportView() {
+    val transport = FakeTransport("""{"id":"10","title":"Home","spaceId":"1","version":{"number":3},"body":{"export_view":{"value":"<p>hi</p>"}}}""")
+    val (page, html) = ConfluenceClient(transport).rendered("10")
+    assertEquals("Home", page.title)
+    assertEquals("<p>hi</p>", html)
+    assertTrue(transport.calls.single().second.endsWith("body-format=export_view"))
+  }
+
+  @Test fun siteImagesAreInlinedAndOthersStay() {
+    val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
+    val asked = ArrayList<String>()
+    val transport = object : AtlassianTransport {
+      override fun send(method: String, path: String, body: String?) = ""
+      override fun download(path: String, limit: Int): ByteArray { asked += path; return png }
+    }
+    val site = "https://acme.atlassian.net"
+    val html = """<img src="$site/wiki/download/a.png?v=1&amp;x=2"><img src="/wiki/download/b.png"><img src="https://other.example/c.png">"""
+    val out = ConfluenceClient(transport).inlineImages(html, site)
+    assertEquals(listOf("/wiki/download/a.png?v=1&x=2", "/wiki/download/b.png"), asked)
+    assertEquals(2, Regex("data:image/png;base64,").findAll(out).count())
+    assertTrue(out.contains("https://other.example/c.png"))
+  }
+
+  @Test fun pageLinksOfTheSiteOpenInATab() {
+    val site = "https://acme.atlassian.net"
+    assertEquals("42", ConfluenceLinks.pageId("$site/wiki/spaces/DEV/pages/42/Plan", site))
+    assertEquals("43", ConfluenceLinks.pageId("$site/wiki/pages/viewpage.action?pageId=43", site))
+    assertNull(ConfluenceLinks.pageId("https://evil.example/wiki/spaces/DEV/pages/42", site))
+    assertNull(ConfluenceLinks.pageId("$site/wiki/spaces/DEV/overview", site))
+  }
+}
