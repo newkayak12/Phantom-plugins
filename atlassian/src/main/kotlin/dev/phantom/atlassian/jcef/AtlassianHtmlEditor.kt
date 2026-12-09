@@ -131,6 +131,13 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
   override fun dispose() = Unit
 
   companion object {
+    /** Styles and the expand script for the macros Confluence and Jira render (panels, expands, status...). */
+    private val PAGE_CSS by lazy { resource("page.css") }
+    private val PAGE_JS by lazy { resource("page.js") }
+
+    private fun resource(name: String): String =
+      AtlassianHtmlEditor::class.java.getResource(name)?.readText().orEmpty()
+
     fun escape(text: String): String = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     /** [body] wrapped in a document whose colors follow the IDE theme. */
@@ -145,7 +152,7 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
         .meta td{border:none;padding:2px 12px 2px 0} .meta td:first-child{opacity:.65}
         .comment{border-top:1px solid #8884;padding:8px 0} .who{font-weight:600} .when{opacity:.6;margin-left:8px;font-size:90%}
         .lozenge{display:inline-block;padding:0 6px;border-radius:3px;background:#8883;font-size:85%;font-weight:600;text-transform:uppercase}
-        </style><title>${escape(title)}</title></head><body>$body</body></html>"""
+        </style><style>$PAGE_CSS</style><title>${escape(title)}</title></head><body>$body<script>$PAGE_JS</script></body></html>"""
     }
   }
 }
