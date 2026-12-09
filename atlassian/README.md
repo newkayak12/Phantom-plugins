@@ -11,9 +11,12 @@ by Atlassian: it calls the REST API of your own site with your own account.
 - **Setup:** Settings | Tools | Atlassian takes the site (`acme` or `acme.atlassian.net`), your account e-mail and an
   API token (id.atlassian.com | Security | API tokens). The token is kept in the IDE's password store, never in a
   settings file. Test Connection asks the site who you are.
-- **Jira tab:** issues by JQL (yours and unresolved by default; the JQL is kept), one row per issue. Selecting an issue
-  shows its description and the history of its status: when, from which status to which, and who. Transition... lists
-  what the issue's workflow allows now and applies the one you pick. Open in Browser opens the issue.
+- **Jira tab:** a project dropdown (speed search) and a quick filter (assigned to me, open, updated in 14 days, all) write
+  the JQL below them, which can still be typed. The issues found, and the selected one below with its description and
+  status history; Transition... lists what the issue's workflow allows now and applies the one you pick. Enter or a
+  double click opens the issue in an editor tab as on the site: fields, the description as Jira renders it, the comments
+  below it, the status history, with Transition..., Comment..., Refresh and Open in Browser above. The project, filter
+  and JQL are kept between runs.
 - **Confluence tab:** pick a space in the dropdown on top (it has speed search and is kept between runs); below it is
   that space's content tree as its sidebar shows it: pages, folders, whiteboards, databases. Enter or a double click
   opens a page rendered in an editor tab, and the other types in the browser. A page tab shows (Confluence's export view, so tables, panels and code blocks look as on the site; images are fetched

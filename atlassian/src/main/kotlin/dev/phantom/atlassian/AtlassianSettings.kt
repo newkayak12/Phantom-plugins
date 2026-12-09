@@ -24,6 +24,9 @@ class AtlassianState : BaseState() {
   var agentWrites by property(false)
   /** The key of the space the Confluence tab shows, kept between runs. */
   var confluenceSpace by string()
+  /** The project key and quick filter of the Jira tab, kept between runs. */
+  var jiraProject by string()
+  var jiraFilter by string()
   /** The JQL of the Jira tab, kept between runs. */
   var jql by string()
 }

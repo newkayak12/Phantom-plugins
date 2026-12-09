@@ -4,7 +4,7 @@
   <CurrentIssues>
     <ID>TooManyFunctions:HookServer.kt:HookServer : Disposable</ID>
     <ID>TooManyFunctions:ConfluenceClient.kt:ConfluenceClient</ID>
-    <ID>TooManyFunctions:ConfluencePageEditor.kt:ConfluencePageEditor : UserDataHolderBaseFileEditor</ID>
+    <ID>TooManyFunctions:AtlassianHtmlEditor.kt:AtlassianHtmlEditor : UserDataHolderBaseFileEditor</ID>
     <ID>TooManyFunctions:ConfluencePanel.kt:ConfluencePanel : AtlassianTab</ID>
     <ID>ClassNaming:_Json5Lexer.kt:_Json5Lexer : FlexLexer</ID>
     <ID>ClassNaming:_JsonLexer.kt:_JsonLexer : FlexLexer</ID>
