@@ -81,21 +81,8 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     return page(json) to json.obj("body")?.obj("export_view")?.string("value").orEmpty()
   }
 
-  /**
-   * [html] with the site's images inlined as data URIs: the browser showing it has no credentials, so an attachment
-   * URL would load the site's login page instead. Images on other hosts, over [IMAGE_LIMIT] or past [IMAGE_COUNT] stay.
-   */
-  fun inlineImages(html: String, site: String): String {
-    var count = 0
-    return IMG_SRC.replace(html) { m ->
-      val path = sitePath(m.groupValues[2].replace("&amp;", "&"), site)
-      if (path == null || count >= IMAGE_COUNT) return@replace m.value
-      count++
-      val bytes = transport.download(path, IMAGE_LIMIT) ?: return@replace m.value
-      val type = imageType(bytes)
-      m.groupValues[1] + "data:$type;base64," + java.util.Base64.getEncoder().encodeToString(bytes) + m.groupValues[3]
-    }
-  }
+  /** [html] with the site's images inlined ([AtlassianImages]). */
+  fun inlineImages(html: String, site: String): String = AtlassianImages.inline(html, site, transport)
 
   /** Every result of a v2 list, following its `next` links. */
   private fun paged(first: String): List<JsonObject> {
@@ -169,9 +156,6 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     const val MAX_LIMIT = 50
     private const val PAGE = 250
     private const val MAX_PAGES = 20
-    private const val IMAGE_LIMIT = 5 * 1024 * 1024
-    private const val IMAGE_COUNT = 40
-    private val IMG_SRC = Regex("""(<img\b[^>]*?\bsrc=")([^"]+)(")""", RegexOption.IGNORE_CASE)
     /** The search marks matches in the excerpt with these. */
     private val HIGHLIGHT = Regex("@@@(end)?hl@@@")
     private val CQL = Regex("""(?i)\b(space|title|text|type|label|creator|parent|ancestor|id|lastmodified|created)\s*(=|~|!=|>|<|\bin\b)""")
@@ -180,25 +164,6 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     fun collection(type: String): String = when (type) {
       "folder", "whiteboard", "database", "embed" -> type + "s"
       else -> "pages"
-    }
-
-    /** Pure: the site path of an image source, for the site's own images only. */
-    fun sitePath(src: String, site: String): String? = when {
-      src.startsWith("/wiki/") -> src
-      src.startsWith("$site/wiki/") -> src.removePrefix(site)
-      else -> null
-    }
-
-    /** Pure: the MIME type of an image by its first bytes, as the browser needs it in a data URI. */
-    fun imageType(bytes: ByteArray): String {
-      fun at(i: Int, c: Int) = bytes.size > i && bytes[i] == c.toByte()
-      return when {
-        at(0, 0x89) && at(1, 'P'.code) -> "image/png"
-        at(0, 0xFF) && at(1, 0xD8) -> "image/jpeg"
-        at(0, 'G'.code) && at(1, 'I'.code) -> "image/gif"
-        String(bytes, 0, minOf(bytes.size, 256)).contains("<svg") -> "image/svg+xml"
-        else -> "application/octet-stream"
-      }
     }
 
     /** Pure: [query] as it is when it already is CQL, else a search of pages for its words. */
