@@ -14,7 +14,11 @@ by Atlassian: it calls the REST API of your own site with your own account.
 - **Jira tab:** issues by JQL (yours and unresolved by default; the JQL is kept), one row per issue. Selecting an issue
   shows its description and the history of its status: when, from which status to which, and who. Transition... lists
   what the issue's workflow allows now and applies the one you pick. Open in Browser opens the issue.
-- **Confluence tab:** search by words or by CQL (`space = DEV AND title ~ "plan"`), read the selected page as text,
+- **Confluence tab:** the spaces and their page tree, as in Confluence; Enter or a double click opens the page rendered
+  in an editor tab (Confluence's export view, so tables, panels and code blocks look as on the site; images are fetched
+  with your account and inlined; links to other pages open them in a tab, other links in the browser). The browser in
+  the tab starts only when the tab is first shown; without JCEF the page shows as text. Search by words or by CQL
+  (`space = DEV AND title ~ "plan"`) replaces the tree with the hits; an empty search brings the spaces back.
   New... (space key, optional parent page id, title, body), Edit... (title and body) and Delete, which asks first and
   moves the page to the space's trash. Bodies are edited in storage format, Confluence's XHTML, because that is what is
   saved back unchanged; there is no rich-text editor.
