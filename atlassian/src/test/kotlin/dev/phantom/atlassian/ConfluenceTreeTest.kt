@@ -85,4 +85,11 @@ class ConfluenceTreeTest {
     assertTrue(!HttpAtlassianTransport.sendsCredentials("https://api.media.atlassian.com/file/abc/binary?token=x", site))
     assertTrue(!HttpAtlassianTransport.sendsCredentials("https://acme.atlassian.net.evil.example/x", site))
   }
+
+  @Test fun theTabCarriesStylesForTheMacrosAndTheExpandScript() {
+    val css = javaClass.getResource("/dev/phantom/atlassian/jcef/page.css")!!.readText()
+    listOf("confluence-information-macro-tip", "expand-container.open", "aui-lozenge-success", "columnLayout", "inline-task-list")
+      .forEach { assertTrue(it, css.contains(it)) }
+    assertTrue(javaClass.getResource("/dev/phantom/atlassian/jcef/page.js")!!.readText().contains("expand-control"))
+  }
 }
