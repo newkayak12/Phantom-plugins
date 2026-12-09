@@ -72,4 +72,11 @@ class ConfluenceTreeTest {
     assertEquals("space = \"DEV\" AND type = page AND (title ~ \"plan\" OR text ~ \"plan\")", ConfluenceClient.cql("plan", "DEV"))
     assertEquals("title ~ \"plan\"", ConfluenceClient.cql("title ~ \"plan\"", "DEV"))
   }
+
+  @Test fun credentialsGoToTheSiteOnlyNotToARedirectTarget() {
+    val site = "https://acme.atlassian.net"
+    assertTrue(HttpAtlassianTransport.sendsCredentials("$site/wiki/download/attachments/1/a.png", site))
+    assertTrue(!HttpAtlassianTransport.sendsCredentials("https://api.media.atlassian.com/file/abc/binary?token=x", site))
+    assertTrue(!HttpAtlassianTransport.sendsCredentials("https://acme.atlassian.net.evil.example/x", site))
+  }
 }
