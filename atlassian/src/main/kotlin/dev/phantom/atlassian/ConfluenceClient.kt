@@ -7,10 +7,19 @@ import com.google.gson.JsonObject
 data class ConfluenceHit(val id: String, val title: String, val space: String?, val excerpt: String)
 
 /** A space of the site, with the page Confluence opens it on. */
-data class ConfluenceSpace(val id: String, val key: String, val name: String)
+data class ConfluenceSpace(val id: String, val key: String, val name: String, val homepageId: String? = null)
 
-/** A page in the page tree: its children are asked for when it is expanded. */
-data class ConfluenceNode(val id: String, val title: String)
+/**
+ * An item of the content tree: a page, folder, whiteboard, database or smart link ([type] as Confluence names it). Its
+ * children are asked for when it is expanded.
+ */
+data class ConfluenceNode(val id: String, val title: String, val type: String = PAGE) {
+  val isPage: Boolean get() = type == PAGE
+
+  companion object {
+    const val PAGE = "page"
+  }
+}
 
 /** A page with its body in storage format (Confluence's XHTML) and the [version] an update must follow. */
 data class ConfluencePage(val id: String, val title: String, val spaceId: String, val parentId: String?, val version: Int, val storage: String, val webUrl: String?)
@@ -21,8 +30,8 @@ data class ConfluencePage(val id: String, val title: String, val spaceId: String
  */
 class ConfluenceClient(private val transport: AtlassianTransport) {
   /** Pages matching [query]: CQL when it looks like CQL, else pages whose title or text contain the words. */
-  fun search(query: String, limit: Int = DEFAULT_LIMIT): List<ConfluenceHit> {
-    val path = "/wiki/rest/api/search?limit=${limit.coerceIn(1, MAX_LIMIT)}&cql=" + JiraClient.enc(cql(query))
+  fun search(query: String, limit: Int = DEFAULT_LIMIT, spaceKey: String? = null): List<ConfluenceHit> {
+    val path = "/wiki/rest/api/search?limit=${limit.coerceIn(1, MAX_LIMIT)}&cql=" + JiraClient.enc(cql(query, spaceKey))
     return AtlassianResponses.parse(transport.send("GET", path, null)).objects("results").mapNotNull { r ->
       val content = r.obj("content") ?: return@mapNotNull null
       ConfluenceHit(
@@ -38,16 +47,33 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     page(AtlassianResponses.parse(transport.send("GET", "/wiki/api/v2/pages/${JiraClient.enc(id)}?body-format=storage", null)))
 
   /** The spaces the account can see, by name. */
-  fun spaces(): List<ConfluenceSpace> =
-    paged("/wiki/api/v2/spaces?limit=$PAGE&sort=name").map { ConfluenceSpace(it.string("id").orEmpty(), it.string("key").orEmpty(), it.string("name").orEmpty()) }
+  fun spaces(): List<ConfluenceSpace> = paged("/wiki/api/v2/spaces?limit=$PAGE&sort=name").map {
+    ConfluenceSpace(it.string("id").orEmpty(), it.string("key").orEmpty(), it.string("name").orEmpty(), it.string("homepageId"))
+  }
 
-  /** The top pages of a space, in the order the space shows them. */
-  fun rootPages(spaceId: String): List<ConfluenceNode> =
-    paged("/wiki/api/v2/spaces/${JiraClient.enc(spaceId)}/pages?depth=root&status=current&limit=$PAGE").map(::node)
+  /**
+   * The top of a space as its sidebar shows it: what sits under the space's home page (pages, folders, whiteboards...),
+   * then any other root page. `pages?depth=root` alone lists pages only, so folders were missing.
+   */
+  fun root(space: ConfluenceSpace): List<ConfluenceNode> {
+    val roots = paged("/wiki/api/v2/spaces/${JiraClient.enc(space.id)}/pages?depth=root&status=current&limit=$PAGE").map(::node)
+    val home = space.homepageId ?: return roots
+    return children(ConfluenceNode(home, "")) + roots.filter { it.id != home }
+  }
 
-  /** The child pages of [pageId], in the order the space shows them. */
-  fun children(pageId: String): List<ConfluenceNode> =
-    paged("/wiki/api/v2/pages/${JiraClient.enc(pageId)}/children?limit=$PAGE").map(::node)
+  /** What is directly under [node], of every content type, in the order the space shows it. */
+  fun children(node: ConfluenceNode): List<ConfluenceNode> {
+    val path = "/wiki/api/v2/${collection(node.type)}/${JiraClient.enc(node.id)}/direct-children?limit=$PAGE"
+    return paged(path).filter { it.string("status") in listOf(null, "current") }
+      .sortedBy { it.get("childPosition")?.takeIf { p -> p.isJsonPrimitive }?.asDouble ?: Double.MAX_VALUE }
+      .map(::node)
+  }
+
+  /** The browser URL of a node that is not a page (a folder, whiteboard...), which the editor tab cannot show. */
+  fun webUrl(node: ConfluenceNode): String? {
+    val links = AtlassianResponses.parse(transport.send("GET", "/wiki/api/v2/${collection(node.type)}/${JiraClient.enc(node.id)}", null)).obj("_links")
+    return links?.string("webui")?.let { (links.string("base") ?: "/wiki") + it }
+  }
 
   /** The page as Confluence renders it for export: macros (tables of contents, panels, code) are already HTML. */
   fun rendered(id: String): Pair<ConfluencePage, String> {
@@ -84,7 +110,8 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     return all
   }
 
-  private fun node(json: JsonObject) = ConfluenceNode(json.string("id").orEmpty(), json.string("title").orEmpty())
+  private fun node(json: JsonObject) =
+    ConfluenceNode(json.string("id").orEmpty(), json.string("title").orEmpty(), json.string("type") ?: ConfluenceNode.PAGE)
 
   /** A new page in the space with key [spaceKey], under [parentId] or at the space's top. */
   fun create(spaceKey: String, title: String, storage: String, parentId: String? = null): ConfluencePage {
@@ -149,6 +176,12 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     private val HIGHLIGHT = Regex("@@@(end)?hl@@@")
     private val CQL = Regex("""(?i)\b(space|title|text|type|label|creator|parent|ancestor|id|lastmodified|created)\s*(=|~|!=|>|<|\bin\b)""")
 
+    /** Pure: the v2 collection of a content type: `folder` → `folders`, `embed` → `embeds`, unknown types as pages. */
+    fun collection(type: String): String = when (type) {
+      "folder", "whiteboard", "database", "embed" -> type + "s"
+      else -> "pages"
+    }
+
     /** Pure: the site path of an image source, for the site's own images only. */
     fun sitePath(src: String, site: String): String? = when {
       src.startsWith("/wiki/") -> src
@@ -169,11 +202,13 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
     }
 
     /** Pure: [query] as it is when it already is CQL, else a search of pages for its words. */
-    fun cql(query: String): String {
+    fun cql(query: String, spaceKey: String? = null): String {
       val q = query.trim()
       if (CQL.containsMatchIn(q)) return q
       val quoted = q.replace("\\", "\\\\").replace("\"", "\\\"")
-      return if (q.isEmpty()) "type = page ORDER BY lastmodified DESC" else "type = page AND (title ~ \"$quoted\" OR text ~ \"$quoted\")"
+      val space = spaceKey?.takeIf { it.isNotBlank() }?.let { "space = \"${it.replace("\"", "")}\" AND " }.orEmpty()
+      return if (q.isEmpty()) "${space}type = page ORDER BY lastmodified DESC" else "${space}type = page AND (title ~ \"$quoted\" OR text ~ \"$quoted\")"
     }
+
   }
 }
