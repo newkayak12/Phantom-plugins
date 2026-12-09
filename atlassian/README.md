@@ -13,8 +13,10 @@ by Atlassian: it calls the REST API of your own site with your own account.
   settings file. Test Connection asks the site who you are.
 - **Jira tab:** a project dropdown (speed search) and a quick filter (assigned to me, open, updated in 14 days, all) write
   the JQL below them, which can still be typed. The issues found, and the selected one below with its description and
-  status history; Transition... lists what the issue's workflow allows now and applies the one you pick. Enter or a
-  double click opens the issue in an editor tab as on the site: fields, the description as Jira renders it, the comments
+  status history; Transition... lists what the issue's workflow allows now and applies the one you pick. With several
+  issues selected it lists the transitions open to all of them and moves each. Enter or a
+  double click opens the issue in an editor tab as on the site: fields, a Details section with every other field that has a value (story points, sprint, parent, components...), the
+  description as Jira renders it, the comments
   below it, the status history, with Transition..., Comment..., Refresh and Open in Browser above. The project, filter
   and JQL are kept between runs.
 - **Confluence tab:** pick a space in the dropdown on top (it has speed search and is kept between runs); below it is

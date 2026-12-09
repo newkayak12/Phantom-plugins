@@ -40,7 +40,8 @@ class JiraIssueEditorProvider : FileEditorProvider, DumbAware {
  */
 class JiraIssueEditor(project: Project, private val issue: JiraIssueFile) : AtlassianHtmlEditor(project, issue) {
   private val settings get() = AtlassianSettings.getInstance()
-  private val transition = JButton(AtlassianBundle.message("jira.transition"))
+  // set in toolbar(), which the base class calls from its constructor, before this class's initializers run
+  private lateinit var transition: JButton
 
   override fun fetch(): Rendered {
     val client = settings.jira()
@@ -54,7 +55,8 @@ class JiraIssueEditor(project: Project, private val issue: JiraIssueFile) : Atla
   }
 
   override fun toolbar(): JComponent = JPanel(FlowLayout(FlowLayout.LEFT, 4, 2)).apply {
-    add(transition.apply { addActionListener { chooseTransition() } })
+    transition = JButton(AtlassianBundle.message("jira.transition")).apply { addActionListener { chooseTransition() } }
+    add(transition)
     add(JButton(AtlassianBundle.message("jira.comment")).apply { addActionListener { comment() } })
     add(JButton(AtlassianBundle.message("jira.refresh")).apply { addActionListener { reload() } })
     add(JButton(AtlassianBundle.message("action.open.browser")).apply { addActionListener { BrowserUtil.browse("${site()}/browse/${issue.key}") } })
@@ -104,6 +106,11 @@ class JiraIssueEditor(project: Project, private val issue: JiraIssueFile) : Atla
       d.created?.let { row(AtlassianBundle.message("jira.created"), escape(time(it))) }
       i.updated?.let { row(AtlassianBundle.message("jira.column.updated"), escape(time(it))) }
       append("</table>")
+      if (d.details.isNotEmpty()) {
+        append("<details open><summary><b>").append(AtlassianBundle.message("jira.details")).append("</b></summary><table class=\"meta\">")
+        d.details.forEach { (name, value) -> row(name, escape(value)) }
+        append("</table></details>")
+      }
       append("<h3>").append(AtlassianBundle.message("jira.description")).append("</h3>")
       append(d.descriptionHtml.ifBlank { "<p style=\"opacity:.6\">${AtlassianBundle.message("jira.description.none")}</p>" })
       append("<h3>").append(AtlassianBundle.message("jira.comments", d.comments.size)).append("</h3>")

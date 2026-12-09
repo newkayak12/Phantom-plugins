@@ -39,6 +39,8 @@ data class JiraRenderedIssue(
   val descriptionHtml: String,
   val comments: List<JiraComment>,
   val statusHistory: List<JiraStatusChange>,
+  /** The other fields that have a value (story points, sprint, parent, components...), by their name on the site. */
+  val details: List<Pair<String, String>> = emptyList(),
 )
 
 /** Jira Cloud REST v3: issues by JQL, one issue with the history of its status, and its workflow transitions. */
@@ -83,8 +85,7 @@ class JiraClient(private val transport: AtlassianTransport) {
 
   /** [key] as Jira renders it: description and comments as HTML (`renderedFields`, `renderedBody`), oldest comment first. */
   fun rendered(key: String): JiraRenderedIssue {
-    val fields = (LIST_FIELDS + listOf("reporter", "labels", "created", "description")).joinToString(",")
-    val json = AtlassianResponses.parse(transport.send("GET", "/rest/api/3/issue/${enc(key)}?fields=$fields&expand=renderedFields,changelog", null))
+    val json = AtlassianResponses.parse(transport.send("GET", "/rest/api/3/issue/${enc(key)}?fields=*all&expand=renderedFields,changelog,names", null))
     val f = json.obj("fields") ?: JsonObject()
     val comments = AtlassianResponses.parse(transport.send("GET", "/rest/api/3/issue/${enc(key)}/comment?orderBy=created&maxResults=$PAGE&expand=renderedBody", null))
       .objects("comments").map { JiraComment(it.obj("author")?.string("displayName"), it.string("created").orEmpty(), it.string("renderedBody").orEmpty()) }
@@ -96,8 +97,16 @@ class JiraClient(private val transport: AtlassianTransport) {
       descriptionHtml = json.obj("renderedFields")?.string("description").orEmpty(),
       comments = comments,
       statusHistory = history(json),
+      details = details(f, json.obj("names") ?: JsonObject()),
     )
   }
+
+  /** Every field with a readable value that the page does not show elsewhere, named as the site names it. */
+  private fun details(fields: JsonObject, names: JsonObject): List<Pair<String, String>> =
+    fields.entrySet().filter { (id, _) -> id !in SHOWN }.mapNotNull { (id, value) ->
+      val text = readable(value)?.takeIf { it.isNotBlank() && !NOISE.containsMatchIn(it) } ?: return@mapNotNull null
+      (names.string(id) ?: id) to text
+    }.sortedBy { it.first }
 
   /** Adds [text] as a comment, one paragraph per line (Jira Cloud takes comment bodies in ADF). */
   fun addComment(key: String, text: String) {
@@ -162,6 +171,46 @@ class JiraClient(private val transport: AtlassianTransport) {
       }
       return (parts.joinToString(" AND ") + " ORDER BY updated DESC").trim()
     }
+
+    /** Pure: the transitions open to every issue of [byIssue], by name and target status, in the first issue's order. */
+    fun common(byIssue: Map<String, List<JiraTransition>>): List<JiraTransition> {
+      val lists = byIssue.values.toList()
+      val first = lists.firstOrNull() ?: return emptyList()
+      return first.filter { t -> lists.all { list -> list.any { it.name == t.name && it.to == t.to } } }
+    }
+
+    /** Fields the issue page shows in its own places, or that only hold bookkeeping. */
+    private val SHOWN = setOf(
+      "summary", "description", "status", "issuetype", "priority", "assignee", "reporter", "labels", "created", "updated",
+      "comment", "worklog", "watches", "votes", "issuerestriction", "statusCategory", "statuscategorychangedate", "workratio",
+      "progress", "aggregateprogress", "project", "creator", "lastViewed", "attachment", "thumbnail",
+    )
+    /** Values that are internal encodings: ranks (`0|i03f5x:`) and the development panel's summary map. */
+    private val NOISE = Regex("""^(\d\|[a-z0-9]+:?|\{.*=.*})$""")
+
+    /** Pure: a field value as one line, or null when it has no readable form. */
+    fun readable(value: com.google.gson.JsonElement?): String? = when {
+      value == null || value.isJsonNull -> null
+      value.isJsonPrimitive -> value.asString.let { s -> if (DATE.matches(s)) s.take(16).replace('T', ' ') else s }
+      value.isJsonArray -> value.asJsonArray.mapNotNull(::readable).joinToString(", ").ifEmpty { null }
+      else -> readable(value.asJsonObject)
+    }
+
+    /** An object value: a user or option by its label, an issue by key and summary, time tracking by its estimates. */
+    private fun readable(o: JsonObject): String? {
+      val label = listOf("displayName", "name", "value").firstNotNullOfOrNull { o.string(it) }
+      val key = o.string("key")
+      val summary = o.obj("fields")?.string("summary")
+      return when {
+        key != null && summary != null -> "$key $summary"
+        label != null -> label
+        key != null -> key
+        o.string("originalEstimate") != null -> listOfNotNull(o.string("originalEstimate"), o.string("remainingEstimate")).joinToString(" / ")
+        else -> null
+      }
+    }
+
+    private val DATE = Regex("""^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*""")
 
     internal fun enc(text: String): String = URLEncoder.encode(text, Charsets.UTF_8).replace("+", "%20")
   }
