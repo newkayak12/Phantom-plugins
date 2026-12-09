@@ -61,6 +61,7 @@ class HttpAtlassianTransport(private val site: String, private val email: String
       else -> null
     }
     if (problem != null) throw AtlassianError(AtlassianBundle.message(problem))
+    val siteBase = base ?: error("checked above")
     val auth = "Basic " + Base64.getEncoder().encodeToString("$email:$token".toByteArray())
     val url = base + path
     val request = when (method) {
@@ -71,7 +72,9 @@ class HttpAtlassianTransport(private val site: String, private val email: String
       else -> error("Unsupported method $method")
     }
     return request.accept(JSON).isReadResponseOnError(true).throwStatusCodeException(false)
-      .tuner { it.setRequestProperty("Authorization", auth) }
+      // HttpRequests runs the tuner again on every redirect: attachments redirect to Atlassian's media host with a
+      // signed URL, which rejects Basic auth, so the image failed and the token left the site. Only the site gets it.
+      .tuner { if (sendsCredentials(it.url.toString(), siteBase)) it.setRequestProperty("Authorization", auth) }
   }
 
   companion object {
@@ -82,6 +85,9 @@ class HttpAtlassianTransport(private val site: String, private val email: String
      * Pure: the base URL of an Atlassian Cloud site typed as `acme`, `acme.atlassian.net` or its https URL; null for
      * anything else (another host, http, a path that is not /wiki or empty).
      */
+    /** Pure: whether a request to [url] (a redirect target too) may carry the site's credentials: only to [site] itself. */
+    fun sendsCredentials(url: String, site: String): Boolean = url == site || url.startsWith("$site/")
+
     fun siteUrl(typed: String): String? {
       val text = typed.trim().trimEnd('/').removeSuffix("/wiki")
       if (text.isEmpty()) return null
