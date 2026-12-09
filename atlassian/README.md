@@ -1,0 +1,39 @@
+# Support for Atlassian
+
+`dev.phantom.atlassian` · [한국어](./KOR.md)
+
+Jira issues and Confluence pages of one Atlassian Cloud site, in the Atlassian tool window and, with Phantom AI
+Integration, as tools for the agents.
+
+Atlassian, Jira and Confluence are trademarks of Atlassian. This plugin is not affiliated with, sponsored or endorsed
+by Atlassian: it calls the REST API of your own site with your own account.
+
+- **Setup:** Settings | Tools | Atlassian takes the site (`acme` or `acme.atlassian.net`), your account e-mail and an
+  API token (id.atlassian.com | Security | API tokens). The token is kept in the IDE's password store, never in a
+  settings file. Test Connection asks the site who you are.
+- **Jira tab:** issues by JQL (yours and unresolved by default; the JQL is kept), one row per issue. Selecting an issue
+  shows its description and the history of its status: when, from which status to which, and who. Transition... lists
+  what the issue's workflow allows now and applies the one you pick. Open in Browser opens the issue.
+- **Confluence tab:** search by words or by CQL (`space = DEV AND title ~ "plan"`), read the selected page as text,
+  New... (space key, optional parent page id, title, body), Edit... (title and body) and Delete, which asks first and
+  moves the page to the space's trash. Bodies are edited in storage format, Confluence's XHTML, because that is what is
+  saved back unchanged; there is no rich-text editor.
+- **Agents (with Phantom AI Integration, off by default):** "Let agents read Jira issues and Confluence pages" gives
+  Claude Code and Codex `jira_search`, `jira_get_issue` (with status history and available transitions),
+  `confluence_search` and `confluence_get_page`. "Let agents ask to change..." adds `jira_transition`,
+  `confluence_create_page`, `confluence_update_page` and `confluence_delete_page`; each call shows a dialog naming the
+  change and does nothing unless you confirm. Agents are not shown tools that are turned off.
+
+## Read before using
+
+- **What agents read goes to their AI provider.** Issue text, status history and page content returned by the tools
+  enter the agent's conversation, which Claude Code sends to Anthropic and Codex to OpenAI.
+- **Only your site is called, and only when you ask.** Requests go to `https://<site>.atlassian.net` and nowhere else;
+  a site that is not an Atlassian Cloud host is refused before the token is used. Nothing is requested at startup or on
+  a timer: the Jira list loads when its tab is first shown, on Enter and on Refresh, Confluence on Enter, and agents
+  only through a tool call.
+- **The API token has your permissions.** Whatever your account may see or change, the plugin and, once allowed, the
+  agents may ask for. Changes by agents are always confirmed in the IDE.
+
+Limits: Atlassian Cloud only (no Data Center or Server, no OAuth); one site; an issue list shows at most 50 issues, a
+page search 25 pages; no comments, attachments, boards or issue creation.

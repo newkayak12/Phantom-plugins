@@ -61,6 +61,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Phantom Workspaces | [workspaces](./workspaces/KOR.md) · [English](./workspaces/README.md) | 열린 프로젝트를 한 창의 탭처럼: Projects and Files에 저장소·worktree별 목록, 환영 창 대신 Home, 같은 크기·위치로 겹친 프로젝트 창 |
 | Phantom AI Integration | [ai-integrations](./ai-integrations/KOR.md) · [English](./ai-integrations/README.md) | 프로젝트 옆의 Claude Code와 Codex: 한 도구 창의 worktree·세션 트리와 에이전트 터미널, 보드 에디터 탭, 대시보드, 사용량, 다른 기기 브라우저에서의 원격 제어 |
 | Phantom AI Visualization | [ai-visualization](./ai-visualization/KOR.md) · [English](./ai-visualization/README.md) | Phantom AI Integration의 에이전트 세션을 아이소메트릭 픽셀 아트 사무실로: 프로젝트는 한 층, worktree는 책상 구역, 세션은 타이핑하고 기다리고 커피를 들고 자는 사람 한 명 |
+| Support for Atlassian | [atlassian](./atlassian/KOR.md) · [English](./atlassian/README.md) | Atlassian Cloud 사이트의 Jira 이슈(JQL, 상태 이력, 워크플로 전이)와 Confluence 페이지(검색, 작성, 수정, 삭제), Phantom AI Integration의 에이전트 도구로도 제공 |
 | Phantom Strings | [strings](./strings/KOR.md) · [English](./strings/README.md) | 선택 영역이나 캐럿의 단어에 대소문자 전환·변환, 이스케이프/인코딩, 줄 정렬·정리 (Alt+M) |
 | Phantom Rainbow | [rainbow](./rainbow/KOR.md) · [English](./rainbow/README.md) | 모든 언어에서 괄호를 중첩 깊이별로, 들여쓰기를 단계별로 색칠 |
 | Phantom Minimap | [minimap](./minimap/KOR.md) · [English](./minimap/README.md) | 에디터 옆에 구문 색으로 줄여 그린 파일 미니맵과 보이는 영역 표시, 클릭·드래그로 스크롤 |
