@@ -1,7 +1,9 @@
 name: Phantom plugins PR routing
 
 on:
-  pull_request_target:
+  # pull_request, not pull_request_target: every pull_request_target run has failed at startup since 2026-12-03
+  # ("workflow file issue", no workflow change then). Same-repository PRs get the requested write token either way.
+  pull_request:
     types: [opened, reopened, ready_for_review, synchronize]
   workflow_dispatch:
     inputs:

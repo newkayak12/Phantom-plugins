@@ -7,7 +7,9 @@ on:
     paths: [.github/labels.json, .github/workflows/labels.yml]
   issues:
     types: [opened, edited, reopened]
-  pull_request_target:
+  # pull_request, not pull_request_target: every pull_request_target run has failed at startup since 2026-12-03
+  # ("workflow file issue", no workflow change then). Same-repository PRs get the requested write token either way.
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
             const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
             const title = issue.title.trim().toLowerCase();
             let paths = [];
-            if (context.eventName === 'pull_request_target') {
+            if (context.eventName === 'pull_request') {
               const files = await github.paginate(github.rest.pulls.listFiles, {
                 owner, repo, pull_number: issue_number, per_page: 100,
               });

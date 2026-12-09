@@ -1,8 +1,17 @@
 name: Phantom plugins close linked issues
 
 on:
-  pull_request_target:
+  # pull_request, not pull_request_target: every pull_request_target run has failed at startup since 2026-12-03
+  # ("workflow file issue", no workflow change then). Same-repository PRs get the requested write token either way.
+  pull_request:
     types: [closed]
+  # closes the issues of a PR merged while this workflow could not run
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: Merged PR number
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,7 +20,7 @@ permissions:
 
 jobs:
   close:
-    if: github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -20,7 +29,7 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const pull_number = context.issue.number;
+            const pull_number = Number(context.payload.inputs?.pull_number ?? context.issue.number);
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             if (!pr.merged || pr.base.ref !== repository.default_branch) {
