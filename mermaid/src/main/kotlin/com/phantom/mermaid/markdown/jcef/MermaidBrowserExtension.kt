@@ -19,8 +19,9 @@ internal class MermaidBrowserExtension : MarkdownBrowserPreviewExtension, Resour
 
   override val styles: List<String> = listOf("mermaid.css")
 
+  // phantom-idea: mermaid.js.map is not packaged (5 MB only the browser's dev tools read), so it is not offered either
   override fun canProvide(resourceName: String): Boolean {
-    return resourceName in scripts || resourceName in styles || resourceName == "mermaid.js.map"
+    return resourceName in scripts || resourceName in styles
   }
 
   override fun loadResource(resourceName: String): ResourceProvider.Resource? {

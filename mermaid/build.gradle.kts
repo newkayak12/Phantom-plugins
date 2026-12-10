@@ -33,6 +33,11 @@ dependencies {
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// mermaid.js.map (as large as mermaid.js) is read only by the browser's dev tools: leave it out of the plugin
+tasks.processResources {
+  exclude("**/mermaid.js.map")
+}
+
 tasks.test {
   useJUnitPlatform()
   // JCEF in the headless test IDE for the preview tests: as registry keys (@WithJcef) they come too late when a
