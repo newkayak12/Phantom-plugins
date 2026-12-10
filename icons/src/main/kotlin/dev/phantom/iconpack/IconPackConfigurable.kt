@@ -37,6 +37,7 @@ internal class IconPackConfigurable : BoundConfigurable(IconsPluginBundle.messag
     val toolWindowsBefore = settings.restyleToolWindows
     super.apply()
     if (settings.style != before) refreshIcons()
+    if (settings.restyleToolWindows != toolWindowsBefore) ToolWindowIconPatcher.sync()
     if (settings.style != before || settings.restyleToolWindows != toolWindowsBefore) ToolWindowIconPatcher.refresh()
   }
 }
