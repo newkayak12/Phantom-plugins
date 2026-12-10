@@ -185,4 +185,14 @@ class OfficeRendererTest {
       }
     }
   }
+
+  @Test
+  fun zoomingKeepsOnlyTheScaledFramesOfTheCurrentZoom() {
+    val floor = floorOf(AiSessionStatus.WORKING)
+    val scene = layout.layout(floor.areas)
+    for (zoom in listOf(1, 2, 3, 4, 1)) renderer.render(scene, floor, zoom, 0)
+    val fresh = OfficeRenderer(ThemeA, atlas).apply { render(scene, floor, 1, 0) }
+    assertTrue(fresh.scaledFrameCount > 0)
+    assertEquals(fresh.scaledFrameCount, renderer.scaledFrameCount)
+  }
 }
