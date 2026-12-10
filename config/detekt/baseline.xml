@@ -277,7 +277,7 @@
     <ID>CyclomaticComplexMethod:CurrentFeatureBranchBaseDetector.kt:@VisibleForTesting internal fun findBaseCommit: Status</ID>
     <ID>CyclomaticComplexMethod:DbActions.kt:SqlDataSourceNotificationProvider$override fun collectNotificationData: Function&lt;in FileEditor, out JComponent?>?</ID>
     <ID>CyclomaticComplexMethod:DbAlter.kt:DbAlter$fun statements: List&lt;String></ID>
-    <ID>CyclomaticComplexMethod:DbConnections.kt:DbConnectionService$private fun open: Connection</ID>
+    <ID>CyclomaticComplexMethod:DbConnections.kt:DbConnectionService$private fun connect: Connection</ID>
     <ID>CyclomaticComplexMethod:DbConnections.kt:DbSessionSchema$fun use: Connection</ID>
     <ID>CyclomaticComplexMethod:DbCsvImport.kt:DbCsvImport$suspend fun run: DbCsvResult</ID>
     <ID>CyclomaticComplexMethod:DbCsvImport.kt:DbCsvReader$fun next: List&lt;String?>?</ID>
@@ -2299,7 +2299,8 @@
     <ID>ThrowsCount:DbAgentTools.kt:DbAgentTools$private fun connected: String</ID>
     <ID>ThrowsCount:DbAgentTools.kt:DbAgentTools$private fun draft: String</ID>
     <ID>ThrowsCount:DbAgentTools.kt:DbAgentTools$private fun query: String</ID>
-    <ID>ThrowsCount:DbConnections.kt:DbConnectionService$private fun open: Connection</ID>
+    <ID>ThrowsCount:DbConnections.kt:DbConnectionService$private fun connect: Connection</ID>
+    <ID>ThrowsCount:DbConnections.kt:DbConnectionService$private fun connect: Pair&lt;Connection, DbDriverLoaders.Lease?></ID>
     <ID>ThrowsCount:DbCsvImport.kt:DbCsvImport$suspend fun run: DbCsvResult</ID>
     <ID>ThrowsCount:DbExport.kt:DbTableExport$suspend fun pages</ID>
     <ID>ThrowsCount:DbSshTunnel.kt:DbSshAgent$private fun call: Buffer.PlainBuffer</ID>
@@ -2367,6 +2368,7 @@
     <ID>TooGenericExceptionCaught:DaemonAction.kt:DaemonAction.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DbAgentTools.kt:DbAgentTools$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:DbConnections.kt:DbConnectionService$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DbDriverLoaders.kt:DbDriverLoaders$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:DbCsvImport.kt:DbCsvImport$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DbCsvImport.kt:DbCsvImport$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:DbCsvImportDialog.kt:DbCsvImportDialog.Companion$e: Exception</ID>
