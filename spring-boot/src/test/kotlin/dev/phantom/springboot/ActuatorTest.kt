@@ -90,6 +90,13 @@ class ActuatorTest : BasePlatformTestCase() {
     assertEquals(PhantomSpringBootBundle.message("actuator.tab.title"), closedTab.tabTitle)
   }
 
+  fun testClosingTheTabShutsItsHttpClientDown() {
+    val tab = ActuatorTab(NopProcessHandler())
+    val client = tab.clientForTest()
+    Disposer.dispose(tab)
+    assertTrue(client.awaitTermination(java.time.Duration.ofSeconds(10)))
+  }
+
   fun testSpringBootRunsGetAnActuatorTab() {
     val configuration = SpringBootRunConfiguration("app", project, SpringBootConfigurationType.getInstance().factory)
     val added = ArrayList<AdditionalTabComponent>()

@@ -25,6 +25,7 @@ import com.intellij.ui.table.JBTable
 import com.intellij.util.Alarm
 import com.intellij.util.ui.JBUI
 import dev.phantom.springboot.core.PhantomSpringBootBundle
+import org.jetbrains.annotations.TestOnly
 import java.awt.BorderLayout
 import java.awt.datatransfer.StringSelection
 import java.net.URI
@@ -185,7 +186,8 @@ class ActuatorTab(private val process: ProcessHandler?) : AdditionalTabComponent
   private val env = RowView(columns("property", "value", "source")) { p: ActuatorJson.Property -> listOf(p.name, p.value, p.source) }
   private val poll = Alarm(Alarm.ThreadToUse.POOLED_THREAD, this)
   private val loaded = HashSet<Int>()
-  private val client: HttpClient by lazy { ActuatorClient.newClient() }
+  private val clientHolder = lazy { ActuatorClient.newClient() }
+  private val client: HttpClient by clientHolder
 
   // Copies of Swing state for the pooled threads that fetch: they must not read components off the EDT.
   @Volatile private var selectedTab = HEALTH
@@ -299,7 +301,13 @@ class ActuatorTab(private val process: ProcessHandler?) : AdditionalTabComponent
   override fun isContentBuiltIn(): Boolean = false
   override fun dispose() {
     disposed = true
+    // HttpClient keeps a selector thread and its connection pool until it is closed or collected; shutdownNow does not wait
+    // for a request in flight, so closing the tab on the EDT does not block on the application
+    if (clientHolder.isInitialized()) client.shutdownNow()
   }
+
+  @TestOnly
+  internal fun clientForTest(): HttpClient = client
 
   /** A filterable table; double-click copies the row. */
   private class RowView<T>(columns: List<String>, private val cells: (T) -> List<String>) : JPanel(BorderLayout()) {
