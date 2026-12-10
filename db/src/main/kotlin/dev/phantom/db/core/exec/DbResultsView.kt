@@ -18,6 +18,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
+import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.JBColor
 import com.intellij.util.Alarm
 import com.intellij.ui.components.ActionLink
@@ -58,6 +59,7 @@ import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.util.function.BiConsumer
 import java.util.function.Supplier
+import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -172,10 +174,25 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
     job?.cancel()
     if (!keepFilter) dropFilter()
     val top = row()
-    top.add(JBLabel(PhantomDbBundle.message("db.run.running", preview), AllIcons.Process.Step_1, JBLabel.LEFT))
-    top.add(ActionLink(PhantomDbBundle.message("db.run.stop")) { job?.cancel() })
+    top.add(JBLabel(PhantomDbBundle.message("db.run.running", preview), AnimatedIcon.Default(), JBLabel.LEFT))
+    val elapsed = JBLabel(elapsedText(0)).apply { foreground = UIUtil.getContextHelpForeground() }
+    top.add(elapsed)
+    top.add(JButton(PhantomDbBundle.message("db.run.stop"), AllIcons.Actions.Suspend).apply { addActionListener { job?.cancel() } })
     replace(top, null, "")
+    // replace() stopped the previous run's ticker; this one stops when the result (or the next run) replaces the label
+    val started = System.currentTimeMillis()
+    runningElapsed = elapsed
+    ticker = javax.swing.Timer(TICK_MS) { elapsed.text = elapsedText(System.currentTimeMillis() - started) }.apply { start() }
   }
+
+  private var ticker: javax.swing.Timer? = null
+
+  @get:TestOnly
+  var runningElapsed: JBLabel? = null
+    private set
+
+  @get:TestOnly
+  val isTicking: Boolean get() = ticker?.isRunning == true
 
   fun showError(message: String) {
     val top = row()
@@ -198,14 +215,7 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
         foreground = UIUtil.getContextHelpForeground()
       })
     }
-    (outcomes.lastOrNull { it is DbOutcome.Rows } as? DbOutcome.Rows)?.let { shownResult ->
-      lateinit var link: ActionLink
-      link = ActionLink(PhantomDbBundle.message("db.run.export")) {
-        val dbms = dataSource?.dialect() ?: dev.phantom.db.core.Dbms.MYSQL
-        DbExportUi.show(project, link, shownResult, dbms, insertTarget(shownResult, dbms), exportTable)
-      }
-      top.add(link)
-    }
+    exportable = outcomes.lastOrNull { it is DbOutcome.Rows } as? DbOutcome.Rows
     top.add(JBLabel(SqlSafety.preview(outcomes.lastOrNull()?.sql.orEmpty())).apply { foreground = UIUtil.getContextHelpForeground() })
 
     val results = outcomes.filterIsInstance<DbOutcome.Rows>()
@@ -229,9 +239,10 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
       SingleTableSelect.parse(single.sql)?.let { name -> startFilter(single, name) }
     }
     shownRows = results.lastOrNull()?.rows?.map { it.toList() }
+    // the toolbar keeps its row whatever the status says, so its buttons do not move or wrap away with a long message
     val north = JPanel(BorderLayout())
+    north.add(tools(), BorderLayout.NORTH)
     north.add(top, BorderLayout.CENTER)
-    if (holders.isNotEmpty()) north.add(tools(), BorderLayout.EAST)
     this.center = center
     replace(north, center, status, disposable)
   }
@@ -473,8 +484,62 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
     else -> null
   }
 
+  /** The rows Export writes: the last result shown. */
+  private var exportable: DbOutcome.Rows? = null
+
+  @get:TestOnly
+  var shownToolbar: List<com.intellij.openapi.actionSystem.AnAction> = emptyList()
+    private set
+
+  private fun content(): Content? =
+    ToolWindowManager.getInstance(project).getToolWindow(DbResultsToolWindow.ID)?.contentManager?.getContent(this)
+
   private fun tools(): JComponent {
     val group = DefaultActionGroup(
+      object : DumbAwareAction(PhantomDbBundle.message("db.refresh.text"), null, AllIcons.Actions.Rerun) {
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+        override fun update(e: AnActionEvent) {
+          e.presentation.isEnabled = canRefresh() && job?.isActive != true
+        }
+
+        override fun actionPerformed(e: AnActionEvent) = refresh()
+      },
+      object : DumbAwareAction(PhantomDbBundle.message("db.run.stop"), null, AllIcons.Actions.Suspend) {
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+        override fun update(e: AnActionEvent) {
+          e.presentation.isEnabled = job?.isActive == true
+        }
+
+        override fun actionPerformed(e: AnActionEvent) {
+          job?.cancel()
+        }
+      },
+      object : DumbAwareToggleAction(PhantomDbBundle.message("db.results.pin"), null, AllIcons.General.Pin_tab) {
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+        override fun update(e: AnActionEvent) {
+          super.update(e)
+          e.presentation.isEnabled = content() != null
+        }
+
+        override fun isSelected(e: AnActionEvent): Boolean = content()?.isPinned == true
+        override fun setSelected(e: AnActionEvent, state: Boolean) {
+          content()?.isPinned = state
+        }
+      },
+      object : DumbAwareAction(PhantomDbBundle.message("db.run.export"), null, AllIcons.ToolbarDecorator.Export) {
+        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
+        override fun update(e: AnActionEvent) {
+          e.presentation.isEnabled = exportable != null
+        }
+
+        override fun actionPerformed(e: AnActionEvent) {
+          val rows = exportable ?: return
+          val dbms = dataSource?.dialect() ?: dev.phantom.db.core.Dbms.MYSQL
+          val owner = e.inputEvent?.component ?: this@DbResultPanel
+          DbExportUi.show(project, owner, rows, dbms, insertTarget(rows, dbms), exportTable)
+        }
+      },
+      Separator.getInstance(),
       // Submit and Revert for the shown grid: its waiting edits, as on DataGrip's result toolbar
       object : DumbAwareAction(PhantomDbBundle.message("action.PhantomDb.Grid.Submit.text"), null, AllIcons.Actions.Commit) {
         override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
@@ -503,14 +568,6 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
         }
       },
       Separator.getInstance(),
-      object : DumbAwareAction(PhantomDbBundle.message("db.refresh.text"), null, AllIcons.Actions.Refresh) {
-        override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.EDT
-        override fun update(e: AnActionEvent) {
-          e.presentation.isEnabled = canRefresh() && job?.isActive != true
-        }
-
-        override fun actionPerformed(e: AnActionEvent) = refresh()
-      },
       object : DefaultActionGroup(PhantomDbBundle.message("db.auto.refresh"), true) {
         init {
           templatePresentation.icon = AllIcons.Actions.ForceRefresh
@@ -569,11 +626,12 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
         }
       },
     )
+    shownToolbar = group.getChildren(ActionManager.getInstance()).toList()
     val toolbar = ActionManager.getInstance().createActionToolbar("PhantomDbResult", group, true)
     toolbar.targetComponent = this
-    return JPanel(FlowLayout(FlowLayout.RIGHT, JBUI.scale(4), 0)).apply {
-      add(aggregates)
-      add(toolbar.component)
+    return JPanel(BorderLayout()).apply {
+      add(toolbar.component, BorderLayout.WEST)
+      add(JPanel(FlowLayout(FlowLayout.RIGHT, JBUI.scale(4), 0)).apply { add(aggregates) }, BorderLayout.EAST)
     }
   }
 
@@ -588,6 +646,9 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   private fun row(): JPanel = JPanel(FlowLayout(FlowLayout.LEFT, JBUI.scale(8), JBUI.scale(4)))
 
   private fun replace(north: JComponent, center: JComponent?, status: String, disposable: Disposable? = null) {
+    ticker?.stop()
+    ticker = null
+    runningElapsed = null
     shown?.let { Disposer.dispose(it) }
     shown = disposable
     shownEditing = null
@@ -613,10 +674,19 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   override fun dispose() {
     job?.cancel()
     timer?.stop()
+    ticker?.stop()
   }
 
-  private companion object {
-    const val SETTLE_MS = 150
+  companion object {
+    private const val SETTLE_MS = 150
+    private const val TICK_MS = 1000
+
+    /** How long a statement has been running: `12 s`, then `1 min 5 s`. */
+    fun elapsedText(ms: Long): String {
+      val seconds = ms / 1000
+      return if (seconds < 60) PhantomDbBundle.message("db.run.elapsed.seconds", seconds)
+      else PhantomDbBundle.message("db.run.elapsed.minutes", seconds / 60, seconds % 60)
+    }
   }
 }
 
@@ -652,7 +722,7 @@ object DbResultsToolWindow {
       content.setDisposer(content.component as DbResultPanel)
       content.isPinnable = true
       manager.addContent(content)
-      trim(manager)
+      trim(project, manager)
     }
     val panel = content.component as DbResultPanel
     panel.dataSource = dataSource
@@ -685,9 +755,15 @@ object DbResultsToolWindow {
   /** Closes every tab that is not pinned. */
   fun closeAll(project: Project) = closeOthers(project, null)
 
-  private fun trim(manager: com.intellij.ui.content.ContentManager) {
+  /** Closes the oldest unpinned tabs over [MAX_TABS] and says so, as the user did not close them. */
+  private fun trim(project: Project, manager: com.intellij.ui.content.ContentManager) {
     val unpinned = manager.contents.filter { !it.isPinned }
-    if (unpinned.size > MAX_TABS) unpinned.take(unpinned.size - MAX_TABS).forEach { manager.removeContent(it, true) }
+    if (unpinned.size <= MAX_TABS) return
+    val closed = unpinned.take(unpinned.size - MAX_TABS).filter { manager.removeContent(it, true) }
+    if (closed.isEmpty()) return
+    com.intellij.notification.NotificationGroupManager.getInstance().getNotificationGroup("Phantom Database")
+      .createNotification(PhantomDbBundle.message("db.results.trimmed", closed.size, MAX_TABS), com.intellij.notification.NotificationType.INFORMATION)
+      .notify(project)
   }
 
   /** A tab for a table's data view, one per table, reused when the table is opened again. */
@@ -698,7 +774,7 @@ object DbResultsToolWindow {
       (content.component as? Disposable)?.let { content.setDisposer(it) }
       content.isPinnable = true
       manager.addContent(content)
-      trim(manager)
+      trim(project, manager)
     }
     paint(project, content)
     manager.setSelectedContent(content)

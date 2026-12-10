@@ -31,6 +31,8 @@ import com.intellij.openapi.wm.IdeFrame
 import com.intellij.openapi.wm.ex.WelcomeScreenProjectProvider
 import com.intellij.util.SystemProperties
 import com.intellij.util.concurrency.annotations.RequiresEdt
+import com.intellij.util.messages.MessageBusConnection
+import org.jetbrains.annotations.TestOnly
 import java.awt.AWTEvent
 import java.awt.Component
 import java.awt.Point
@@ -101,18 +103,14 @@ class ProjectTabsService(internal val scope: CoroutineScope) : Disposable {
     if (e is HierarchyEvent && e.changeFlags and HierarchyEvent.DISPLAYABILITY_CHANGED.toLong() != 0L) placeNewFrame(e.component)
   }
 
+  // A branch switched in the IDE; one switched in a terminal is read when a project window is activated. Connected only
+  // while the setting is on: an application VFS listener is called for every batch of file events in the IDE.
+  private var headsConnection: MessageBusConnection? = null
+
   init {
     listenForNewFrames(isEnabled)
+    listenForHeads(isEnabled)
     stack.single = isEnabled
-    // a branch switched in the IDE; one switched in a terminal is read when a project window is activated
-    ApplicationManager.getApplication().messageBus.connect(this).subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
-      override fun after(events: List<VFileEvent>) {
-        val watched = heads
-        if (watched.isNotEmpty() && events.any { it.path in watched }) {
-          ApplicationManager.getApplication().invokeLater({ readCheckouts() }, ModalityState.any())
-        }
-      }
-    })
   }
 
   override fun dispose() {
@@ -122,6 +120,28 @@ class ProjectTabsService(internal val scope: CoroutineScope) : Disposable {
   }
 
   val isEnabled: Boolean get() = AdvancedSettings.getBoolean(ProjectTabs.SETTING_ID)
+
+  private fun listenForHeads(on: Boolean) {
+    if (on == (headsConnection != null)) return
+    if (!on) {
+      headsConnection?.disconnect()
+      headsConnection = null
+      return
+    }
+    headsConnection = ApplicationManager.getApplication().messageBus.connect(this).apply {
+      subscribe(VirtualFileManager.VFS_CHANGES, object : BulkFileListener {
+        override fun after(events: List<VFileEvent>) {
+          val watched = heads
+          if (watched.isNotEmpty() && events.any { it.path in watched }) {
+            ApplicationManager.getApplication().invokeLater({ readCheckouts() }, ModalityState.any())
+          }
+        }
+      })
+    }
+  }
+
+  @get:TestOnly
+  internal val isListeningForHeads: Boolean get() = headsConnection != null
 
   private fun listenForNewFrames(on: Boolean) {
     // Removed first: the toolkit keeps one entry per add, and settingChanged may run while the setting stays on.
@@ -240,6 +260,7 @@ class ProjectTabsService(internal val scope: CoroutineScope) : Disposable {
   @RequiresEdt
   internal fun settingChanged() {
     listenForNewFrames(isEnabled)
+    listenForHeads(isEnabled)
     if (!isEnabled) stack.unsplit()
     stack.single = isEnabled
     if (isEnabled) {
