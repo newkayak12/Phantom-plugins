@@ -36,6 +36,8 @@ class DatadogToolWindowPanel(project: Project) : JPanel(BorderLayout()) {
 
   init {
     tabs.addTab(DatadogBundle.message("tab.dashboards"), DashboardsPanel(project))
+    tabs.addTab(DatadogBundle.message("tab.logs"), LogsPanel(project))
+    tabs.addTab(DatadogBundle.message("tab.apm"), SpansPanel(project))
     add(JPanel(FlowLayout(FlowLayout.LEFT, 6, 2)).apply {
       add(JBLabel(DatadogBundle.message("range.label")))
       add(rangeBox())

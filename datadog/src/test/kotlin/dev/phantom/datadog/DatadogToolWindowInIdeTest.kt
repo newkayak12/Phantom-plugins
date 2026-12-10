@@ -8,6 +8,8 @@ import dev.phantom.datadog.jcef.DashboardEditor
 import dev.phantom.datadog.ui.DashboardFile
 import dev.phantom.datadog.ui.DashboardsPanel
 import dev.phantom.datadog.ui.DatadogToolWindowPanel
+import dev.phantom.datadog.ui.LogsPanel
+import dev.phantom.datadog.ui.SpansPanel
 
 /** The tool window and the dashboard tab can be built, and ask Datadog only when keys are set and the user asks. */
 class DatadogToolWindowInIdeTest : BasePlatformTestCase() {
@@ -34,7 +36,7 @@ class DatadogToolWindowInIdeTest : BasePlatformTestCase() {
     val transport = FakeTransport()
     settings.replaceTransport(transport)
     val panel = DatadogToolWindowPanel(project)
-    assertTrue(panel.tabs.tabCount >= 1)
+    assertEquals(3, panel.tabs.tabCount)
     PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue()
     assertEmpty(transport.calls)
   }
@@ -67,5 +69,26 @@ class DatadogToolWindowInIdeTest : BasePlatformTestCase() {
     } finally {
       Disposer.dispose(editor)
     }
+  }
+
+  fun testLogSearchFillsTheTable() {
+    val transport = FakeTransport("""{"data":[{"id":"L1","attributes":{"timestamp":"2026-12-01T10:00:00Z","status":"error","service":"web","message":"boom\nmore"}}]}""")
+    settings.replaceTransport(transport)
+    val panel = LogsPanel(project)
+    panel.query.text = "service:web"
+    panel.search()
+    waitFor { panel.model.rowCount == 1 }
+    assertEquals(listOf("2026-12-01 10:00:00", "error", "web", "boom"), (0 until 4).map { panel.model.getValueAt(0, it) })
+    assertEquals("service:web", settings.state.logQuery)
+  }
+
+  fun testSpanSearchFillsTheTable() {
+    settings.replaceTransport(FakeTransport(
+      """{"data":[{"id":"S1","attributes":{"service":"web","resource_name":"GET /","start_timestamp":"2026-12-01T10:00:00Z","custom":{"duration":1500000},"status":"ok"}}]}""",
+    ))
+    val panel = SpansPanel(project)
+    panel.search()
+    waitFor { panel.model.rowCount == 1 }
+    assertEquals(listOf("web", "GET /", "1.50 ms", "ok"), (1 until 5).map { panel.model.getValueAt(0, it) })
   }
 }
