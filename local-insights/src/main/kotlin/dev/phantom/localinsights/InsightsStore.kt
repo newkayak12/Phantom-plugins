@@ -16,6 +16,8 @@ data class HighlightingTiming(val path: String, val runs: Long, val totalMillis:
 
 /**
  * Timings kept in memory only, for the IDE session; nothing is persisted or sent, so the numbers are gone after a restart.
+ * Highlighting keeps the [MAX_HIGHLIGHTED_FILES] files with the most time: one entry per file opened would otherwise grow
+ * for as long as the IDE runs.
  */
 @Service(Service.Level.APP)
 class InsightsStore {
@@ -41,6 +43,9 @@ class InsightsStore {
     highlighting.merge(path, HighlightingTiming(path, 1, duration, duration)) { old, new ->
       old.copy(runs = old.runs + 1, totalMillis = old.totalMillis + new.totalMillis, maxMillis = maxOf(old.maxMillis, new.maxMillis))
     }
+    if (highlighting.size > MAX_HIGHLIGHTED_FILES) {
+      highlighting.values.minByOrNull { it.totalMillis }?.let { highlighting.remove(it.path, it) }
+    }
   }
 
   fun slowestInspections(): List<InspectionTiming> = inspections.values.sortedByDescending { it.totalMillis }
@@ -56,6 +61,8 @@ class InsightsStore {
   }
 
   companion object {
+    const val MAX_HIGHLIGHTED_FILES = 500
+
     fun getInstance(): InsightsStore = ApplicationManager.getApplication().getService(InsightsStore::class.java)
   }
 }

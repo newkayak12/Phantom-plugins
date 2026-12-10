@@ -51,6 +51,17 @@ class LocalInsightsTest : BasePlatformTestCase() {
     assertEquals(InspectionTiming("Fast", "Fast one", 2, 5, 5), timings[1])
   }
 
+  fun testHighlightingKeepsOnlyTheCostliestFiles() {
+    val store = InsightsStore.getInstance()
+    store.recordHighlighting("/slow", 1_000)
+    repeat(InsightsStore.MAX_HIGHLIGHTED_FILES + 10) { store.recordHighlighting("/f$it", it.toLong() + 1) }
+
+    val timings = store.slowestHighlighting()
+    assertEquals(InsightsStore.MAX_HIGHLIGHTED_FILES, timings.size)
+    assertEquals("/slow", timings.first().path)
+    assertTrue(timings.none { it.path == "/f0" })
+  }
+
   fun testBatchInspectionEventReachesTheStore() {
     val wrapper = LocalInspectionToolWrapper(SlowInspection())
     project.messageBus.syncPublisher(GlobalInspectionContextEx.INSPECT_TOPIC)
