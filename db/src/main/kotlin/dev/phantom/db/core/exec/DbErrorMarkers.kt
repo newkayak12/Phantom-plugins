@@ -88,8 +88,22 @@ internal object DbErrorMarkers {
 
   fun show(project: Project, file: VirtualFile, outcomes: List<DbOutcome>) {
     val failed = outcomes.filterIsInstance<DbOutcome.Failed>().firstOrNull() ?: return
+    showFailure(project, file, failed.sql, failed.message)
+  }
+
+  /** Marks [sql] in [file]'s editor: a failed outcome, or a run that threw before it had outcomes. */
+  fun showFailure(project: Project, file: VirtualFile, sql: String, message: String) {
     val editor = editors(project, file).firstOrNull() ?: return
-    mark(editor, failed.sql, failed.message)
+    mark(editor, sql, message)
+  }
+
+  /** Opens [file] at the failed [sql] (a click on the error in the results) and marks it again. */
+  fun jump(project: Project, file: VirtualFile, sql: String, message: String) {
+    val editor = FileEditorManager.getInstance(project).openTextEditor(com.intellij.openapi.fileEditor.OpenFileDescriptor(project, file), true) ?: return
+    val at = nearest(editor.document.text, sql, editor.caretModel.offset) ?: return
+    editor.caretModel.moveToOffset(at)
+    editor.scrollingModel.scrollToCaret(com.intellij.openapi.editor.ScrollType.CENTER)
+    mark(editor, sql, message)
   }
 
   fun mark(editor: Editor, sql: String, message: String) {
@@ -102,7 +116,8 @@ internal object DbErrorMarkers {
     val end = statement + range.last + 1
     val highlighter = editor.markupModel.addRangeHighlighter(CodeInsightColors.ERRORS_ATTRIBUTES, start, end, HighlighterLayer.ERROR, HighlighterTargetArea.EXACT_RANGE)
     highlighter.errorStripeTooltip = message
-    highlighter.setErrorStripeMarkColor(com.intellij.ui.JBColor.RED)
+    // the stripe takes the scheme's error color, as the daemon's own errors do
+    highlighter.setErrorStripeMarkColor(editor.colorsScheme.getAttributes(CodeInsightColors.ERRORS_ATTRIBUTES)?.errorStripeColor)
     val scope = Disposer.newDisposable("phantom.db.errorMark")
     EditorUtil.disposeWithEditor(editor, scope)
     editor.putUserData(KEY, Mark(highlighter, scope))

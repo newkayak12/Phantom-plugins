@@ -19,9 +19,7 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.AnimatedIcon
-import com.intellij.ui.JBColor
 import com.intellij.util.Alarm
-import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTabbedPane
@@ -31,6 +29,7 @@ import com.intellij.ui.content.ContentFactory
 import com.intellij.ui.content.ContentManagerEvent
 import com.intellij.ui.content.ContentManagerListener
 import com.intellij.util.ui.JBUI
+import com.intellij.util.ui.NamedColorUtil
 import com.intellij.util.ui.UIUtil
 import dev.phantom.db.core.DbColorService
 import dev.phantom.db.core.DbColors
@@ -194,9 +193,13 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   @get:TestOnly
   val isTicking: Boolean get() = ticker?.isRunning == true
 
-  fun showError(message: String) {
+  /** Shows the statement that failed in its editor; set by the run that fills this tab, null when there is no editor to go to. */
+  var jumpTo: ((sql: String, message: String) -> Unit)? = null
+
+  /** [sql]: the statement that failed; its error label then jumps to it. */
+  fun showError(message: String, sql: String? = null) {
     val top = row()
-    top.add(JBLabel(firstLine(message), AllIcons.General.Error, JBLabel.LEFT).apply { foreground = JBColor.RED })
+    top.add(errorLabel(firstLine(message), AllIcons.General.Error, sql, message))
     replace(top, if (message.contains('\n') || message.length > 120) textArea(message) else null, message)
   }
 
@@ -206,10 +209,9 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
     queriesOnly = outcomes.isNotEmpty() && outcomes.all { it is DbOutcome.Rows }
     val failed = outcomes.filterIsInstance<DbOutcome.Failed>().firstOrNull()
     val status = if (outcomes.size == 1) summary(outcomes[0]) else PhantomDbBundle.message("db.run.statements", outcomes.size, outcomes.sumOf { it.elapsedMs })
-    top.add(JBLabel(status, if (failed != null) AllIcons.General.Error else AllIcons.General.InspectionsOK, JBLabel.LEFT).apply {
-      if (failed != null && outcomes.size == 1) foreground = JBColor.RED
-    })
-    if (failed != null && outcomes.size > 1) top.add(JBLabel(firstLine(failed.message)).apply { foreground = JBColor.RED })
+    top.add(if (failed != null && outcomes.size == 1) errorLabel(status, AllIcons.General.Error, failed.sql, failed.message)
+            else JBLabel(status, if (failed != null) AllIcons.General.Error else AllIcons.General.InspectionsOK, JBLabel.LEFT))
+    if (failed != null && outcomes.size > 1) top.add(errorLabel(firstLine(failed.message), null, failed.sql, failed.message))
     (outcomes.lastOrNull { it is DbOutcome.Rows } as? DbOutcome.Rows)?.takeIf { it.truncated }?.let {
       top.add(JBLabel(PhantomDbBundle.message("db.run.truncated", it.rows.size), AllIcons.General.Warning, JBLabel.LEFT).apply {
         foreground = UIUtil.getContextHelpForeground()
@@ -269,7 +271,7 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   /** The selection of [grid] in [format]; null when an INSERT target was asked for and not given. */
   internal fun copyText(grid: DataGrid, format: DbExportFormat): String? {
     val holder = holders.firstOrNull { it.grid === grid } ?: return null
-    val dbms = dataSource?.dialect() ?: dev.phantom.db.core.Dbms.MYSQL
+    val dbms = exportDialect()
     val rows = DbGridSelection.rows(grid, holder.rows.columns, holder.rows.sql)
     val target = if (format.needsTable) insertTarget(holder.rows, dbms) ?: DbExportUi.askTable(project) ?: return null else null
     return format.render(rows, target, dbms, updateKeys(DbGridSelection.columns(grid)))
@@ -292,9 +294,12 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   /** What a Data Extractor needs to write [grid]'s rows; null for a grid this panel does not show. */
   internal fun extractionContext(grid: DataGrid): DbExtractionContext? {
     val holder = holders.firstOrNull { it.grid === grid } ?: return null
-    val dbms = dataSource?.dialect() ?: dev.phantom.db.core.Dbms.MYSQL
+    val dbms = exportDialect()
     return DbExtractionContext(holder.rows.columns, insertTarget(holder.rows, dbms), dbms, shownEditing?.target?.keyColumns.orEmpty())
   }
+
+  /** The dialect rows are written in; without a data source the generic one (ANSI quoting), not some database's. */
+  internal fun exportDialect(): dev.phantom.db.core.Dbms = dataSource?.dialect() ?: dev.phantom.db.core.Dbms.GENERIC
 
   /** The key of the edited table among [columns] (result column indices), empty unless all of it is there. */
   internal fun updateKeys(columns: List<Int>): List<Int> {
@@ -380,10 +385,23 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   private fun pendingIn(outcome: DbOutcome): Boolean =
     DbPendingChanges.getInstanceIfCreated(project)?.let { p -> p.dataSourcesWithChanges().any { ds -> p.of(ds.id).any { it.sql == outcome.sql } } } == true
 
-  private fun line(outcome: DbOutcome): String {
-    val mark = if (outcome is DbOutcome.Failed) "✗" else "✓"
-    return "$mark ${SqlSafety.preview(outcome.sql)} — ${if (outcome is DbOutcome.Failed) outcome.message else summary(outcome)}"
-  }
+  private fun line(outcome: DbOutcome): String =
+    if (outcome is DbOutcome.Failed) PhantomDbBundle.message("db.run.output.failed", SqlSafety.preview(outcome.sql), outcome.message)
+    else PhantomDbBundle.message("db.run.output.ok", SqlSafety.preview(outcome.sql), summary(outcome))
+
+  /** An error in the error color; with a statement and [jumpTo], a click shows it in the editor. */
+  private fun errorLabel(text: String, icon: javax.swing.Icon?, sql: String?, message: String): JBLabel =
+    JBLabel(text, icon, JBLabel.LEFT).apply {
+      foreground = NamedColorUtil.getErrorForeground()
+      val jump = jumpTo
+      if (sql != null && jump != null) {
+        toolTipText = PhantomDbBundle.message("db.run.error.jump")
+        cursor = java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR)
+        addMouseListener(object : java.awt.event.MouseAdapter() {
+          override fun mouseClicked(e: java.awt.event.MouseEvent) = jump(sql, message)
+        })
+      }
+    }
 
   private fun grid(rows: DbOutcome.Rows, parent: Disposable): JComponent {
     val model = DataGridListModel { a, b -> a == b }

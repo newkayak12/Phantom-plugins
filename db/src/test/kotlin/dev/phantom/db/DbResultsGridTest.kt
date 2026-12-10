@@ -289,7 +289,7 @@ class DbResultsGridTest : BasePlatformTestCase() {
     assertEquals("a\tb b\r\n\"x,\"\"y\"\"\"\t\r\n\"line1\nline2\"\t2\r\n", copy(DbExportFormat.TSV))
     assertEquals("a,b b\r\n\"x,\"\"y\"\"\",\r\n\"line1\nline2\",2\r\n", copy(DbExportFormat.CSV))
     assertEquals("[\n  {\"a\": \"x,\\\"y\\\"\", \"b b\": null},\n  {\"a\": \"line1\\nline2\", \"b b\": 2}\n]", copy(DbExportFormat.JSON))
-    assertEquals("INSERT INTO T (a, `b b`) VALUES ('x,\"y\"', NULL);\nINSERT INTO T (a, `b b`) VALUES ('line1\nline2', 2);\n", copy(DbExportFormat.INSERT))
+    assertEquals("INSERT INTO T (a, \"b b\") VALUES ('x,\"y\"', NULL);\nINSERT INTO T (a, \"b b\") VALUES ('line1\nline2', 2);\n", copy(DbExportFormat.INSERT))
     assertEquals("| a | b b |\n| --- | --- |\n| x,\"y\" | NULL |\n| line1 line2 | 2 |\n", copy(DbExportFormat.MARKDOWN))
     assertEquals("<table>\n  <tr><th>a</th><th>b b</th></tr>\n  <tr><td>x,&quot;y&quot;</td><td></td></tr>\n  <tr><td>line1<br>line2</td><td>2</td></tr>\n</table>\n",
                  copy(DbExportFormat.HTML))
@@ -323,7 +323,7 @@ class DbResultsGridTest : BasePlatformTestCase() {
       return com.intellij.openapi.ide.CopyPasteManager.getInstance().getContents(java.awt.datatransfer.DataFlavor.stringFlavor)!!
     }
     assertEquals("'x,\"y\"', NULL, 'line1\nline2', 2", copyWith("One-Row"))
-    assertEquals("INSERT INTO T (a, `b b`)\nVALUES ('x,\"y\"', NULL),\n       ('line1\nline2', 2);\n", copyWith("SQL INSERT Multirow"))
+    assertEquals("INSERT INTO T (a, \"b b\")\nVALUES ('x,\"y\"', NULL),\n       ('line1\nline2', 2);\n", copyWith("SQL INSERT Multirow"))
   }
 
   /** A format chosen in the toolbar's Copy As stays what Copy (⌘C) uses, in this result and in the next one. */

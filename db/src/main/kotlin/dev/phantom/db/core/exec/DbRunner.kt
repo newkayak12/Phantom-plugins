@@ -404,8 +404,9 @@ object DbRunner {
 
   private fun runIn(project: Project, file: VirtualFile, dataSource: DbDataSource, sql: List<String>, panel: DbResultPanel, schema: DbSchemaChoice,
                   present: ((DbResultPanel, List<DbOutcome>) -> Unit)?) {
-    panel.showRunning(SqlSafety.preview(sql.first()) + if (sql.size > 1) " (+${sql.size - 1})" else "")
+    panel.showRunning(SqlSafety.preview(sql.first()) + if (sql.size > 1) " " + PhantomDbBundle.message("db.run.more", sql.size - 1) else "")
     DbErrorMarkers.clear(project, file)
+    panel.jumpTo = { failedSql, message -> DbErrorMarkers.jump(project, file, failedSql, message) }
     // Run Again and Auto Refresh: the same statements (parameters as given) in the same tab
     panel.rerun = if (present == null) ({ runIn(project, file, dataSource, sql, panel, schema, null) }) else null
     val job = DbConnectionService.getInstance(project).launch {
@@ -420,11 +421,12 @@ object DbRunner {
         withContext(Dispatchers.EDT + NonCancellable) { panel.showError(PhantomDbBundle.message("db.run.cancelled")) }
         throw e
       }
+      // a run that throws (the connection failed, the driver gave up) still marks the statement it ran, as a failed outcome does
       catch (e: java.sql.SQLException) {
-        withContext(Dispatchers.EDT) { panel.showError(DbExecutor.message(e)) }
+        withContext(Dispatchers.EDT) { failed(project, file, panel, sql.first(), DbExecutor.message(e)) }
       }
       catch (e: DbException) {
-        withContext(Dispatchers.EDT) { panel.showError(e.message.orEmpty()) }
+        withContext(Dispatchers.EDT) { failed(project, file, panel, sql.first(), e.message.orEmpty()) }
       }
       catch (e: Exception) {
         // a bug on our side, not a database answer: report it, and still tell the user something
@@ -433,6 +435,11 @@ object DbRunner {
       }
     }
     panel.job = job
+  }
+
+  private fun failed(project: Project, file: VirtualFile, panel: DbResultPanel, sql: String, message: String) {
+    panel.showError(message, sql)
+    DbErrorMarkers.showFailure(project, file, sql, message)
   }
 }
 

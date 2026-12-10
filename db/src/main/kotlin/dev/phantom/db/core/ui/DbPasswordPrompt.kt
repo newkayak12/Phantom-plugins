@@ -76,7 +76,7 @@ object DbPasswordPrompt {
         override fun getPreferredFocusedComponent(): JComponent = password
 
         override fun createCenterPanel(): JComponent = panel {
-          if (error != null) row { label(error).applyToComponent { foreground = com.intellij.ui.JBColor.RED } }
+          if (error != null) row { label(error).applyToComponent { foreground = com.intellij.util.ui.NamedColorUtil.getErrorForeground() } }
           row(PhantomDbBundle.message("db.dialog.password")) { cell(password).align(AlignX.FILL).columns(COLUMNS_MEDIUM) }
           row { cell(save) }
         }
@@ -112,7 +112,7 @@ object DbPasswordPrompt {
     override fun getPreferredFocusedComponent(): JComponent = if (user.text.isEmpty()) user else password
 
     override fun createCenterPanel(): JComponent = panel {
-      if (error != null) row { label(error).applyToComponent { foreground = com.intellij.ui.JBColor.RED } }
+      if (error != null) row { label(error).applyToComponent { foreground = com.intellij.util.ui.NamedColorUtil.getErrorForeground() } }
       row(PhantomDbBundle.message("db.dialog.user")) { cell(user).align(AlignX.FILL).columns(COLUMNS_MEDIUM) }
       row(PhantomDbBundle.message("db.dialog.password")) { cell(password).align(AlignX.FILL) }
       row(PhantomDbBundle.message("db.password.save")) { cell(storage) }
