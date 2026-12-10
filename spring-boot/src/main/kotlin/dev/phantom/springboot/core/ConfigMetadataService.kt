@@ -229,7 +229,7 @@ class ConfigMetadataService(private val project: Project) {
       "target/classes/META-INF/$METADATA",
     )
 
-    private const val MAX_LIBRARY_ROOTS = 2000
+    private const val MAX_LIBRARY_ROOTS = 200
     private val RECHECK_NANOS = TimeUnit.SECONDS.toNanos(3)
 
     private fun jarStamp(root: VirtualFile): Long = (VfsUtilCore.getVirtualFileForJar(root) ?: root).timeStamp
