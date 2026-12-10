@@ -23,6 +23,10 @@ class DatadogState : BaseState() {
   var spanQuery by string()
   /** Set when the settings page saved both keys; the keys themselves are in the password store. */
   var keysSaved by property(false)
+  /** A [DatadogAuth] name: the API key plus application key, or a personal access token. */
+  var authMode by string(DatadogAuth.KEYS.name)
+  /** Set when the settings page saved an access token; the token itself is in the password store. */
+  var tokenSaved by property(false)
 }
 
 /**
@@ -37,8 +41,10 @@ class DatadogSettings : SimplePersistentStateComponent<DatadogState>(DatadogStat
 
   val site: String get() = state.site?.takeIf { it in DatadogSites.ALL } ?: DatadogSites.ALL.first()
 
-  /** Whether keys were saved; asked on the EDT, so it reads a flag the settings page writes, not the password store. */
-  val isConfigured: Boolean get() = configuredForTests ?: state.keysSaved
+  val auth: DatadogAuth get() = DatadogAuth.entries.firstOrNull { it.name == state.authMode } ?: DatadogAuth.KEYS
+
+  /** Whether credentials were saved; asked on the EDT, so it reads flags the settings page writes, not the password store. */
+  val isConfigured: Boolean get() = configuredForTests ?: if (auth == DatadogAuth.TOKEN) state.tokenSaved else state.keysSaved
 
   fun appUrl(): String = DatadogSites.appUrl(site)
 
@@ -57,10 +63,18 @@ class DatadogSettings : SimplePersistentStateComponent<DatadogState>(DatadogStat
       state.timeRange = value.name
     }
 
-  /** A transport for the current settings; the keys are read here, so not on the EDT. */
-  fun transport(): DatadogTransport = replacedTransport ?: HttpDatadogTransport(site, apiKey().orEmpty(), appKey().orEmpty())
+  fun token(): String? = PasswordSafe.instance.getPassword(attributes("access-token"))
 
-  fun client(): DatadogClient = DatadogClient(transport())
+  fun setToken(token: String?) =
+    PasswordSafe.instance.set(attributes("access-token"), token?.takeIf { it.isNotEmpty() }?.let { Credentials("access-token", it) })
+
+  /** A transport for the current settings; the secrets are read here, so not on the EDT. */
+  fun transport(): DatadogTransport = replacedTransport ?: when (auth) {
+    DatadogAuth.KEYS -> HttpDatadogTransport(site, auth, listOf(apiKey().orEmpty(), appKey().orEmpty()))
+    DatadogAuth.TOKEN -> HttpDatadogTransport(site, auth, listOf(token().orEmpty()))
+  }
+
+  fun client(): DatadogClient = DatadogClient(transport(), auth)
 
   @TestOnly fun replaceTransport(next: DatadogTransport?, configured: Boolean? = next?.let { true }) {
     replacedTransport = next
