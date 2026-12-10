@@ -108,6 +108,32 @@ class DbResultsGridTest : BasePlatformTestCase() {
     assertEquals(listOf(PhantomDbBundle.message("db.results.trimmed", 1, 10)), notices)
   }
 
+  fun testStatementFeedback() {
+    // result tabs are named after their SQL, and an Output line of a result opens its tab
+    val panel = DbResultPanel(project)
+    Disposer.register(testRootDisposable, panel)
+    val second = DbOutcome.Rows("SELECT name FROM guests_with_a_long_table_name", sample.columns, sample.rows, false, 1)
+    panel.showOutcomes(listOf(sample, DbOutcome.Updated("UPDATE T SET a = 1 WHERE b = 2", 1, 1), second))
+    val tabs = panel.shownTabs!!
+    assertEquals(listOf("1: SELECT * FROM T", "2: SELECT name FROM guests…", PhantomDbBundle.message("db.run.output.tab")),
+                 (0 until tabs.tabCount).map { tabs.getTitleAt(it) })
+    panel.shownOutput!!.selectedIndex = 0
+    assertEquals(0, tabs.selectedIndex)
+    panel.shownOutput!!.selectedIndex = 2
+    assertEquals(1, tabs.selectedIndex)
+
+    // a caret between statements offers the one before and the one after
+    myFixture.configureByText("between.sql", "SELECT 1;\n\n\nSELECT 2;\n")
+    val file = myFixture.file as SqlFile
+    assertNull(file.executableAt(11))
+    assertEquals(listOf("SELECT 1", "SELECT 2"), SqlRunStatementAction.around(file, 11))
+
+    // the statements a run sends flash in the editor
+    DbStatementFlash.flash(project, file.virtualFile, listOf("SELECT 2"))
+    val flashed = DbStatementFlash.flashedRanges(myFixture.editor).single()
+    assertEquals("SELECT 2", myFixture.editor.document.text.substring(flashed.first, flashed.last + 1))
+  }
+
   fun testFilterBarBuildsTheSqlResetsPagingAndSortsOnTheServer() {
     val ds = h2()
     exec(ds, "CREATE TABLE guest (id INT PRIMARY KEY, name VARCHAR(20))", "INSERT INTO guest SELECT X, 'g' || X FROM SYSTEM_RANGE(1, 150)")

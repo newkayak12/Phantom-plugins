@@ -407,6 +407,7 @@ object DbRunner {
     panel.showRunning(SqlSafety.preview(sql.first()) + if (sql.size > 1) " " + PhantomDbBundle.message("db.run.more", sql.size - 1) else "")
     DbErrorMarkers.clear(project, file)
     panel.jumpTo = { failedSql, message -> DbErrorMarkers.jump(project, file, failedSql, message) }
+    DbStatementFlash.flash(project, file, sql)
     // Run Again and Auto Refresh: the same statements (parameters as given) in the same tab
     panel.rerun = if (present == null) ({ runIn(project, file, dataSource, sql, panel, schema, null) }) else null
     val job = DbConnectionService.getInstance(project).launch {

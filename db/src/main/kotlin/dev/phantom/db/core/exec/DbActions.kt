@@ -42,14 +42,38 @@ class SqlRunLineMarkerContributor : RunLineMarkerContributor() {
 class SqlRunStatementAction : DumbAwareAction() {
   override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
+  // a caret between statements keeps the action enabled: it then offers the statements around the caret
   override fun update(e: AnActionEvent) {
-    e.presentation.isEnabledAndVisible = e.getData(CommonDataKeys.PSI_FILE) is SqlFile && statements(e).isNotEmpty()
+    val file = e.getData(CommonDataKeys.PSI_FILE) as? SqlFile
+    e.presentation.isEnabledAndVisible = file != null && (statements(e).isNotEmpty() || file.statements.any { it.executableText.isNotEmpty() })
   }
 
   override fun actionPerformed(e: AnActionEvent) {
     val project = e.project ?: return
-    val file = (e.getData(CommonDataKeys.PSI_FILE) as? SqlFile)?.virtualFile ?: return
-    DbRunner.run(project, file, statements(e), e.getData(PlatformCoreDataKeys.CONTEXT_COMPONENT))
+    val sqlFile = e.getData(CommonDataKeys.PSI_FILE) as? SqlFile ?: return
+    val file = sqlFile.virtualFile ?: return
+    val owner = e.getData(PlatformCoreDataKeys.CONTEXT_COMPONENT)
+    val statements = statements(e)
+    if (statements.isNotEmpty()) return DbRunner.run(project, file, statements, owner)
+    val editor = e.getData(CommonDataKeys.EDITOR) ?: return
+    val choices = around(sqlFile, editor.caretModel.offset)
+    if (choices.isEmpty()) return
+    val step = object : com.intellij.openapi.ui.popup.util.BaseListPopupStep<String>(PhantomDbBundle.message("db.run.choose.statement"), choices) {
+      override fun getTextFor(value: String): String = SqlSafety.preview(value)
+      override fun onChosen(selectedValue: String, finalChoice: Boolean): com.intellij.openapi.ui.popup.PopupStep<*>? = doFinalStep {
+        DbRunner.run(project, file, listOf(selectedValue), owner)
+      }
+    }
+    com.intellij.openapi.ui.popup.JBPopupFactory.getInstance().createListPopup(step).showInBestPositionFor(editor)
+  }
+
+  companion object {
+    /** The statements before and after a caret that sits between them, nearest first in reading order. */
+    fun around(file: SqlFile, offset: Int): List<String> {
+      val all = file.statements.filter { it.executableText.isNotEmpty() }
+      return listOfNotNull(all.lastOrNull { it.textRange.endOffset <= offset }, all.firstOrNull { it.textRange.startOffset >= offset })
+        .mapNotNull { SqlStatements.part(it) }.distinct()
+    }
   }
 
   private fun statements(e: AnActionEvent): List<String> {
