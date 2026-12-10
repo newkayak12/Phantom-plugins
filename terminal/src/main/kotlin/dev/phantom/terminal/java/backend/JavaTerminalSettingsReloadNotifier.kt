@@ -1,4 +1,5 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package dev.phantom.terminal.java.backend
 
 import dev.phantom.terminal.java.shared.JavaTerminalBundle
@@ -8,14 +9,15 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.util.KeyWithDefaultValue
 import com.intellij.platform.backend.workspace.workspaceModel
 import com.intellij.platform.rpc.topics.broadcast
 import com.intellij.platform.workspace.jps.entities.ProjectSettingsEntity
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.annotations.TestOnly
 import org.jetbrains.plugins.terminal.TerminalEnvironmentChanged
 
 /** Key being set only when a user clicks on the `Configure JDK...` inlay from [NoJavaExecutableFilter] */
@@ -34,7 +36,15 @@ internal class JavaTerminalSettingsReloadNotifier(
     notifyTopic()
   }
 
+  // phantom-idea: subscribed by JdkCustomizer when the project's first terminal starts, not by a postStartupActivity, so a
+  // project without a terminal does not collect every workspace model event; a second terminal finds it subscribed.
+  private val subscribed = AtomicBoolean()
+
+  @get:TestOnly
+  internal val isSubscribed: Boolean get() = subscribed.get()
+
   fun subscribe() {
+    if (!subscribed.compareAndSet(false, true)) return
     JavaTerminalSettings.instance.addListener(listener)
     scope.launch {
       project.workspaceModel.eventLog.collect { event ->
@@ -61,11 +71,5 @@ internal class JavaTerminalSettingsReloadNotifier(
 
   override fun dispose() {
     JavaTerminalSettings.instance.removeListener(listener)
-  }
-}
-
-internal class JavaTerminalSettingsReloadActivity : ProjectActivity {
-  override suspend fun execute(project: Project) {
-    JavaTerminalSettingsReloadNotifier.getInstance(project).subscribe()
   }
 }

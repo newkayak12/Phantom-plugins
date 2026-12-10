@@ -1,4 +1,5 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package dev.phantom.terminal.java.backend
 
 import dev.phantom.terminal.java.shared.JavaTerminalSettings
@@ -15,6 +16,8 @@ import java.nio.file.Path
 internal class JdkCustomizer : ShellExecOptionsCustomizer {
 
   override fun customizeExecOptions(project: Project, shellExecOptions: MutableShellExecOptions) {
+    // phantom-idea: the reload notifier starts with the first terminal instead of at project startup
+    JavaTerminalSettingsReloadNotifier.getInstance(project).subscribe()
     if (!JavaTerminalSettings.instance.overrideJavaHome) return
 
     ProjectRootManager.getInstance(project).getProjectSdk()?.getSdkBinPath()?.let {
