@@ -29,17 +29,23 @@ object DatadogSites {
   fun appUrl(site: String): String = if (site.count { it == '.' } >= 2) "https://$site" else "https://app.$site"
 }
 
-/** The API key and application key in headers over the IDE's HTTP stack, so its proxy and certificate settings apply. */
-class HttpDatadogTransport(private val site: String, private val apiKey: String, private val appKey: String) : DatadogTransport {
+/** How requests authenticate: the API key plus application key, or a personal access token alone. */
+enum class DatadogAuth { KEYS, TOKEN }
+
+/**
+ * The credentials in headers over the IDE's HTTP stack, so its proxy and certificate settings apply. [secrets] are the API
+ * key and application key for [DatadogAuth.KEYS], or the access token alone for [DatadogAuth.TOKEN].
+ */
+class HttpDatadogTransport(private val site: String, private val auth: DatadogAuth, private val secrets: List<String>) : DatadogTransport {
   /** The URL of [path] on the site's API, or the reason no request can be made; nothing is sent here. */
   private fun url(path: String): String {
     val base = DatadogSites.apiUrl(site) ?: throw DatadogError(DatadogBundle.message("error.site"))
-    if (apiKey.isBlank() || appKey.isBlank()) throw DatadogError(DatadogBundle.message("error.not.configured"))
     return base + path
   }
 
   override fun send(method: String, path: String, body: String?): String {
     val url = url(path)
+    val headers = authHeaders(auth, secrets)
     val request = when (method) {
       "GET" -> HttpRequests.request(url)
       "POST" -> HttpRequests.post(url, JSON)
@@ -47,10 +53,7 @@ class HttpDatadogTransport(private val site: String, private val apiKey: String,
     }
     return try {
       request.accept(JSON).isReadResponseOnError(true).throwStatusCodeException(false)
-        .tuner {
-          it.setRequestProperty("DD-API-KEY", apiKey)
-          it.setRequestProperty("DD-APPLICATION-KEY", appKey)
-        }
+        .tuner { c -> headers.forEach { (name, value) -> c.setRequestProperty(name, value) } }
         .connect { r ->
           if (body != null) r.write(body)
           val status = (r.connection as HttpURLConnection).responseCode
@@ -63,7 +66,25 @@ class HttpDatadogTransport(private val site: String, private val apiKey: String,
     }
   }
 
-  private companion object {
-    const val JSON = "application/json"
+  companion object {
+    private const val JSON = "application/json"
+
+    /**
+     * Pure: the headers of every request. A token goes alone as `Authorization: Bearer`, without DD-API-KEY or
+     * DD-APPLICATION-KEY. Throws the "not configured" error when a needed secret is blank.
+     */
+    fun authHeaders(auth: DatadogAuth, secrets: List<String>): Map<String, String> = when (auth) {
+      DatadogAuth.KEYS -> {
+        val apiKey = secrets.getOrElse(0) { "" }
+        val appKey = secrets.getOrElse(1) { "" }
+        if (apiKey.isBlank() || appKey.isBlank()) throw DatadogError(DatadogBundle.message("error.not.configured"))
+        mapOf("DD-API-KEY" to apiKey, "DD-APPLICATION-KEY" to appKey)
+      }
+      DatadogAuth.TOKEN -> {
+        val token = secrets.getOrElse(0) { "" }
+        if (token.isBlank()) throw DatadogError(DatadogBundle.message("error.not.configured.token"))
+        mapOf("Authorization" to "Bearer $token")
+      }
+    }
   }
 }

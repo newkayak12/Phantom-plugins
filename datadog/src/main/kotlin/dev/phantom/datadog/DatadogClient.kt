@@ -37,9 +37,15 @@ data class SpanEvent(
 )
 
 /** The Datadog REST API calls of the plugin; every call goes through [transport], so never on the EDT. */
-class DatadogClient(private val transport: DatadogTransport) {
-  /** Whether the API key is valid (`GET /api/v1/validate`). */
-  fun validate(): Boolean = DatadogJson.parse(transport.send("GET", "/api/v1/validate", null)).get("valid")?.asBoolean == true
+class DatadogClient(private val transport: DatadogTransport, private val auth: DatadogAuth = DatadogAuth.KEYS) {
+  /**
+   * Whether the credentials are valid. Keys: `GET /api/v1/validate`. That endpoint needs an API key, so a token is checked
+   * by listing one dashboard instead; a rejected token comes back as a [DatadogError].
+   */
+  fun validate(): Boolean = when (auth) {
+    DatadogAuth.KEYS -> DatadogJson.parse(transport.send("GET", "/api/v1/validate", null)).get("valid")?.asBoolean == true
+    DatadogAuth.TOKEN -> DatadogJson.parse(transport.send("GET", "/api/v1/dashboard?count=1", null)).has("dashboards")
+  }
 
   fun dashboards(): List<DashboardSummary> =
     DatadogJson.parse(transport.send("GET", "/api/v1/dashboard", null)).objects("dashboards").mapNotNull { d ->

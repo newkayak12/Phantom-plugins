@@ -8,9 +8,11 @@ Datadog is a trademark of Datadog, Inc. This plugin is not affiliated with, spon
 the public REST API of your own organization with your own keys.
 
 - **Setup:** Settings | Tools | Datadog takes the site (datadoghq.com, us3, us5, datadoghq.eu, ap1 or ddog-gov.com),
-  an API key and an application key. Both keys are kept in the IDE's password store, never in a settings file. Use an
-  application key scoped to read-only access (reading dashboards, logs and APM is enough). Test Connection checks the
-  API key (`/api/v1/validate`).
+  and either an API key with an application key or a personal access token (Authentication). Keys and token are kept in
+  the IDE's password store, never in a settings file. Use an application key scoped to read-only access (reading
+  dashboards, logs and APM is enough). An access token (Personal Settings | Access Tokens) is sent alone as
+  `Authorization: Bearer` and needs the scopes `dashboards_read`, `timeseries_query`, `logs_read_data` and `apm_read`.
+  Test Connection checks the API key (`/api/v1/validate`), or a token by listing one dashboard.
 - **Time range:** one picker above the tabs (past 15 minutes, 1 hour, 4 hours, 1 day, 7 days), kept between runs.
 - **Dashboards:** the organization's dashboards, loaded when the tab is first shown or on Refresh, filtered by title as
   you type. A double click or Enter opens the dashboard in an editor tab with its own time range and Refresh:

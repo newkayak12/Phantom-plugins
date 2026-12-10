@@ -7,9 +7,12 @@ Datadog 조직의 대시보드, 로그, APM 스팬을 Datadog 도구 창에서 �
 Datadog은 Datadog, Inc.의 상표입니다. 이 플러그인은 Datadog과 제휴하거나 후원·보증을 받지 않았으며, 사용자의 키로
 사용자 조직의 공개 REST API를 호출합니다.
 
-- **설정:** Settings | Tools | Datadog에서 사이트(datadoghq.com, us3, us5, datadoghq.eu, ap1, ddog-gov.com), API 키,
-  애플리케이션 키를 넣습니다. 두 키는 설정 파일이 아니라 IDE 비밀번호 저장소에 보관합니다. 애플리케이션 키는 읽기
-  전용으로 범위를 제한한 키(대시보드·로그·APM 읽기)를 쓰세요. 연결 확인은 API 키를 검사합니다(`/api/v1/validate`).
+- **설정:** Settings | Tools | Datadog에서 사이트(datadoghq.com, us3, us5, datadoghq.eu, ap1, ddog-gov.com)와, 인증
+  방식에 따라 API 키와 애플리케이션 키 또는 개인 액세스 토큰을 넣습니다. 키와 토큰은 설정 파일이 아니라 IDE 비밀번호
+  저장소에 보관합니다. 애플리케이션 키는 읽기 전용으로 범위를 제한한 키(대시보드·로그·APM 읽기)를 쓰세요. 액세스
+  토큰(Personal Settings | Access Tokens)은 `Authorization: Bearer` 헤더 하나로만 보내며 `dashboards_read`,
+  `timeseries_query`, `logs_read_data`, `apm_read` 범위가 필요합니다. 연결 확인은 API 키를 검사하거나
+  (`/api/v1/validate`), 토큰이면 대시보드 하나를 불러와 확인합니다.
 - **기간:** 탭 위의 선택 상자 하나(지난 15분, 1시간, 4시간, 1일, 7일)로 정하며 다음 실행에도 유지됩니다.
 - **대시보드:** 탭을 처음 열거나 새로 고침할 때 조직의 대시보드를 불러오고, 입력한 제목으로 거릅니다. 더블클릭이나
   Enter로 에디터 탭에 열면 탭마다 기간과 새로 고침이 있습니다. 시계열은 선 그래프, 값은 숫자, 상위 목록은 막대,

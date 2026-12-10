@@ -4,6 +4,7 @@ package dev.phantom.datadog
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +33,31 @@ class DatadogClientTest {
     val transport = FakeTransport("""{"valid":true}""")
     assertTrue(DatadogClient(transport).validate())
     assertEquals(Triple("GET", "/api/v1/validate", null), transport.calls.single())
+  }
+
+  @Test fun tokenIsValidatedByListingOneDashboard() {
+    val transport = FakeTransport("""{"dashboards":[{"id":"abc-123","title":"Web"}]}""")
+    assertTrue(DatadogClient(transport, DatadogAuth.TOKEN).validate())
+    assertEquals(Triple("GET", "/api/v1/dashboard?count=1", null), transport.calls.single())
+  }
+
+  @Test fun rejectedTokenFailsValidation() {
+    val transport = DatadogTransport { _, _, _ -> throw DatadogError("forbidden", 403) }
+    val error = assertThrows(DatadogError::class.java) { DatadogClient(transport, DatadogAuth.TOKEN).validate() }
+    assertEquals(403, error.status)
+  }
+
+  @Test fun keysSendBothKeyHeaders() {
+    assertEquals(
+      mapOf("DD-API-KEY" to "api", "DD-APPLICATION-KEY" to "app"),
+      HttpDatadogTransport.authHeaders(DatadogAuth.KEYS, listOf("api", "app")),
+    )
+    assertThrows(DatadogError::class.java) { HttpDatadogTransport.authHeaders(DatadogAuth.KEYS, listOf("api", "")) }
+  }
+
+  @Test fun tokenSendsOnlyTheBearerHeader() {
+    assertEquals(mapOf("Authorization" to "Bearer pat"), HttpDatadogTransport.authHeaders(DatadogAuth.TOKEN, listOf("pat")))
+    assertThrows(DatadogError::class.java) { HttpDatadogTransport.authHeaders(DatadogAuth.TOKEN, listOf("")) }
   }
 
   @Test fun dashboardsAreListed() {
