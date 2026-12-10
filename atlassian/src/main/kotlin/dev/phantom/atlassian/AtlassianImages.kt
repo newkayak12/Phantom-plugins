@@ -1,27 +1,39 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.atlassian
 
+import com.intellij.openapi.util.text.StringUtil
 import java.util.Base64
 
 /**
  * The site's images in rendered Jira and Confluence HTML, inlined as data URIs: the browser showing the HTML has no
  * credentials, so an attachment URL would load the site's login page instead. Images on other hosts, over [LIMIT] or
- * past [COUNT] stay as they are.
+ * past [COUNT] stay as they are. A page inlines at most [BUDGET] bytes in all, since the whole HTML is one string on the
+ * heap; images past it become a link to the image on the site.
  */
 object AtlassianImages {
   private const val LIMIT = 5 * 1024 * 1024
   private const val COUNT = 40
-  private val IMG_SRC = Regex("""(<img\b[^>]*?\bsrc=")([^"]+)(")""", RegexOption.IGNORE_CASE)
+  internal const val BUDGET = 15 * 1024 * 1024
+  private val IMG_SRC = Regex("""(<img\b[^>]*?\bsrc=")([^"]+)("[^>]*>)""", RegexOption.IGNORE_CASE)
   private val SITE_PATHS = listOf("/wiki/", "/rest/api/", "/secure/attachment/", "/secure/thumbnail/")
 
-  /** [resolve] turns a site path into the one to download (Confluence's browser paths reject API tokens); null skips it. */
-  fun inline(html: String, site: String, transport: AtlassianTransport, resolve: (String) -> String? = { it }): String {
+  /**
+   * [resolve] turns a site path into the one to download (Confluence's browser paths reject API tokens); null skips it.
+   * [skipped] is the text of the link shown for an image past [BUDGET].
+   */
+  fun inline(html: String, site: String, transport: AtlassianTransport, skipped: () -> String = { AtlassianBundle.message("image.over.budget") },
+             resolve: (String) -> String? = { it }): String {
     var count = 0
+    var left = BUDGET
     return IMG_SRC.replace(html) { m ->
-      val path = sitePath(m.groupValues[2].replace("&amp;", "&"), site)?.let(resolve)
+      val sitePath = sitePath(m.groupValues[2].replace("&amp;", "&"), site)
+      val path = sitePath?.let(resolve)
       if (path == null || count >= COUNT) return@replace m.value
       count++
-      val bytes = transport.download(path, LIMIT) ?: return@replace m.value
+      fun link() = """<a href="${StringUtil.escapeXmlEntities(site + sitePath)}">${StringUtil.escapeXmlEntities(skipped())}</a>"""
+      if (left <= 0) return@replace link()
+      val bytes = transport.download(path, minOf(LIMIT, left)) ?: return@replace if (left < LIMIT) link() else m.value
+      left -= bytes.size
       m.groupValues[1] + "data:${type(bytes)};base64," + Base64.getEncoder().encodeToString(bytes) + m.groupValues[3]
     }
   }
