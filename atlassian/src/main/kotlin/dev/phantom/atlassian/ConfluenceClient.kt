@@ -134,8 +134,12 @@ class ConfluenceClient(private val transport: AtlassianTransport) {
   }
 
   /** Replaces title and body of [id]. The page is read first: Confluence wants the number after its current version. */
-  fun update(id: String, title: String?, storage: String?): ConfluencePage {
+  /** Changes a page; with [expectedVersion], fails instead of overwriting someone else's newer edit. */
+  fun update(id: String, title: String?, storage: String?, expectedVersion: Int? = null): ConfluencePage {
     val current = page(id)
+    if (expectedVersion != null && current.version != expectedVersion) {
+      throw AtlassianError(AtlassianBundle.message("confluence.edit.conflict", current.title, current.version))
+    }
     val body = JsonObject().apply {
       addProperty("id", id)
       addProperty("status", "current")

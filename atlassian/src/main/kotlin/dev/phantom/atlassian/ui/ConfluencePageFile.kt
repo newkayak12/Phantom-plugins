@@ -16,10 +16,16 @@ class ConfluencePageFile(val pageId: String, title: String) : LightVirtualFile(t
   override fun hashCode(): Int = pageId.hashCode()
 
   companion object {
-    fun open(project: Project, pageId: String, title: String) {
-      FileEditorManager.getInstance(project).openFile(ConfluencePageFile(pageId, title), true)
+    fun open(project: Project, pageId: String, title: String, edit: Boolean = false) {
+      val editors = FileEditorManager.getInstance(project).openFile(ConfluencePageFile(pageId, title), true)
+      if (edit) editors.filterIsInstance<ConfluencePageEditing>().forEach { it.startEditing() }
     }
   }
+}
+
+/** The page tab, which lives in the optional JCEF module; without JCEF a page opens as text and cannot be edited there. */
+interface ConfluencePageEditing {
+  fun startEditing()
 }
 
 /** Pure: the page id a link of the site points at, from `/wiki/spaces/<key>/pages/<id>/...` or `?pageId=<id>`. */
