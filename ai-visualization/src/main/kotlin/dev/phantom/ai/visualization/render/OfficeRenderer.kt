@@ -26,6 +26,7 @@ import java.awt.image.BufferedImage
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import org.jetbrains.annotations.TestOnly
 
 /** The font all text is drawn with: the first installed family that can show Hangul (checked with canDisplayUpTo), else Dialog. */
 object Fonts {
@@ -114,7 +115,13 @@ class OfficeRenderer(val theme: Theme, val atlas: Atlas = Atlas.of(theme)) {
   private val palette get() = theme.palette
   private val scratch = BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB)
   private val frameImages = HashMap<String, BufferedImage>()
+  // only for the compose scale last drawn, like [composed]: each zoom composes at its own scale, and keeping every one grew
+  // the cache by a set of person frames per zoom step for as long as the office was open
   private val scaledImages = HashMap<Pair<String, Int>, BufferedImage>()
+  private var scaledFor = 0
+
+  @get:TestOnly
+  internal val scaledFrameCount: Int get() = scaledImages.size
 
   /** [name] copied out of the sheet: a sub-image of the whole sheet draws about a fifth slower than an image of its own. */
   private fun frame(name: String) = frameImages.getOrPut(name) {
@@ -222,6 +229,10 @@ class OfficeRenderer(val theme: Theme, val atlas: Atlas = Atlas.of(theme)) {
    * except person frames, which are [detail] x denser already and so are drawn at [k] / [detail] (1:1 at [k] = [detail]).
    */
   fun composeImage(scene: Scene, phase: Int, zoom: Int, k: Int): BufferedImage {
+    if (k != scaledFor) {
+      scaledImages.clear()
+      scaledFor = k
+    }
     val img = BufferedImage(scene.width * k, scene.height * k, BufferedImage.TYPE_INT_ARGB)
     val g = img.createGraphics()
     try {
