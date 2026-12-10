@@ -37,6 +37,7 @@ import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
+import java.awt.event.HierarchyEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.awt.image.BufferedImage
@@ -148,6 +149,19 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     addMouseListener(mouse)
     addMouseMotionListener(mouse)
     editor.component.addComponentListener(resizeListener)
+    // A hidden minimap (a background tab, a closed split) gives its picture back instead of keeping one per open editor,
+    // and draws it again when it shows.
+    addHierarchyListener { e ->
+      if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L) {
+        if (isShowing) invalidateAll() else releaseImage()
+      }
+    }
+  }
+
+  private fun releaseImage() {
+    alarm.cancelAllRequests()
+    image = null
+    full = true
   }
 
   /** Hides the minimap for long files and narrow editors; the editor's BorderLayout then gives its width back. */
@@ -219,7 +233,8 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
       repaint()
       return
     }
-    draw(newStarts, from, to, if (sameShape) current!! else MinimapRenderer.newImage(imageWidth, rows, scaleFor(rows).pixelsPerRow))
+    val scale = scaleFor(rows)
+    draw(newStarts, from, to, if (sameShape) current!! else MinimapRenderer.newImage(imageWidth, rows, scale.pixelsPerRow, scale.rowsPerPixel))
   }
 
   /** Renders rows [from, to) into [target] in a background read action, dropped if the document changed meanwhile. */
@@ -239,7 +254,7 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     }.expireWith(this).coalesceBy(this).finishOnUiThread(ModalityState.any()) { result ->
       if (result == null) {
         invalidateAll()
-      } else {
+      } else if (isShowing) {
         starts = newStarts
         image = result
         repaint()
@@ -315,9 +330,8 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     MinimapRenderer.pixelsPerRow(rows, settings.pixelsPerLine),
     settings.pixelsPerColumn.coerceIn(1, MAX_SCALE),
     settings.renderStyle,
+    MinimapRenderer.rowsPerPixel(rows),
   )
-
-  private fun pixelsPerRow() = MinimapRenderer.pixelsPerRow(starts.size, settings.pixelsPerLine)
 
   private fun currentImageOffset(): Int {
     val visible = editor.scrollingModel.visibleArea
@@ -331,7 +345,8 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     val target = if (settings.clickAction == ClickAction.PROPORTIONAL) {
       MinimapGeometry.proportionalScroll(y, height, editor.contentComponent.height, visibleHeight)
     } else {
-      val row = MinimapGeometry.rowAt(y, dragOffset ?: currentImageOffset(), pixelsPerRow())
+      val scale = scaleFor(starts.size)
+      val row = MinimapGeometry.rowAt(y, dragOffset ?: currentImageOffset(), scale.pixelsPerRow, scale.rowsPerPixel)
       (editor.visualLineToY(row) - visibleHeight / 2).coerceAtLeast(0)
     }
     scrolling.disableAnimation()
@@ -345,22 +360,23 @@ class MinimapPanel(private val editor: EditorEx, private val settings: MinimapSt
     g.fillRect(0, 0, width, height)
     val picture = image ?: return
     val offset = currentImageOffset()
-    val ppr = pixelsPerRow()
+    val scale = scaleFor(starts.size)
+    val ppr = scale.pixelsPerRow
     g.drawImage(picture, 0, -offset, null)
     for (i in markers.indices) {
       g.color = markerColors[i]
-      g.fillRect(width - MARKER_WIDTH, markers[i] * ppr - offset, MARKER_WIDTH, maxOf(ppr, 2))
+      g.fillRect(width - MARKER_WIDTH, scale.rowY(markers[i]) - offset, MARKER_WIDTH, maxOf(ppr, 2))
     }
     for (i in vcsColors.indices) {
       g.color = vcsColors[i]
-      val top = vcsRanges[2 * i] * ppr - offset
-      g.fillRect(0, top, VCS_WIDTH, maxOf((vcsRanges[2 * i + 1] + 1) * ppr - offset - top, 2))
+      val top = scale.rowY(vcsRanges[2 * i]) - offset
+      g.fillRect(0, top, VCS_WIDTH, maxOf(scale.rowY(vcsRanges[2 * i + 1] + 1) - offset - top, 2))
     }
     if (settings.viewportOnHover && !hovered) return
     val visible = editor.scrollingModel.visibleArea
     val lineHeight = editor.lineHeight.coerceAtLeast(1)
     g.color = MinimapRules.viewportColor(settings, scheme.defaultForeground)
-    g.fillRect(0, visible.y / lineHeight * ppr - offset, width, (visible.height / lineHeight).coerceAtLeast(1) * ppr)
+    g.fillRect(0, scale.rowY(visible.y / lineHeight) - offset, width, scale.height((visible.height / lineHeight).coerceAtLeast(1)))
   }
 
   override fun dispose() {

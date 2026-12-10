@@ -9,8 +9,22 @@ fun interface TokenColors {
   fun at(offset: Int): Int
 }
 
-/** Pixels per visual row and per column, and how the text is drawn. */
-data class MinimapScale(val pixelsPerRow: Int, val pixelsPerColumn: Int = 1, val style: RenderStyle = RenderStyle.CODE)
+/**
+ * Pixels per visual row and per column, and how the text is drawn. [rowsPerPixel] above 1 (files taller than the image may
+ * be) draws that many rows into each pixel row, at one pixel per row.
+ */
+data class MinimapScale(
+  val pixelsPerRow: Int,
+  val pixelsPerColumn: Int = 1,
+  val style: RenderStyle = RenderStyle.CODE,
+  val rowsPerPixel: Int = 1,
+) {
+  /** The image y of [row]'s top. */
+  fun rowY(row: Int): Int = row * pixelsPerRow / rowsPerPixel
+
+  /** The image height of [rows] rows, at least one pixel. */
+  fun height(rows: Int): Int = (rows * pixelsPerRow / rowsPerPixel).coerceAtLeast(1)
+}
 
 /**
  * Draws text into a minimap image: [MinimapScale.pixelsPerColumn] pixels per column and [MinimapScale.pixelsPerRow]
@@ -27,17 +41,24 @@ object MinimapRenderer {
   fun pixelsPerRow(rows: Int, preferred: Int = DEFAULT_PIXELS_PER_LINE): Int =
     preferred.coerceIn(1, MAX_SCALE).coerceAtMost(MAX_IMAGE_HEIGHT / rows.coerceAtLeast(1)).coerceAtLeast(1)
 
-  fun newImage(width: Int, rows: Int, pixelsPerRow: Int): BufferedImage =
-    BufferedImage(width.coerceAtLeast(1), (rows * pixelsPerRow).coerceAtLeast(1), BufferedImage.TYPE_INT_ARGB)
+  /** Rows drawn into one pixel row: 1 until a file has more rows than MAX_IMAGE_HEIGHT, then enough to stay within it. */
+  fun rowsPerPixel(rows: Int): Int = ((rows + MAX_IMAGE_HEIGHT - 1) / MAX_IMAGE_HEIGHT).coerceAtLeast(1)
+
+  fun newImage(width: Int, rows: Int, pixelsPerRow: Int, rowsPerPixel: Int = 1): BufferedImage =
+    BufferedImage(width.coerceAtLeast(1), MinimapScale(pixelsPerRow, rowsPerPixel = rowsPerPixel.coerceAtLeast(1)).height(rows + rowsPerPixel - 1),
+                  BufferedImage.TYPE_INT_ARGB)
 
   fun render(image: BufferedImage, text: CharSequence, starts: IntArray, fromRow: Int, toRow: Int, scale: MinimapScale, colors: TokenColors) {
     val pixels = (image.raster.dataBuffer as DataBufferInt).data
     val width = image.width
     val ppr = scale.pixelsPerRow
-    for (row in fromRow.coerceAtLeast(0) until toRow.coerceAtMost(starts.size)) {
-      val top = row * ppr
+    val rpp = scale.rowsPerPixel
+    // rows sharing a pixel row are redrawn together, so a change to one of them does not wipe the others
+    val first = fromRow.coerceAtLeast(0) / rpp * rpp
+    for (row in first until toRow.coerceAtMost(starts.size)) {
+      val top = scale.rowY(row)
       if (top + ppr > image.height) break
-      pixels.fill(0, top * width, (top + ppr) * width)
+      if (row % rpp == 0) pixels.fill(0, top * width, (top + ppr) * width)
       val end = if (row + 1 < starts.size) starts[row + 1] else text.length
       drawRow(pixels, width, top, scale, text, starts[row], end, colors)
     }
@@ -89,7 +110,8 @@ object MinimapGeometry {
   fun imageOffset(imageHeight: Int, panelHeight: Int, fraction: Double): Int =
     if (imageHeight <= panelHeight) 0 else ((imageHeight - panelHeight) * fraction).toInt()
 
-  fun rowAt(y: Int, imageOffset: Int, pixelsPerRow: Int): Int = ((y + imageOffset) / pixelsPerRow).coerceAtLeast(0)
+  fun rowAt(y: Int, imageOffset: Int, pixelsPerRow: Int, rowsPerPixel: Int = 1): Int =
+    ((y + imageOffset) * rowsPerPixel / pixelsPerRow).coerceAtLeast(0)
 
   /** The row containing [offset]: the last row starting at or before it. */
   fun rowOf(starts: IntArray, offset: Int): Int {
