@@ -16,6 +16,9 @@ class JiraIssueEditorInIdeTest : BasePlatformTestCase() {
       val buttons = UIUtil.findComponentsOfType(editor.component, JButton::class.java).map { it.text }
       assertTrue(buttons.toString(), AtlassianBundle.message("jira.transition") in buttons)
       assertTrue(buttons.toString(), AtlassianBundle.message("jira.comment") in buttons)
+      assertTrue(buttons.toString(), AtlassianBundle.message("jira.edit.description") in buttons)
+      val visible = UIUtil.findComponentsOfType(editor.component, JButton::class.java).filter { it.isVisible }.map { it.text }
+      assertFalse(visible.toString(), AtlassianBundle.message("confluence.edit.save") in visible)
     } finally {
       Disposer.dispose(editor)
     }

@@ -119,10 +119,27 @@ class JiraClient(private val transport: AtlassianTransport) {
         })
       })
     }
-    val body = JsonObject().apply {
-      add("body", JsonObject().apply { addProperty("type", "doc"); addProperty("version", 1); add("content", paragraphs) })
+    addComment(key, JsonObject().apply { addProperty("type", "doc"); addProperty("version", 1); add("content", paragraphs) })
+  }
+
+  /** Adds a comment whose body is the ADF document [doc]. */
+  fun addComment(key: String, doc: JsonObject) {
+    transport.send("POST", "/rest/api/3/issue/${enc(key)}/comment", JsonObject().apply { add("body", doc) }.toString())
+  }
+
+  /** The summary and the description as an ADF document (null when there is none), as the issue editor edits them. */
+  fun editable(key: String): Pair<String, JsonObject?> {
+    val fields = AtlassianResponses.parse(transport.send("GET", "/rest/api/3/issue/${enc(key)}?fields=summary,description", null)).obj("fields") ?: JsonObject()
+    return fields.string("summary").orEmpty() to fields.obj("description")
+  }
+
+  /** Sets the summary and the description (an ADF document); Jira answers nothing on success. */
+  fun update(key: String, summary: String, description: JsonObject) {
+    val fields = JsonObject().apply {
+      addProperty("summary", summary)
+      add("description", description)
     }
-    transport.send("POST", "/rest/api/3/issue/${enc(key)}/comment", body.toString())
+    transport.send("PUT", "/rest/api/3/issue/${enc(key)}", JsonObject().apply { add("fields", fields) }.toString())
   }
 
   fun transitions(key: String): List<JiraTransition> =
