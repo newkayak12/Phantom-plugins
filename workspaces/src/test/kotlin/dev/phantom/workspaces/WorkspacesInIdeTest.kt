@@ -274,6 +274,23 @@ class WorkspacesInIdeTest : BasePlatformTestCase() {
     assertTrue(listening())
   }
 
+  // The application VFS listener that follows checkout HEAD files is connected only while project tabs are on.
+  fun testTheHeadListenerIsConnectedOnlyWhileTheSettingIsOn() {
+    val service = ProjectTabsService.getInstance()
+    assertTrue(service.isListeningForHeads)
+
+    AdvancedSettings.setBoolean(ProjectTabs.SETTING_ID, false)
+    try {
+      settle()
+      assertFalse(service.isListeningForHeads)
+    }
+    finally {
+      AdvancedSettings.setBoolean(ProjectTabs.SETTING_ID, true)
+    }
+    settle()
+    assertTrue(service.isListeningForHeads)
+  }
+
   /** A project frame as the platform makes one: an [IdeFrame] that gets its project only after it is shown. */
   private class ProjectFrame(bounds: Rectangle) : JFrame(), IdeFrame {
     /**
