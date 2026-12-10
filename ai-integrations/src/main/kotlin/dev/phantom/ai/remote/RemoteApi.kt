@@ -44,19 +44,23 @@ interface RemoteApi {
 /** [RemoteApi] over the open projects: the sidebar model per project, launch and resume through [AgentTerminalService] on the EDT. */
 class IdeRemoteApi : RemoteApi {
   private val noPr = PrTitles { _, _ -> null }
-  private val worktrees = ConcurrentHashMap<String, Project>()
-  private val sessions = ConcurrentHashMap<String, Pair<Project, AgentSession>>()
+  // Keyed by Project.locationHash, not the Project: RemoteControlServer is an application service, so holding a Project
+  // here kept a closed project (and its services) in memory until the next state() call replaced the map.
+  private val worktrees = ConcurrentHashMap<String, String>()
+  private val sessions = ConcurrentHashMap<String, Pair<String, AgentSession>>()
 
   private fun projects(): List<Project> =
     ProjectManager.getInstance().openProjects.filter { !it.isDisposed && !it.isDefault }
+
+  private fun project(hash: String): Project? = openProject(hash, projects())
 
   override fun state(): RemoteState {
     val aiState = AiState.getInstance()
     val live = SessionStore.getInstance().all()
     val saved = aiState.state.sessions.mapNotNull(SidebarModel::saved)
     val now = System.currentTimeMillis()
-    val wt = HashMap<String, Project>()
-    val se = HashMap<String, Pair<Project, AgentSession>>()
+    val wt = HashMap<String, String>()
+    val se = HashMap<String, Pair<String, AgentSession>>()
     val infos = projects().map { project ->
       val model = SidebarModel.build(
         GitProjectRepos(project).roots(), SharedWorktrees, live, saved, noPr,
@@ -69,11 +73,11 @@ class IdeRemoteApi : RemoteApi {
           RepoInfo(
             r.name, r.path,
             r.worktrees.map { w ->
-              wt[w.path] = project
+              wt[w.path] = project.locationHash
               WorktreeInfo(
                 w.path, w.title, w.branch,
                 w.sessions.map { row ->
-                  se[row.session.tabId] = project to row.session
+                  se[row.session.tabId] = project.locationHash to row.session
                   SessionInfo(row.session.tabId, row.title, row.agentIconKey, row.statusKey, row.session.tabId in tabs)
                 },
               )
@@ -94,18 +98,22 @@ class IdeRemoteApi : RemoteApi {
   }
 
   override fun launch(worktree: String, kind: AgentKind): String? {
-    val project = worktrees[worktree] ?: return null
+    val project = worktrees[worktree]?.let(::project) ?: return null
     return EdtCalls.act { AgentTerminalService.getInstance(project).launch(worktree, kind) }
   }
 
   override fun resume(tabId: String): String? {
-    val (project, session) = sessions[tabId] ?: run { state(); sessions[tabId] } ?: return null
+    val (hash, session) = sessions[tabId] ?: run { state(); sessions[tabId] } ?: return null
+    val project = project(hash) ?: return null
     return EdtCalls.act { AgentTerminalService.getInstance(project).resume(session) }
   }
 
   override fun terminal(tabId: String): TerminalIo? =
     EdtCalls.read { projects().firstNotNullOfOrNull { AgentTabsHost.getInstance(it).get(tabId)?.io } }
 }
+
+/** The project among [open] whose locationHash is [hash]; null once it was closed. */
+internal fun openProject(hash: String, open: List<Project>): Project? = open.firstOrNull { it.locationHash == hash }
 
 /**
  * The remote server's calls onto the EDT. invokeAndWait with the default modality waits for every modal dialog to close,
