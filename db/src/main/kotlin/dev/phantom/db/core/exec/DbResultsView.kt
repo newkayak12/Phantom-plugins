@@ -18,6 +18,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowAnchor
 import com.intellij.openapi.wm.ToolWindowManager
+import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.JBColor
 import com.intellij.util.Alarm
 import com.intellij.ui.components.ActionLink
@@ -58,6 +59,7 @@ import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.util.function.BiConsumer
 import java.util.function.Supplier
+import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -172,10 +174,25 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
     job?.cancel()
     if (!keepFilter) dropFilter()
     val top = row()
-    top.add(JBLabel(PhantomDbBundle.message("db.run.running", preview), AllIcons.Process.Step_1, JBLabel.LEFT))
-    top.add(ActionLink(PhantomDbBundle.message("db.run.stop")) { job?.cancel() })
+    top.add(JBLabel(PhantomDbBundle.message("db.run.running", preview), AnimatedIcon.Default(), JBLabel.LEFT))
+    val elapsed = JBLabel(elapsedText(0)).apply { foreground = UIUtil.getContextHelpForeground() }
+    top.add(elapsed)
+    top.add(JButton(PhantomDbBundle.message("db.run.stop"), AllIcons.Actions.Suspend).apply { addActionListener { job?.cancel() } })
     replace(top, null, "")
+    // replace() stopped the previous run's ticker; this one stops when the result (or the next run) replaces the label
+    val started = System.currentTimeMillis()
+    runningElapsed = elapsed
+    ticker = javax.swing.Timer(TICK_MS) { elapsed.text = elapsedText(System.currentTimeMillis() - started) }.apply { start() }
   }
+
+  private var ticker: javax.swing.Timer? = null
+
+  @get:TestOnly
+  var runningElapsed: JBLabel? = null
+    private set
+
+  @get:TestOnly
+  val isTicking: Boolean get() = ticker?.isRunning == true
 
   fun showError(message: String) {
     val top = row()
@@ -588,6 +605,9 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   private fun row(): JPanel = JPanel(FlowLayout(FlowLayout.LEFT, JBUI.scale(8), JBUI.scale(4)))
 
   private fun replace(north: JComponent, center: JComponent?, status: String, disposable: Disposable? = null) {
+    ticker?.stop()
+    ticker = null
+    runningElapsed = null
     shown?.let { Disposer.dispose(it) }
     shown = disposable
     shownEditing = null
@@ -613,10 +633,19 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   override fun dispose() {
     job?.cancel()
     timer?.stop()
+    ticker?.stop()
   }
 
-  private companion object {
-    const val SETTLE_MS = 150
+  companion object {
+    private const val SETTLE_MS = 150
+    private const val TICK_MS = 1000
+
+    /** How long a statement has been running: `12 s`, then `1 min 5 s`. */
+    fun elapsedText(ms: Long): String {
+      val seconds = ms / 1000
+      return if (seconds < 60) PhantomDbBundle.message("db.run.elapsed.seconds", seconds)
+      else PhantomDbBundle.message("db.run.elapsed.minutes", seconds / 60, seconds % 60)
+    }
   }
 }
 

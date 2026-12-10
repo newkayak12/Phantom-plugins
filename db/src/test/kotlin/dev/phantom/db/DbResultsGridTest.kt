@@ -67,6 +67,25 @@ class DbResultsGridTest : BasePlatformTestCase() {
     }
   }
 
+  fun testRunningStateTicksAndStops() {
+    val panel = DbResultPanel(project)
+    Disposer.register(testRootDisposable, panel)
+    var cancelled = false
+    panel.job = kotlinx.coroutines.Job().also { it.invokeOnCompletion { cancelled = true } }
+    panel.showRunning("SELECT 1")
+    assertTrue(panel.isTicking)
+    assertEquals(DbResultPanel.elapsedText(0), panel.runningElapsed!!.text)
+    val stop = com.intellij.util.ui.UIUtil.findComponentsOfType(panel, javax.swing.JButton::class.java).single()
+    stop.doClick()
+    assertTrue(cancelled)
+    panel.showError("Cancelled")
+    assertFalse(panel.isTicking)
+    assertNull(panel.runningElapsed)
+
+    assertEquals(PhantomDbBundle.message("db.run.elapsed.seconds", 12), DbResultPanel.elapsedText(12_400))
+    assertEquals(PhantomDbBundle.message("db.run.elapsed.minutes", 1, 5), DbResultPanel.elapsedText(65_000))
+  }
+
   fun testFilterBarBuildsTheSqlResetsPagingAndSortsOnTheServer() {
     val ds = h2()
     exec(ds, "CREATE TABLE guest (id INT PRIMARY KEY, name VARCHAR(20))", "INSERT INTO guest SELECT X, 'g' || X FROM SYSTEM_RANGE(1, 150)")
