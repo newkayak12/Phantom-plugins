@@ -14,7 +14,15 @@
     <plugin id="com.intellij.modules.platform"/>
   </dependencies>
 
+  <!-- the dashboard tab: JCEF classes are visible only to a module that depends on the JCEF modules -->
+  <content namespace="jetbrains">
+    <module name="dev.phantom.datadog.jcef" loading="optional"/>
+  </content>
+
   <extensions defaultExtensionNs="com.intellij">
+    <!-- opens no connection by itself: the dashboards load when their tab is first shown, searches on Search -->
+    <toolWindow id="Datadog" anchor="bottom" secondary="false" icon="/icons/phantom/toolwindow/datadog.svg" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.datadog.ui.DatadogToolWindowFactory"/>
     <applicationConfigurable parentId="tools" instance="dev.phantom.datadog.DatadogConfigurable"
                              id="dev.phantom.datadog" key="settings.title" bundle="messages.DatadogBundle"/>
   </extensions>
