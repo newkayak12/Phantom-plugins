@@ -4,7 +4,7 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.1.7"
+version = "0.1.8"
 
 // The IntelliJ sources (and the Grammar-Kit parser) keep Java next to Kotlin
 sourceSets {

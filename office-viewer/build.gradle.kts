@@ -2,7 +2,7 @@ plugins {
   id("phantom-plugin")
 }
 
-version = "0.1.1"
+version = "0.1.2"
 
 dependencies {
   // Apache POI (Apache 2.0): poi reads xls/doc/ppt containers, poi-ooxml the xlsx/docx/pptx ones, poi-scratchpad the
