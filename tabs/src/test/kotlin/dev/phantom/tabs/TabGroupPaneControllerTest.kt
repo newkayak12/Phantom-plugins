@@ -616,6 +616,14 @@ class TabGroupPaneControllerTest : FileEditorManagerTestCase() {
     assertEquals(1, service.controllerCount)
   }
 
+  fun testControllerOfAClosedSplitIsDroppedWithoutAnotherUse() {
+    val service = TabGroupsService.getInstance(project)
+    service.controllerFor(split(window))
+    service.controllerFor(window)
+    manager!!.unsplitAllWindow()
+    PlatformTestUtil.waitWithEventsDispatching({ "controllers ${service.controllerCount}" }, { service.controllerCount == 1 }, 10)
+  }
+
   fun testRenamedFileStaysInGroup() {
     val group = controller.createGroup(listOf(a, b))
     WriteAction.runAndWait<Throwable> { b.rename(this, "b2.txt") }

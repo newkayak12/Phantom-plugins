@@ -2,6 +2,7 @@
 package dev.phantom.tabs.core
 
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
@@ -22,6 +23,7 @@ import com.intellij.util.containers.ContainerUtil
 import org.jetbrains.annotations.TestOnly
 import java.awt.Component
 import java.awt.Container
+import java.awt.event.HierarchyEvent
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -51,6 +53,13 @@ class TabGroupsService(private val project: Project) : PersistentStateComponent<
   @RequiresEdt
   fun controllerFor(window: EditorWindow): TabGroupPaneController = controllers.getOrPut(window) {
     dropClosedPanes()
+    // EditorWindow tells no one it closed (its dispose and coroutine scope are internal), but closing a split takes its tabs out
+    // of the splitter: drop the controller then, not on the next use, so a closed split does not keep its window and editors
+    window.tabbedPane.component.addHierarchyListener { e ->
+      if (e.changeFlags and HierarchyEvent.PARENT_CHANGED.toLong() != 0L) {
+        ApplicationManager.getApplication().invokeLater({ if (window.isDisposed) controllers.remove(window) }, project.disposed)
+      }
+    }
     val index = windows().indexOf(window)
     // a pane the editor manager does not list yet (still being restored) gets its saved groups once it does
     if (index < 0) unbound.add(window)
