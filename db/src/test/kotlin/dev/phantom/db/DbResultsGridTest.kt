@@ -86,6 +86,28 @@ class DbResultsGridTest : BasePlatformTestCase() {
     assertEquals(PhantomDbBundle.message("db.run.elapsed.minutes", 1, 5), DbResultPanel.elapsedText(65_000))
   }
 
+  fun testResultToolbarAndTrimmedTabsAreAnnounced() {
+    val panel = DbResultPanel(project)
+    Disposer.register(testRootDisposable, panel)
+    panel.showOutcomes(listOf(sample))
+    val texts = panel.shownToolbar.mapNotNull { it.templatePresentation.text }
+    for (key in listOf("db.refresh.text", "db.run.stop", "db.results.pin", "db.run.export", "db.copy.as")) {
+      assertTrue("$key in $texts", PhantomDbBundle.message(key) in texts)
+    }
+
+    val ds = h2()
+    val notices = ArrayList<String>()
+    project.messageBus.connect(testRootDisposable).subscribe(com.intellij.notification.Notifications.TOPIC, object : com.intellij.notification.Notifications {
+      override fun notify(notification: com.intellij.notification.Notification) {
+        notices.add(notification.content)
+      }
+    })
+    repeat(11) { DbResultsToolWindow.tabFor(project, com.intellij.testFramework.LightVirtualFile("q$it.sql", ""), ds) }
+    val manager = ToolWindowManager.getInstance(project).getToolWindow(DbResultsToolWindow.ID)!!.contentManager
+    assertEquals(10, manager.contentCount)
+    assertEquals(listOf(PhantomDbBundle.message("db.results.trimmed", 1, 10)), notices)
+  }
+
   fun testFilterBarBuildsTheSqlResetsPagingAndSortsOnTheServer() {
     val ds = h2()
     exec(ds, "CREATE TABLE guest (id INT PRIMARY KEY, name VARCHAR(20))", "INSERT INTO guest SELECT X, 'g' || X FROM SYSTEM_RANGE(1, 150)")
