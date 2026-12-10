@@ -8,6 +8,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.components.serviceIfCreated
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.VirtualFile
 import dev.phantom.db.core.*
 import dev.phantom.db.core.drivers.DbDriverActions
 import dev.phantom.db.core.drivers.DbDriverDefinition
@@ -569,9 +570,11 @@ object DbExecutor {
    * Runs [statements] in order and stops at the first failure. Cancelling the coroutine cancels the running statement.
    * [schema] as in [DbConnectionService.withConnection]; a schema that cannot be chosen throws its [SQLException] or a [DbException].
    * [history]: false keeps the statements out of the query history (the pages of an export).
+   * [file]: the console whose schema switcher follows a typed `USE`, `SET SCHEMA` and the like that succeeds.
    */
   suspend fun execute(project: Project, dataSource: DbDataSource, statements: List<String>, schema: DbSchemaChoice? = null,
-                      history: Boolean = true, console: String? = null, onOutcome: suspend (DbOutcome) -> Unit = {}): List<DbOutcome> {
+                      history: Boolean = true, console: String? = null, file: VirtualFile? = null,
+                      onOutcome: suspend (DbOutcome) -> Unit = {}): List<DbOutcome> {
     val outcomes = ArrayList<DbOutcome>()
     DbConnectionService.getInstance(project).withConnection(dataSource, DbConnectionService.Purpose.CONSOLE, schema, console) { connection ->
       for (sql in statements) {
@@ -583,6 +586,7 @@ object DbExecutor {
           DbConnectionService.getInstance(project).forgetSchema(dataSource, console)
         }
         if (outcome.any { it is DbOutcome.Failed }) break
+        if (file != null) DbSchemaStatements.follow(project, dataSource, connection, file, sql)
         if (outcome.any { it is DbOutcome.Updated } && SqlSafety.isDdl(sql)) {
           DbMetadataCache.getInstanceIfCreated(project)?.invalidate(dataSource.id)
         }
