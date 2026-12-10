@@ -37,6 +37,18 @@ internal object ToolWindowIconPatcher : IconPathPatcher() {
   override fun getContextClassLoader(path: String, originalClassLoader: ClassLoader?): ClassLoader? =
     ToolWindowIconPatcher::class.java.classLoader
 
+  /** Whether the patcher is installed in IconLoader now. */
+  internal val isInstalled: Boolean
+    @Synchronized get() = installed
+
+  /**
+   * Installs the patcher while the tool window checkbox is on and removes it while it is off: IconLoader asks every
+   * installed patcher about every icon it loads, so an idle one still costs a map lookup per icon.
+   */
+  fun sync() {
+    if (IconPackSettings.getInstance().restyleToolWindows) install() else uninstall()
+  }
+
   @Synchronized
   fun install() {
     if (installed) return
@@ -62,11 +74,11 @@ internal object ToolWindowIconPatcher : IconPathPatcher() {
    * without a restart; removes it before the plugin unloads so the platform icons come back.
    */
   internal class Installer : AppLifecycleListener, DynamicPluginListener {
-    override fun appFrameCreated(commandLineArgs: List<String>) = install()
+    override fun appFrameCreated(commandLineArgs: List<String>) = sync()
 
     override fun pluginLoaded(pluginDescriptor: IdeaPluginDescriptor) {
       if (pluginDescriptor.pluginId.idString != PLUGIN_ID) return
-      install()
+      sync()
       refresh()
     }
 

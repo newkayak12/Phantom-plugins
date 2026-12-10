@@ -25,6 +25,24 @@ class ToolWindowIconPatcherTest : BasePlatformTestCase() {
     assertNull(ToolWindowIconPatcher.patchedPath("/expui/toolwindows/project.svg", state(IconStyle.MATERIAL, on = false)))
   }
 
+  fun testPatcherIsInstalledOnlyWhileTheCheckboxIsOn() {
+    val settings = IconPackSettings.getInstance()
+    val before = settings.restyleToolWindows
+    val wasInstalled = ToolWindowIconPatcher.isInstalled
+    try {
+      settings.restyleToolWindows = false
+      ToolWindowIconPatcher.sync()
+      assertFalse(ToolWindowIconPatcher.isInstalled)
+      settings.restyleToolWindows = true
+      ToolWindowIconPatcher.sync()
+      assertTrue(ToolWindowIconPatcher.isInstalled)
+    }
+    finally {
+      settings.restyleToolWindows = before
+      if (wasInstalled) ToolWindowIconPatcher.install() else ToolWindowIconPatcher.uninstall()
+    }
+  }
+
   /** Each patched icon has the 20 px and dark variants IconLoader looks for next to it. */
   fun testEveryPatchedIconExistsInEverySize() {
     val missing = IconStyle.entries.flatMap { style ->
