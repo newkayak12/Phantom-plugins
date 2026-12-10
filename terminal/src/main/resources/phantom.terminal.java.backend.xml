@@ -9,7 +9,7 @@
 
   <extensions defaultExtensionNs="com.intellij">
     <consoleFilterProvider implementation="dev.phantom.terminal.java.backend.NoJavaExecutableFilter"/>
-    <postStartupActivity implementation="dev.phantom.terminal.java.backend.JavaTerminalSettingsReloadActivity"/>
+    <!-- phantom-idea: no postStartupActivity; JdkCustomizer subscribes JavaTerminalSettingsReloadNotifier when the first terminal starts -->
   </extensions>
 
   <extensions defaultExtensionNs="org.jetbrains.plugins.terminal">
