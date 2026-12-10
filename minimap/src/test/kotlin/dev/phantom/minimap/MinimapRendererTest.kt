@@ -2,6 +2,7 @@
 package dev.phantom.minimap
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MinimapRendererTest {
@@ -77,5 +78,25 @@ class MinimapRendererTest {
     assertEquals(blueBar, image.getRGB(3, 0))
     assertEquals(blueBar, image.getRGB(4, 0))
     assertEquals(0, image.getRGB(0, 1))
+  }
+
+  @Test
+  fun `files taller than the image share pixel rows and the image stays within its height`() {
+    val rows = 20_000
+    val text = "x\n".repeat(rows)
+    val starts = IntArray(rows) { it * 2 }
+    val rpp = MinimapRenderer.rowsPerPixel(rows)
+    assertEquals(3, rpp)
+    assertEquals(1, MinimapRenderer.rowsPerPixel(0))
+    val scale = MinimapScale(MinimapRenderer.pixelsPerRow(rows), rowsPerPixel = rpp)
+    val image = MinimapRenderer.newImage(10, rows, scale.pixelsPerRow, rpp)
+    MinimapRenderer.render(image, text, starts, 0, rows, scale) { red }
+    assertTrue(image.height <= 8000)
+    // the last row is drawn too, not cut off at the image's bottom
+    assertEquals(pixel, image.getRGB(0, scale.rowY(rows - 1)))
+    // redrawing one row of a shared pixel row keeps the others' pixels
+    MinimapRenderer.render(image, text, starts, 4, 5, scale) { red }
+    assertEquals(pixel, image.getRGB(0, scale.rowY(3)))
+    assertEquals(6666, MinimapGeometry.rowAt(2222, 0, 1, rpp))
   }
 }
