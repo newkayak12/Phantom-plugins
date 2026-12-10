@@ -108,7 +108,7 @@ object DbParameters {
     override fun createCenterPanel(): JComponent {
       val form = FormBuilder.createFormBuilder()
         .addComponent(JBLabel(preview).apply { foreground = com.intellij.util.ui.UIUtil.getContextHelpForeground() })
-      for (name in names) form.addLabeledComponent(if (name.startsWith("?")) "#${name.substring(1)}:" else "$name:", fields.getValue(name))
+      for (name in names) form.addLabeledComponent(if (name.startsWith("?")) PhantomDbBundle.message("db.params.positional", name.substring(1)) else PhantomDbBundle.message("db.params.named", name), fields.getValue(name))
       form.addComponent(JBLabel(PhantomDbBundle.message("db.params.hint")).apply {
         foreground = com.intellij.util.ui.UIUtil.getContextHelpForeground()
         border = JBUI.Borders.emptyTop(6)

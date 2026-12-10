@@ -2,6 +2,7 @@
 package dev.phantom.db
 
 import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.phantom.db.core.*
 import dev.phantom.db.core.exec.*
@@ -127,6 +128,40 @@ class SqlEditorFeedbackTest : BasePlatformTestCase() {
       assertNull(DbErrorMarkers.markedRange(myFixture.editor))
     }
     finally {
+      DbConnectionService.getInstance(project).disconnect(ds.id)
+      DbDataSourceService.getInstance(project).remove(ds.id)
+    }
+  }
+
+  fun testARunThatThrowsMarksTheStatementAndTheResultErrorJumpsToIt() {
+    // nothing listens on port 1, so connecting throws instead of giving a failed outcome
+    val ds = DbDataSource().apply {
+      name = "unreachable"
+      dbms = Dbms.H2
+      url = "jdbc:h2:tcp://127.0.0.1:1/nope"
+      user = "sa"
+    }
+    DbDataSourceService.getInstance(project).save(ds, CharArray(0))
+    val toolWindow = { com.intellij.openapi.wm.ToolWindowManager.getInstance(project).getToolWindow(DbResultsToolWindow.ID) }
+    try {
+      val sql = "SELECT 2 FROM dual"
+      myFixture.configureByText("thrown.sql", "SELECT 1;\n$sql;")
+      DbConsoles.attach(project, myFixture.file.virtualFile, ds.id)
+      DbRunner.start(project, myFixture.file.virtualFile, ds, listOf(sql))
+      com.intellij.testFramework.PlatformTestUtil.waitWithEventsDispatching("not marked", { DbErrorMarkers.markedRange(myFixture.editor) != null }, 30)
+      val range = DbErrorMarkers.markedRange(myFixture.editor)!!
+      assertEquals(sql, myFixture.editor.document.text.substring(range.first, range.last + 1))
+
+      val panel = toolWindow()!!.contentManager.selectedContent!!.component as DbResultPanel
+      myFixture.editor.caretModel.moveToOffset(0)
+      panel.jumpTo!!(sql, panel.shownStatus)
+      assertEquals(myFixture.editor.document.text.indexOf(sql), myFixture.editor.caretModel.offset)
+
+      // without a data source, Export writes generic SQL rather than MySQL's
+      assertEquals(Dbms.GENERIC, DbResultPanel(project).also { Disposer.register(testRootDisposable, it) }.exportDialect())
+    }
+    finally {
+      toolWindow()?.contentManager?.removeAllContents(true)
       DbConnectionService.getInstance(project).disconnect(ds.id)
       DbDataSourceService.getInstance(project).remove(ds.id)
     }

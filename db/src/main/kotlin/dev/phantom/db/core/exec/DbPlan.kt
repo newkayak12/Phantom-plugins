@@ -2,7 +2,6 @@
 package dev.phantom.db.core.exec
 
 import com.intellij.ui.ColoredTreeCellRenderer
-import com.intellij.ui.JBColor
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTabbedPane
@@ -287,7 +286,7 @@ class DbPlanView(val plan: DbPlan) : JPanel(BorderLayout()) {
       override fun customizeCellRenderer(tree: JTree, value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean) {
         val n = (value as? DefaultMutableTreeNode)?.userObject as? DbPlanNode ?: return
         val hot = n === plan.hottest
-        append(n.title, if (hot) SimpleTextAttributes(SimpleTextAttributes.STYLE_BOLD, JBColor.RED) else SimpleTextAttributes.REGULAR_ATTRIBUTES)
+        append(n.title, if (hot) SimpleTextAttributes(SimpleTextAttributes.STYLE_BOLD, com.intellij.util.ui.NamedColorUtil.getErrorForeground()) else SimpleTextAttributes.REGULAR_ATTRIBUTES)
         if (n.detail.isNotEmpty()) append("  " + n.detail, SimpleTextAttributes.GRAYED_ATTRIBUTES)
         if (hot) toolTipText = PhantomDbBundle.message("db.plan.hottest")
       }

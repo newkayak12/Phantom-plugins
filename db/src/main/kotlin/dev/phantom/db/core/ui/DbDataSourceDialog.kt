@@ -30,6 +30,7 @@ import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.columns
 import com.intellij.ui.dsl.builder.panel
+import com.intellij.util.ui.NamedColorUtil
 import com.intellij.util.ui.UIUtil
 import dev.phantom.db.core.*
 import dev.phantom.db.core.PhantomDbIcons
@@ -548,7 +549,7 @@ class DbDataSourceDialog internal constructor(private val project: Project, exis
     if (definition == null && driverJars.isEmpty()) {
       driverLabel.text = if (probe.driverId.isNullOrEmpty()) PhantomDbBundle.message("db.dialog.driver.pick")
                          else PhantomDbBundle.message("db.driver.unknown", probe.driverId.orEmpty())
-      driverLabel.foreground = JBColor.RED
+      driverLabel.foreground = NamedColorUtil.getErrorForeground()
       return
     }
     driverLabel.text = PhantomDbBundle.message("db.dialog.driver.searching")
@@ -558,7 +559,7 @@ class DbDataSourceDialog internal constructor(private val project: Project, exis
       ApplicationManager.getApplication().invokeLater({
         if (isDisposed || selectedDriver() !== definition) return@invokeLater
         driverLabel.text = found?.description ?: PhantomDbBundle.message("db.dialog.driver.none", definition?.name.orEmpty())
-        driverLabel.foreground = if (found == null) JBColor.RED else UIUtil.getLabelForeground()
+        driverLabel.foreground = if (found == null) NamedColorUtil.getErrorForeground() else UIUtil.getLabelForeground()
         downloadLink.isVisible = found == null && definition != null && definition.artifacts.isNotEmpty()
       }, ModalityState.any())
     }
@@ -611,7 +612,7 @@ class DbDataSourceDialog internal constructor(private val project: Project, exis
     })
     refreshDriver()
     testResult.text = result ?: error.orEmpty()
-    testResult.foreground = if (result != null) JBColor(0x2E7D32, 0x6AAB73) else JBColor.RED
+    testResult.foreground = if (result != null) JBColor.namedColor("Label.successForeground", JBColor(0x2E7D32, 0x6AAB73)) else NamedColorUtil.getErrorForeground()
   }
 
   override fun doOKAction() {
