@@ -16,10 +16,8 @@ import com.intellij.ui.SearchTextField
 import com.intellij.ui.ColoredTreeCellRenderer
 import com.intellij.icons.AllIcons
 import com.intellij.ui.components.JBScrollPane
-import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.DoubleClickListener
 import com.intellij.ui.components.JBTextField
-import com.intellij.ui.dsl.builder.Align
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBUI
@@ -27,7 +25,6 @@ import dev.phantom.atlassian.AtlassianBundle
 import dev.phantom.atlassian.AtlassianSettings
 import dev.phantom.atlassian.ConfluenceHit
 import dev.phantom.atlassian.ConfluenceNode
-import dev.phantom.atlassian.ConfluencePage
 import dev.phantom.atlassian.ConfluenceSpace
 import java.awt.BorderLayout
 import java.awt.FlowLayout
@@ -227,23 +224,18 @@ class ConfluencePanel(project: Project) : AtlassianTab(project) {
   }
 
   private fun create() {
-    val dialog = PageDialog(project, AtlassianBundle.message("confluence.new.title"), withSpace = true, title = "", body = "<p></p>", parent = selectedId().orEmpty())
+    val dialog = PageDialog(project, AtlassianBundle.message("confluence.new.title"), parent = selectedId().orEmpty())
     if (!dialog.showAndGet()) return
-    load(AtlassianBundle.message("status.working"), { settings.confluence().create(dialog.space, dialog.pageTitle, dialog.body, dialog.parent.ifBlank { null }) }) {
-      ConfluencePageFile.open(project, it.id, it.title)
+    load(AtlassianBundle.message("status.working"), { settings.confluence().create(dialog.space, dialog.pageTitle, "<p></p>", dialog.parent.ifBlank { null }) }) {
+      ConfluencePageFile.open(project, it.id, it.title, edit = true)
       say(AtlassianBundle.message("confluence.page.status", it.title, it.version))
     }
   }
 
+  /** Opens the page's tab in editing mode, where it is edited as on the site. */
   private fun edit() {
     val id = selectedId() ?: return
-    load(AtlassianBundle.message("status.loading"), { settings.confluence().page(id) }) { current: ConfluencePage ->
-      val dialog = PageDialog(project, AtlassianBundle.message("confluence.edit.title", current.title), withSpace = false, title = current.title, body = current.storage, parent = "")
-      if (!dialog.showAndGet()) return@load
-      load(AtlassianBundle.message("status.working"), { settings.confluence().update(current.id, dialog.pageTitle, dialog.body) }) {
-        say(AtlassianBundle.message("confluence.page.status", it.title, it.version))
-      }
-    }
+    ConfluencePageFile.open(project, id, selectedTitle(), edit = true)
   }
 
   private fun delete() {
@@ -269,17 +261,15 @@ class ConfluencePanel(project: Project) : AtlassianTab(project) {
   }
 }
 
-/** Title and storage-format body of a page; for a new page also the space key and the page to put it under. */
-private class PageDialog(project: Project, dialogTitle: String, private val withSpace: Boolean, title: String, body: String, parent: String) : DialogWrapper(project) {
+/** Space, parent and title of a new page; its body is written in the page tab, which opens in editing mode. */
+private class PageDialog(project: Project, dialogTitle: String, parent: String) : DialogWrapper(project) {
   private val spaceField = JBTextField()
-  private val titleField = JBTextField(title)
+  private val titleField = JBTextField()
   private val parentField = JBTextField(parent)
-  private val bodyArea = JBTextArea(body, 18, 70).apply { lineWrap = true; font = JBUI.Fonts.create(java.awt.Font.MONOSPACED, font.size) }
 
   val space: String get() = spaceField.text.trim()
   val pageTitle: String get() = titleField.text.trim()
   val parent: String get() = parentField.text.trim()
-  val body: String get() = bodyArea.text
 
   init {
     this.title = dialogTitle
@@ -287,16 +277,15 @@ private class PageDialog(project: Project, dialogTitle: String, private val with
   }
 
   override fun createCenterPanel(): JComponent = panel {
-    if (withSpace) {
-      row(AtlassianBundle.message("confluence.field.space")) { cell(spaceField).align(AlignX.FILL) }
-      row(AtlassianBundle.message("confluence.field.parent")) { cell(parentField).align(AlignX.FILL).comment(AtlassianBundle.message("confluence.field.parent.help")) }
-    }
+    row(AtlassianBundle.message("confluence.field.space")) { cell(spaceField).align(AlignX.FILL) }
+    row(AtlassianBundle.message("confluence.field.parent")) { cell(parentField).align(AlignX.FILL).comment(AtlassianBundle.message("confluence.field.parent.help")) }
     row(AtlassianBundle.message("confluence.field.title")) { cell(titleField).align(AlignX.FILL) }
-    row { cell(JBScrollPane(bodyArea)).align(Align.FILL).comment(AtlassianBundle.message("confluence.field.body.help")) }.resizableRow()
   }
 
+  override fun getPreferredFocusedComponent(): JComponent = spaceField
+
   override fun doValidate(): ValidationInfo? = when {
-    withSpace && space.isEmpty() -> ValidationInfo(AtlassianBundle.message("confluence.field.required"), spaceField)
+    space.isEmpty() -> ValidationInfo(AtlassianBundle.message("confluence.field.required"), spaceField)
     pageTitle.isEmpty() -> ValidationInfo(AtlassianBundle.message("confluence.field.required"), titleField)
     else -> null
   }

@@ -1,0 +1,14 @@
+/* Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license. */
+#ph-tools{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:2px;padding:6px 0;background:inherit;border-bottom:1px solid #8884}
+#ph-tools button{min-width:30px;height:26px;border:1px solid #8885;border-radius:4px;background:transparent;color:inherit;cursor:pointer;font-size:13px}
+#ph-tools button:hover{background:#8883}
+#ph-url{flex:1;min-width:200px;height:22px;border:1px solid #589df6;border-radius:4px;background:transparent;color:inherit;padding:0 6px}
+#ph-title,#ph-body{outline:none}
+#ph-title{border-bottom:1px dashed #8884}
+#ph-body{min-height:60vh}
+#ph-body table{min-width:200px}
+.ph-keep{display:inline-block;margin:0 2px;padding:0 6px;border-radius:3px;background:#589df633;font-size:90%;user-select:all;cursor:default}
+.ph-wrap{margin:6px 0;padding:4px 8px;border:1px dashed #8886;border-radius:4px}
+.ph-macro-body::before{content:"\2699  " attr(data-label);display:block;font-size:80%;opacity:.6}
+.ph-layout-section{display:flex;gap:8px}
+.ph-layout-cell{flex:1;min-width:0}

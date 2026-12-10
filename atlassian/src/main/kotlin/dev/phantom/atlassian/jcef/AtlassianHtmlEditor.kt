@@ -68,6 +68,14 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
   /** Buttons above the content, or null. */
   protected open fun toolbar(): JComponent? = null
 
+  /** Called once the browser exists, before it loads anything: the place to create a JS query. */
+  protected open fun browserCreated(browser: JBCefBrowser) = Unit
+
+  /** Fetches the content again if the tab has been shown; otherwise the first show fetches it. */
+  protected fun refresh() {
+    if (started) reload()
+  }
+
   /** Fetches the content again and shows it in the same browser. */
   protected fun reload() {
     val settings = AtlassianSettings.getInstance()
@@ -80,6 +88,11 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
     }
   }
 
+  /** Runs [script] in the page shown now. */
+  protected fun run(script: String) {
+    browser?.cefBrowser?.let { it.executeJavaScript(script, it.url, 0) }
+  }
+
   private fun show(html: String?, text: String) {
     val existing = browser
     if (html != null && existing != null) return existing.loadHTML(html, site() + "/")
@@ -88,6 +101,7 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
       val created = JBCefBrowser.createBuilder().setOffScreenRendering(false).build()
       Disposer.register(this, created)
       created.jbCefClient.addRequestHandler(LinkHandler(), created.cefBrowser)
+      browserCreated(created)
       created.loadHTML(html, site() + "/")
       browser = created
       content.add(created.component, BorderLayout.CENTER)
@@ -134,9 +148,50 @@ abstract class AtlassianHtmlEditor(protected val project: Project, private val f
     /** Styles and the expand script for the macros Confluence and Jira render (panels, expands, status...). */
     private val PAGE_CSS by lazy { resource("page.css") }
     private val PAGE_JS by lazy { resource("page.js") }
+    private val EDIT_CSS by lazy { resource("edit.css") }
+    private val EDIT_JS by lazy { resource("edit.js") }
+    private val ADF_JS by lazy { resource("adf.js") }
+
+    /** A toolbar button: bundle key suffix, editing command, its value and the button text. */
+    private class Tool(val key: String, val cmd: String, val value: String, val text: String)
+
+    private val TOOLS = listOf(
+      Tool("bold", "bold", "", "<b>B</b>"),
+      Tool("italic", "italic", "", "<i>I</i>"),
+      Tool("underline", "underline", "", "<u>U</u>"),
+      Tool("strike", "strikeThrough", "", "<s>S</s>"),
+      Tool("h1", "formatBlock", "h1", "H1"),
+      Tool("h2", "formatBlock", "h2", "H2"),
+      Tool("h3", "formatBlock", "h3", "H3"),
+      Tool("paragraph", "formatBlock", "p", "\u00B6"),
+      Tool("bullets", "insertUnorderedList", "", "\u2022"),
+      Tool("numbers", "insertOrderedList", "", "1."),
+      Tool("quote", "formatBlock", "blockquote", "\u275D"),
+      Tool("code", "formatBlock", "pre", "&lt;/&gt;"),
+      Tool("link", "link", "", "\uD83D\uDD17"),
+      Tool("table", "table", "", "\u229E"),
+      Tool("undo", "undo", "", "\u21B6"),
+      Tool("redo", "redo", "", "\u21B7"),
+    )
 
     private fun resource(name: String): String =
       AtlassianHtmlEditor::class.java.getResource(name)?.readText().orEmpty()
+
+    /**
+     * The body of an editing document: the formatting toolbar, the editable [title] (none when null) and the editable
+     * [html]. With [adf] the page also gets phantomAdf(), which returns the body as an ADF document for Jira.
+     */
+    fun editor(title: String?, html: String, adf: Boolean = false): String {
+      val tools = TOOLS.joinToString("") { tool ->
+        val label = escape(AtlassianBundle.message("confluence.tool.${tool.key}"))
+        """<button type="button" data-cmd="${tool.cmd}" data-value="${tool.value}" title="$label">${tool.text}</button>"""
+      }
+      val url = escape(AtlassianBundle.message("confluence.tool.url"))
+      val heading = title?.let { """<h1 id="ph-title" contenteditable="true">${escape(it)}</h1>""" }.orEmpty()
+      return """<div id="ph-tools">$tools<input id="ph-url" placeholder="$url" hidden></div>
+        $heading<div id="ph-body" contenteditable="true">$html</div>
+        <style>$EDIT_CSS</style><script>$EDIT_JS</script>${if (adf) "<script>$ADF_JS</script>" else ""}"""
+    }
 
     fun escape(text: String): String = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
