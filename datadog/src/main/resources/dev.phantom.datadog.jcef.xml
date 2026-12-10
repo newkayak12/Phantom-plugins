@@ -1,0 +1,12 @@
+<idea-plugin package="dev.phantom.datadog.jcef">
+  <dependencies>
+    <plugin id="dev.phantom.datadog"/>
+    <module name="intellij.libraries.jcef"/>
+    <module name="intellij.platform.ui.jcef"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- the dashboard tab starts JCEF and fetches its data only when it is first shown -->
+    <fileEditorProvider implementation="dev.phantom.datadog.jcef.DashboardEditorProvider"/>
+  </extensions>
+</idea-plugin>

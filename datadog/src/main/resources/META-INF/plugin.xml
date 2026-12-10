@@ -1,0 +1,29 @@
+<idea-plugin>
+  <id>dev.phantom.datadog</id>
+  <name>Support for Datadog</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <resource-bundle>messages.DatadogBundle</resource-bundle>
+  <category>Tools Integration</category>
+  <description><![CDATA[
+  Datadog dashboards, log search and APM span search in a tool window. Uses an API key and an application key, kept in
+  the IDE's password store, and calls only the API of your Datadog site, only when you ask.
+  Datadog is a trademark of Datadog, Inc.; this plugin is not affiliated with or endorsed by Datadog.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+  </dependencies>
+
+  <!-- the dashboard tab: JCEF classes are visible only to a module that depends on the JCEF modules -->
+  <content namespace="jetbrains">
+    <module name="dev.phantom.datadog.jcef" loading="optional"/>
+  </content>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- opens no connection by itself: the dashboards load when their tab is first shown, searches on Search -->
+    <toolWindow id="Datadog" anchor="bottom" secondary="false" icon="/icons/phantom/toolwindow/datadog.svg" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.datadog.ui.DatadogToolWindowFactory"/>
+    <applicationConfigurable parentId="tools" instance="dev.phantom.datadog.DatadogConfigurable"
+                             id="dev.phantom.datadog" key="settings.title" bundle="messages.DatadogBundle"/>
+  </extensions>
+</idea-plugin>
