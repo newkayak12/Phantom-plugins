@@ -228,8 +228,11 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
       outcomes.size == 1 && failed != null -> textArea(failed.message)
       outcomes.size == 1 -> null
       else -> JBTabbedPane().apply {
-        results.forEachIndexed { i, r -> addTab(PhantomDbBundle.message("db.run.result.tab", i + 1), grid(r, disposable)) }
-        addTab(PhantomDbBundle.message("db.run.output.tab"), textArea(outcomes.joinToString("\n") { line(it) }))
+        // a tab is named after its statement, so several results can be told apart without opening each
+        results.forEachIndexed { i, r ->
+          addTab(PhantomDbBundle.message("db.run.result.tab.sql", i + 1, tabTitle(r.sql)), null, grid(r, disposable), SqlSafety.preview(r.sql))
+        }
+        addTab(PhantomDbBundle.message("db.run.output.tab"), output(outcomes, results, this))
         selectedIndex = if (failed != null || results.isEmpty()) tabCount - 1 else results.size - 1
         addChangeListener { aggregates.text = "" }
       }
@@ -248,6 +251,31 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
     this.center = center
     replace(north, center, status, disposable)
   }
+
+  /** The Output tab's lines of a run of several statements. */
+  @get:TestOnly
+  var shownOutput: javax.swing.JList<String>? = null
+    private set
+
+  @get:TestOnly
+  val shownTabs: JBTabbedPane? get() = center as? JBTabbedPane
+
+  /** The Output tab: one line per statement; a line of a result opens its tab in [tabs]. */
+  private fun output(outcomes: List<DbOutcome>, results: List<DbOutcome.Rows>, tabs: JBTabbedPane): JComponent {
+    val output = com.intellij.ui.components.JBList(outcomes.map { line(it) }).apply {
+      font = JBUI.Fonts.create(java.awt.Font.MONOSPACED, font.size)
+      toolTipText = PhantomDbBundle.message("db.run.output.jump")
+      addListSelectionListener { event ->
+        if (event.valueIsAdjusting) return@addListSelectionListener
+        val outcome = outcomes.getOrNull(selectedIndex) as? DbOutcome.Rows ?: return@addListSelectionListener
+        tabs.selectedIndex = results.indexOf(outcome)
+      }
+    }
+    shownOutput = output
+    return JBScrollPane(output).apply { border = JBUI.Borders.empty() }
+  }
+
+  private fun tabTitle(sql: String): String = SqlSafety.preview(sql).let { if (it.length > TAB_TITLE) it.take(TAB_TITLE - 1) + "…" else it }
 
   @get:TestOnly
   var shownPlan: DbPlan? = null
@@ -698,6 +726,7 @@ class DbResultPanel(val project: Project) : JPanel(BorderLayout()), Disposable {
   companion object {
     private const val SETTLE_MS = 150
     private const val TICK_MS = 1000
+    private const val TAB_TITLE = 24
 
     /** How long a statement has been running: `12 s`, then `1 min 5 s`. */
     fun elapsedText(ms: Long): String {

@@ -5,6 +5,7 @@ import com.intellij.codeInsight.hint.HintManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.colors.CodeInsightColors
+import com.intellij.openapi.editor.colors.EditorColors
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
 import com.intellij.openapi.editor.ex.util.EditorUtil
@@ -67,6 +68,38 @@ internal object DbErrorPosition {
     }
     return offset until (offset + 1).coerceAtMost(sql.length)
   }
+}
+
+/** Briefly highlights the statements a run sends, so it is clear which text ran; a fresh run replaces the flash. */
+internal object DbStatementFlash {
+  private const val FLASH_MS = 600
+  private val KEY = Key.create<List<RangeHighlighter>>("phantom.db.flash")
+
+  fun flash(project: Project, file: VirtualFile, statements: List<String>) {
+    val editor = FileEditorManager.getInstance(project).getEditors(file).filterIsInstance<TextEditor>().firstOrNull()?.editor ?: return
+    clear(editor)
+    val text = editor.document.text
+    val caret = editor.caretModel.offset
+    val highlighters = statements.mapNotNull { sql ->
+      val at = generateSequence(text.indexOf(sql)) { text.indexOf(sql, it + 1) }.takeWhile { it >= 0 }.minByOrNull { kotlin.math.abs(it - caret) }
+        ?: return@mapNotNull null
+      editor.markupModel.addRangeHighlighter(EditorColors.SEARCH_RESULT_ATTRIBUTES, at, at + sql.length, HighlighterLayer.SELECTION - 1,
+                                             HighlighterTargetArea.EXACT_RANGE)
+    }
+    if (highlighters.isEmpty()) return
+    editor.putUserData(KEY, highlighters)
+    javax.swing.Timer(FLASH_MS) { if (editor.getUserData(KEY) === highlighters) clear(editor) }.apply {
+      isRepeats = false
+      start()
+    }
+  }
+
+  private fun clear(editor: Editor) {
+    editor.getUserData(KEY)?.forEach { editor.markupModel.removeHighlighter(it) }
+    editor.putUserData(KEY, null)
+  }
+
+  @TestOnly fun flashedRanges(editor: Editor): List<IntRange> = editor.getUserData(KEY).orEmpty().map { it.startOffset until it.endOffset }
 }
 
 /** Marks the statement that failed, at the token the database names, in the editor it was run from; the next edit or run clears it. */
