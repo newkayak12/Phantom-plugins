@@ -1780,6 +1780,22 @@
         "com.intellij.modules.platform"
       ],
       "download": "atlassian-0.3.6/atlassian-0.3.6.zip"
+    },
+    {
+      "id": "dev.phantom.datadog",
+      "name": "Support for Datadog",
+      "version": "0.1.0",
+      "source": "datadog",
+      "description": "Dashboards, logs and APM spans of a Datadog organization in a tool window: search dashboards and open one drawn in an editor tab (timeseries, query values, top lists, notes), search log events and spans by query and time range. Uses your API and application keys kept in the IDE's password store, and calls only your Datadog site's API, only when you ask. Not affiliated with or endorsed by Datadog.",
+      "descriptionKo": "Datadog 조직의 대시보드, 로그, APM span을 도구 창에서 봅니다. 대시보드를 검색해 에디터 탭에 그려 열고(시계열, 단일 값, 상위 목록, 메모), 쿼리와 시간 범위로 로그 이벤트와 span을 검색합니다. API 키와 앱 키(IDE 비밀번호 저장소에 보관)를 쓰고, 요청할 때만 내 Datadog 사이트 API에만 연결합니다. Datadog과 제휴하거나 보증받지 않았습니다.",
+      "vendor": "Phantom",
+      "category": "Tools Integration",
+      "since": "262",
+      "until": "262.*",
+      "depends": [
+        "com.intellij.modules.platform"
+      ],
+      "download": "datadog-0.1.0/datadog-0.1.0.zip"
     }
   ]
 }
