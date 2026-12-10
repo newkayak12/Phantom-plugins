@@ -2,6 +2,7 @@
 package dev.phantom.db
 
 import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.phantom.db.core.*
 import dev.phantom.db.core.exec.*
@@ -191,5 +192,23 @@ class DbConsoleSchemaTest : BasePlatformTestCase() {
     DbConsoles.setSchema(project, myFixture.file.virtualFile, DbSchemaChoice("B"))
     val offered = myFixture.completeBasic()?.map { it.lookupString }.orEmpty()
     assertTrue(offered.toString(), "T" in offered)
+  }
+
+  fun testTypedSetSchemaMovesTheSwitcher() {
+    val file = sql("SET SCHEMA b").virtualFile
+    DbConsoles.setSchema(project, file, DbSchemaChoice("A"))
+    fun run(statement: String) = runBlocking {
+      DbExecutor.execute(project, ds, listOf(statement), schema = DbRunner.executionSchema(project, file), file = file)
+    }.single().also { PlatformTestUtil.dispatchAllEventsInIdeEventQueue() }
+
+    // unquoted names fold to upper case in H2; the switcher shows the connection's answer
+    assertFalse(run("SET SCHEMA b") is DbOutcome.Failed)
+    assertEquals(DbSchemaChoice("B"), DbConsoles.schemaFor(project, file))
+    // later statements run in the new schema
+    assertTrue(run("SELECT * FROM T") is DbOutcome.Rows)
+
+    // a schema that does not exist fails and leaves the switcher alone
+    assertTrue(run("SET SCHEMA nope") is DbOutcome.Failed)
+    assertEquals(DbSchemaChoice("B"), DbConsoles.schemaFor(project, file))
   }
 }

@@ -412,7 +412,7 @@ object DbRunner {
     panel.rerun = if (present == null) ({ runIn(project, file, dataSource, sql, panel, schema, null) }) else null
     val job = DbConnectionService.getInstance(project).launch {
       try {
-        val outcomes = DbExecutor.execute(project, dataSource, sql, schema = schema, console = DbConsoles.sessionFor(project, file))
+        val outcomes = DbExecutor.execute(project, dataSource, sql, schema = schema, console = DbConsoles.sessionFor(project, file), file = file)
         withContext(Dispatchers.EDT) {
           if (present != null) present(panel, outcomes) else panel.showOutcomes(outcomes)
           DbErrorMarkers.show(project, file, outcomes)
