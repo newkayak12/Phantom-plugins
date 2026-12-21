@@ -22,4 +22,13 @@
                 factoryClass="dev.phantom.android.AndroidToolWindowFactory"/>
     <configurationType implementation="dev.phantom.android.AndroidRunConfigurationType"/>
   </extensions>
+  <projectListeners>
+    <listener class="dev.phantom.android.AndroidImportListener"
+              topic="com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImportListener"/>
+  </projectListeners>
+  <actions resource-bundle="messages.AndroidBundle">
+    <action id="dev.phantom.android.SyncClasspath" class="dev.phantom.android.SyncAndroidClasspathAction">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
 </idea-plugin>
