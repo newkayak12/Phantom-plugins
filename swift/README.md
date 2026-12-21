@@ -1,0 +1,21 @@
+# Support for Swift
+
+`dev.phantom.swift` · [한국어](./KOR.md)
+
+Swift editing, building, running and testing with the toolchain you already have (Xcode or swift.org), as VS Code's
+Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4ij`).
+
+- **Editing**: `.swift` files open with SourceKit-LSP for completion, navigation, hover, diagnostics, rename, formatting
+  and semantic highlighting. It starts only in a project whose directory has `Package.swift`, an `.xcodeproj` or an
+  `.xcworkspace`, and only once a Swift file is opened.
+- **SwiftPM run configuration**: `swift build` (optionally `--product`), `swift run <product>` and `swift test`
+  (optionally `--filter`) in a package directory, with extra arguments. The editor lists the package's executable
+  products, read from `swift package describe --type json` when you open it.
+- **Toolchain**: `sourcekit-lsp` and `swift` come from the directory set in **Settings | Languages & Frameworks | Swift**,
+  else from `xcrun --find` on macOS, else from the PATH.
+
+The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
+start a run configuration.
+
+Not yet: debugging through `lldb-dap` (LSP4IJ's user-defined *Swift lldb-dap* debug adapter works by hand),
+`swift test` results in the test tree, and the iOS Simulator.
