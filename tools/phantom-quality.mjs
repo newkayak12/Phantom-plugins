@@ -45,6 +45,8 @@ function whitespaceFailures(cwd, ancestor, untracked) {
 export function syntaxCommand(file, source = '') {
   if (file.endsWith('.sh')) return [/^#![^\n]*\bzsh\b/.test(source) ? 'zsh' : 'bash', ['-n', '--', file]];
   if (/\.(mjs|cjs)$/.test(file)) return [process.execPath, ['--check', '--', file]];
+  // Test data may be invalid on purpose, as a template that a test expects to fail to load
+  if (file.endsWith('.json') && /(^|\/)(src\/test\/resources|testData)\//.test(file)) return null;
   if (file.endsWith('.json')) {
     return [process.execPath, ['--input-type=module', '-e', String.raw`import { readFileSync } from "node:fs"; JSON.parse(readFileSync(process.argv[1], "utf8").replace(/^\uFEFF/, ""));`, '--', file]];
   }
