@@ -1,4 +1,5 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package org.jetbrains.plugins.github.pullrequest.ui.review
 
 import com.intellij.collaboration.async.launchNow
@@ -8,6 +9,7 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
+import com.intellij.openapi.components.serviceIfCreated
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.DumbAwareToggleAction
 import com.intellij.openapi.project.Project
@@ -36,6 +38,7 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import org.jetbrains.plugins.github.GithubIcons
 import org.jetbrains.plugins.github.i18n.GithubBundle
+import org.jetbrains.plugins.github.pullrequest.GHRepositoryConnectionManager
 import org.jetbrains.plugins.github.pullrequest.data.GHPRIdentifier
 import org.jetbrains.plugins.github.pullrequest.ui.GHPRProjectViewModel
 import org.jetbrains.plugins.github.util.GithubNotificationIdsHolder
@@ -173,5 +176,11 @@ class GHPROnCurrentBranchService(private val project: Project, parentCs: Corouti
   }
 }
 
-private fun Project.getCurrentVm() = service<GHPROnCurrentBranchService>().vmState.value
-
+// phantom-idea: the branch widget and these actions ask for the current PR on every repaint and update. Creating vmState
+// logs in (GHPRProjectViewModel.loginIfPossible), which builds a GHPRDataContext and calls GitHub for every open project
+// with a GitHub remote, without the Pull Requests tool window ever being used. Answer only once a connection exists,
+// which the tool window or a pull request action opens.
+private fun Project.getCurrentVm(): GHPRBranchWidgetViewModel? {
+  if (serviceIfCreated<GHRepositoryConnectionManager>()?.connectionState?.value == null) return null
+  return service<GHPROnCurrentBranchService>().vmState.value
+}
