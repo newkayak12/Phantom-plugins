@@ -73,24 +73,36 @@ internal class IndexAliases {
   private inline fun <T> write(action: () -> T): T = ready { lock.write(action) }
 
   /** [fileId], already recorded as a donor, has git blob key [blobKey]. */
-  fun recordBlobDonor(blobKey: ByteArray, fileId: Int): Unit = write {
-    val old = donorByBlobKey.put(blobKey, fileId)
-    if (old != NONE && old != fileId) removeIfSame(blobKeyOfDonor, old, blobKey)
-    blobKeyOfDonor.put(fileId, blobKey)
+  fun recordBlobDonor(blobKey: ByteArray, fileId: Int) {
+    val shared = AliasRegistry.sharedKey(fileId, blobKey) { blobKeyOfDonor.get(it) }
+    write {
+      // put keeps the array already stored for an equal key; the reverse map takes that one too.
+      val stored = blobKeyOfDonor.get(donorByBlobKey.getInt(shared))?.takeIf { it.contentEquals(shared) } ?: shared
+      val old = donorByBlobKey.put(stored, fileId)
+      if (old != NONE && old != fileId) removeIfSame(blobKeyOfDonor, old, stored)
+      blobKeyOfDonor.put(fileId, stored)
+    }
   }
 
   fun donorForBlob(blobKey: ByteArray): Int? = read { donorByBlobKey.getInt(blobKey).orNull() }
 
   /** The platform indexed [fileId] with content [key]: it can stand in for other files with the same key. */
-  fun recordDonor(key: ByteArray, fileId: Int, length: Long, name: CharSequence): Unit = write {
+  fun recordDonor(key: ByteArray, fileId: Int, length: Long, name: CharSequence) {
+    val shared = AliasRegistry.sharedKey(fileId, key) { keyOfDonor.get(it) }
+    write { recordDonorLocked(shared, fileId, length, name) }
+  }
+
+  private fun recordDonorLocked(key: ByteArray, fileId: Int, length: Long, name: CharSequence) {
     forgetDonorKey(fileId)
     val signature = signature(length, name)
-    val old = donorByKey.put(key, fileId)
+    // put keeps the array already stored for an equal key; the reverse map takes that one too, so the key is held once.
+    val stored = keyOfDonor.get(donorByKey.getInt(key))?.takeIf { it.contentEquals(key) } ?: key
+    val old = donorByKey.put(stored, fileId)
     if (old != NONE) {
       dropSignature(old)
-      removeIfSame(keyOfDonor, old, key)
+      removeIfSame(keyOfDonor, old, stored)
     }
-    keyOfDonor.put(fileId, key)
+    keyOfDonor.put(fileId, stored)
     signatureOfDonor.put(fileId, signature)
     signatures.addTo(signature, 1)
   }
@@ -159,6 +171,10 @@ internal class IndexAliases {
 
   /** Changes identity whenever [donor] is recorded with other content, so data read from it can be cached against it. */
   fun donorToken(donor: Int): Any? = read { keyOfDonor.get(donor) }
+
+  /** The key array recorded for [fileId] when it equals [key], read through [lookup]; null otherwise. */
+  fun storedKey(fileId: Int, key: ByteArray, lookup: (Int) -> ByteArray?): ByteArray? =
+    lock.read { lookup(fileId)?.takeIf { it === key || it.contentEquals(key) } }
 
   /** [fileId] is indexed on its own now (changed or removed): it neither borrows nor lends data any more. */
   fun forgetFile(fileId: Int) {
@@ -298,6 +314,16 @@ internal object AliasRegistry {
   private val byIndex = ConcurrentHashMap<String, IndexAliases>()
 
   fun of(indexName: String): IndexAliases = byIndex.computeIfAbsent(indexName) { IndexAliases() }
+
+  /**
+   * An array equal to [key] that another index already holds for [fileId], else [key]. The indexes of a file mostly
+   * compute the same key, each as a new array; sharing one keeps a key once instead of once per index. [lookup] reads the
+   * reverse map of an index (its keyOfDonor or blobKeyOfDonor); each index is read under its own lock, one at a time.
+   */
+  fun sharedKey(fileId: Int, key: ByteArray, lookup: IndexAliases.(Int) -> ByteArray?): ByteArray {
+    for (aliases in byIndex.values) aliases.storedKey(fileId, key) { aliases.lookup(it) }?.let { return it }
+    return key
+  }
 
   fun clear(indexName: String) {
     byIndex[indexName]?.clear()
