@@ -1,0 +1,653 @@
+/*******************************************************************************
+ * Copyright (c) 2025 Red Hat Inc. and others.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v. 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0, or the Apache License, Version 2.0
+ * which is available at https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR Apache-2.0
+ *
+ * Contributors:
+ *     Red Hat Inc. - initial API and implementation
+ *******************************************************************************/
+package com.redhat.devtools.lsp4ij.settings;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.Strictness;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.intellij.ide.nls.NlsMessages;
+import com.intellij.notification.Notification;
+import com.intellij.notification.NotificationAction;
+import com.intellij.notification.NotificationType;
+import com.intellij.notification.Notifications;
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.components.PathMacroManager;
+import com.intellij.openapi.components.State;
+import com.intellij.openapi.components.Storage;
+import com.intellij.openapi.options.ShowSettingsUtil;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.text.StringUtil;
+import com.redhat.devtools.lsp4ij.LanguageServerBundle;
+import com.redhat.devtools.lsp4ij.LanguageServersRegistry;
+import com.redhat.devtools.lsp4ij.ServerMessageHandler;
+import com.redhat.devtools.lsp4ij.internal.StringUtils;
+import com.redhat.devtools.lsp4ij.server.definition.LanguageServerDefinition;
+import com.redhat.devtools.lsp4ij.server.definition.LanguageServerDefinitionListener;
+import com.redhat.devtools.lsp4ij.server.definition.launching.UserDefinedLanguageServerDefinition;
+import com.redhat.devtools.lsp4ij.settings.ServerReferenceChoices.Kind;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static com.redhat.devtools.lsp4ij.settings.LanguageServerView.isEquals;
+
+/**
+ * Language server settings for a given Language server definition stored in Project scope, in
+ * {@code .idea/LanguageServersSettings.xml}, which a team that commits {@code .idea} shares.
+ * <p>
+ * The settings are kept by the id of the language server. A user-defined language server has a random id, which differs
+ * in each IDE: its settings store the id of its template and its name too, which find it in another IDE
+ * ({@link ServerReference}), where they apply to the language server which they resolve to, which has no settings of
+ * its own (#2587), and so do the settings of a language server which was removed in this IDE, which apply to one
+ * created again from its template or with its name. They keep the id which they are stored with: the shared file which
+ * stored the id of this IDE would change with each commit of another IDE. Settings which several language servers
+ * match apply to none of them, until the user chooses one in the notification which tells it, which the workspace
+ * keeps ({@link ServerReferenceChoices}).
+ *
+ * <ul>
+ *     <li>Configuration of the project, merged over the configuration of all projects</li>
+ *     <li>Debug port</li>
+ *     <li>Suspend and wait for a debugger</li>
+ *     <li>Trace LSP requests/responses/notifications</li>
+ * </ul>
+ */
+@State(
+        name = "LanguageServerSettingsState",
+        storages = @Storage("LanguageServersSettings.xml")
+)
+public class ProjectLanguageServerSettings extends LanguageServerSettings implements Disposable {
+
+    // A character which can continue the name of a file or a directory: not a separator, a space, a quote, or the
+    // punctuation which separates paths in a list, a command or JSON
+    private static final String NAME_CHARACTER = "[^/\\\\\\s\"':;,=()\\[\\]{}<>|]";
+    private static final String PROJECT_DIR_MACRO = "$PROJECT_DIR$";
+    private static final String USER_HOME_MACRO = "$USER_HOME$";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProjectLanguageServerSettings.class);
+
+    private final @NotNull Project project;
+    // Set once IntelliJ has loaded the settings when the project opens: a later load comes from a change of the file
+    private volatile boolean initialized;
+    // The language servers whose configuration was told to be left out, until it is read again
+    private final Set<String> notifiedLeftOut = ConcurrentHashMap.newKeySet();
+    // The ids which the settings are stored with, which a read of a language server without settings of its own looks
+    // through, from any thread, for settings which another IDE stored for it (#2587): copied after each change
+    private volatile @NotNull List<String> storedIds = List.of();
+    // The ids of the settings which several language servers match, which were told once
+    private final Set<String> notifiedAmbiguous = ConcurrentHashMap.newKeySet();
+    // The language servers which several stored settings apply to, which were logged once
+    private final Set<String> loggedSeveralSettings = ConcurrentHashMap.newKeySet();
+    // Tells the language servers which settings that another IDE stored apply to, or applied to, once a user-defined
+    // language server is added, removed or renamed: registered once the settings are loaded (#2587)
+    private final LanguageServerDefinitionListener userDefinedServersListener = new LanguageServerDefinitionListener() {
+        @Override
+        public void handleAdded(@NotNull LanguageServerAddedEvent event) {
+            tellLanguageServersOfSettingsOfAnotherIde(event.serverDefinitions, false);
+        }
+
+        @Override
+        public void handleRemoved(@NotNull LanguageServerRemovedEvent event) {
+            tellLanguageServersOfSettingsOfAnotherIde(event.serverDefinitions, false);
+        }
+
+        @Override
+        public void handleChanged(@NotNull LanguageServerChangedEvent event) {
+            if (event.nameChanged) {
+                // The name which it had, which settings may have found it by, isn't known any more
+                tellLanguageServersOfSettingsOfAnotherIde(List.of(event.serverDefinition), true);
+            }
+        }
+    };
+
+    /**
+     * Creates the settings of the given project, as IntelliJ does for its service.
+     *
+     * @param project the project whose path macros, such as {@code $PROJECT_DIR$}, the configuration keeps.
+     */
+    public ProjectLanguageServerSettings(@NotNull Project project) {
+        this.project = project;
+    }
+
+    public static ProjectLanguageServerSettings getInstance(@NotNull Project project) {
+        return project.getService(ProjectLanguageServerSettings.class);
+    }
+
+    @Override
+    public void loadState(@NotNull MyState state) {
+        // The storage of the project expanded the path macros of the configuration of the project, as its
+        // $PROJECT_DIR$, anywhere in its JSON, but only collapses a path which starts a value when it saves it: the
+        // configuration shows, and is saved in the shared file, with its macros rather than with the paths of this
+        // computer, as the command of a user-defined language server is (#2384)
+        state.myState.values().forEach(settings -> {
+            String content = settings.getConfigurationContent();
+            if (content != null) {
+                settings.setConfigurationContent(collapsePathMacros(content));
+            }
+        });
+        rememberLanguageServers(state);
+        if (!initialized) {
+            super.loadState(state);
+            storedIds = List.copyOf(state.myState.keySet());
+            return;
+        }
+        // Loaded again, after a change of the shared file, as a pull from version control: the language servers whose
+        // configuration changed are told, as after Apply
+        var beforeState = getState();
+        Map<String, LanguageServerDefinitionSettings> beforeSettings = beforeState != null
+                ? new HashMap<>(beforeState.myState)
+                : Map.of();
+        Map<String, String> before = getConfigurationContents(beforeState);
+        super.loadState(state);
+        storedIds = List.copyOf(state.myState.keySet());
+        Map<String, String> after = getConfigurationContents(state);
+        Set<String> storedIdsOfChanges = new HashSet<>(before.keySet());
+        storedIdsOfChanges.addAll(after.keySet());
+        // Settings which store another template or another name, with the same configuration, may apply to another
+        // language server now, which gets their configuration as the one which they applied to loses it
+        storedIdsOfChanges.removeIf(id -> isEquals(before.get(id), after.get(id))
+                && isSameServer(beforeSettings.get(id), state.myState.get(id)));
+        // The language servers of this IDE which each applied to and applies to, which may have other ids (#2587)
+        Set<String> languageServerIds = new HashSet<>();
+        for (String storedId : storedIdsOfChanges) {
+            Stream.of(beforeSettings.get(storedId), state.myState.get(storedId))
+                    .filter(Objects::nonNull)
+                    .forEach(settings -> languageServerIds.add(toLanguageServerId(storedId, settings)));
+        }
+        if (!languageServerIds.isEmpty()) {
+            // Not on the thread of the storage, as Apply tells its listeners on the event dispatch thread
+            ApplicationManager.getApplication().invokeLater(() -> languageServerIds.forEach(this::fireConfigurationChanged),
+                    project.getDisposed());
+        }
+    }
+
+    @Override
+    public void initializeComponent() {
+        if (!initialized) {
+            initialized = true;
+            LanguageServersRegistry.getInstance().addLanguageServerDefinitionListener(userDefinedServersListener);
+        }
+    }
+
+    @Override
+    public void dispose() {
+        LanguageServersRegistry.getInstance().removeLanguageServerDefinitionListener(userDefinedServersListener);
+    }
+
+    /**
+     * Tells the language servers which settings that another IDE stored apply to, the given ones, and the others which
+     * they match by their template or their name, which they may have applied to, as the given user-defined language
+     * servers were added, removed or renamed: such a change makes them apply to another language server, or to none, as
+     * when it makes two of them match, or when one of their template is added while they applied to one of their name
+     * (#2587). As a later load of the settings tells them, on the event dispatch thread, as Apply does.
+     *
+     * @param servers     the language servers which were added, removed or renamed.
+     * @param anySettings true to tell the language servers of all such settings, and not only of those which the given
+     *                    language servers match by their template or their name, or which the user chose them for.
+     */
+    private void tellLanguageServersOfSettingsOfAnotherIde(@NotNull Collection<LanguageServerDefinition> servers,
+                                                           boolean anySettings) {
+        var changed = servers.stream()
+                .filter(UserDefinedLanguageServerDefinition.class::isInstance)
+                .map(ProjectLanguageServerSettings::referenceOf)
+                .toList();
+        if (changed.isEmpty() || project.isDisposed()) {
+            return;
+        }
+        var registry = LanguageServersRegistry.getInstance();
+        var choices = ServerReferenceChoices.getInstance(project);
+        Set<String> languageServerIds = new HashSet<>();
+        for (String storedId : storedIds) {
+            var settings = registry.getServerDefinition(storedId) == null
+                    ? super.getLanguageServerSettings(storedId)
+                    : null;
+            if (settings == null) {
+                continue;
+            }
+            // Or the one which the user chose for them, which they apply to though it was renamed since
+            String chosenId = choices.getChosenId(Kind.LANGUAGE_SERVER, storedId);
+            if (!anySettings && changed.stream().noneMatch(server -> isMatchedBy(settings, server)
+                    || server.id().equals(chosenId))) {
+                continue;
+            }
+            var resolution = resolve(storedId, settings);
+            Stream.concat(Stream.ofNullable(resolution.server()), resolution.candidates().stream())
+                    .forEach(server -> languageServerIds.add(server.getId()));
+            // And all those which they match by their template or by their name, whichever they applied to before: a
+            // language server which they found by its name no longer gets them once one of their template is added
+            registry.getServerDefinitions().stream()
+                    .filter(UserDefinedLanguageServerDefinition.class::isInstance)
+                    .filter(server -> isMatchedBy(settings, referenceOf(server)))
+                    .forEach(server -> languageServerIds.add(server.getId()));
+            // Those which were added or renamed, which they may have applied to, but not those which were removed
+            changed.stream()
+                    .map(ServerReference::id)
+                    .filter(id -> registry.getServerDefinition(id) != null)
+                    .forEach(languageServerIds::add);
+        }
+        if (!languageServerIds.isEmpty()) {
+            ApplicationManager.getApplication().invokeLater(() -> languageServerIds.forEach(this::fireConfigurationChanged),
+                    project.getDisposed());
+        }
+    }
+
+    /**
+     * Returns true if the given settings, which another IDE stored, find the given user-defined language server by its
+     * template or by its name, as {@link ServerReference} does.
+     */
+    private static boolean isMatchedBy(@NotNull LanguageServerDefinitionSettings settings,
+                                       @NotNull ServerReference server) {
+        String templateId = settings.getServerTemplateId();
+        String name = settings.getServerName();
+        return StringUtils.isNotBlank(templateId) && templateId.equals(server.templateId())
+                || StringUtils.isNotBlank(name) && server.name() != null && name.trim().equals(server.name().trim());
+    }
+
+    /**
+     * Returns the settings of the given language server in this project: those stored with its id, and else, for a
+     * user-defined language server, those which another IDE, where it has another id, stored for it, as a shared file
+     * does (#2587). Settings which several language servers match apply to none of them, which a notification tells
+     * once, with the choice of the one which they apply to; when several stored settings apply to the language server,
+     * none does, which the log says once.
+     *
+     * @param languageServerId the language server id.
+     * @return the settings of the language server, or null if it has none.
+     */
+    @Override
+    public @Nullable LanguageServerDefinitionSettings getLanguageServerSettings(String languageServerId) {
+        var settings = super.getLanguageServerSettings(languageServerId);
+        if (settings != null || languageServerId == null) {
+            return settings;
+        }
+        String storedId = findStoredIdOf(languageServerId);
+        return storedId != null ? super.getLanguageServerSettings(storedId) : null;
+    }
+
+    /**
+     * Updates the settings of the given language server, as {@link LanguageServerSettings} does: those which another
+     * IDE stored for it, if it has none of its own ({@link #getLanguageServerSettings(String)}), keep the id which they
+     * are stored with. The settings stored with the id of a user-defined language server of this IDE store the id of
+     * its template and its name too, which find it in another IDE.
+     */
+    @Override
+    public @Nullable LanguageServerSettingsListener.LanguageServerSettingsChangedEvent updateSettings(
+            @NotNull String languageServerId,
+            @NotNull LanguageServerDefinitionSettings newSettings,
+            boolean notify) {
+        var event = super.updateSettings(languageServerId, newSettings, notify);
+        var own = super.getLanguageServerSettings(languageServerId);
+        if (own != null && LanguageServersRegistry.getInstance().getServerDefinition(languageServerId)
+                instanceof UserDefinedLanguageServerDefinition server) {
+            rememberLanguageServer(own, server);
+        }
+        var state = getState();
+        if (state != null) {
+            storedIds = List.copyOf(state.myState.keySet());
+        }
+        return event;
+    }
+
+    /**
+     * Gives the settings stored with the id of a user-defined language server of this IDE which store neither the id of
+     * its template nor its name, as an earlier LSP4IJ saved them, those of the language server: the next save of the
+     * project writes them, and another IDE finds the language server by them, without the user applying its settings
+     * first. The settings stored with another id, as another IDE stored them, stay as they are, and so do those which
+     * store a template or a name already, which a save of their settings in this IDE updates.
+     */
+    private static void rememberLanguageServers(@NotNull MyState state) {
+        var registry = LanguageServersRegistry.getInstance();
+        state.myState.forEach((id, settings) -> {
+            if (StringUtils.isBlank(settings.getServerTemplateId()) && StringUtils.isBlank(settings.getServerName())
+                    && registry.getServerDefinition(id) instanceof UserDefinedLanguageServerDefinition server) {
+                rememberLanguageServer(settings, server);
+            }
+        });
+    }
+
+    /**
+     * Stores in the given settings what finds their user-defined language server in another IDE, where its id differs:
+     * the id of its template and its name.
+     */
+    private static void rememberLanguageServer(@NotNull LanguageServerDefinitionSettings settings,
+                                               @NotNull UserDefinedLanguageServerDefinition server) {
+        var reference = referenceOf(server);
+        settings.setServerTemplateId(reference.templateId());
+        settings.setServerName(reference.name());
+    }
+
+    /**
+     * Returns the id which the settings which apply to the given user-defined language server, which has none of its
+     * own, are stored with: the settings which another IDE stored, with an id which is none of this IDE, which resolve
+     * to it.
+     */
+    private @Nullable String findStoredIdOf(@NotNull String languageServerId) {
+        var registry = LanguageServersRegistry.getInstance();
+        if (!(registry.getServerDefinition(languageServerId) instanceof UserDefinedLanguageServerDefinition)) {
+            // The id of the language server of a plugin is the same in every IDE
+            return null;
+        }
+        List<String> found = new ArrayList<>();
+        for (String storedId : storedIds) {
+            var settings = registry.getServerDefinition(storedId) == null
+                    ? super.getLanguageServerSettings(storedId)
+                    : null;
+            if (settings == null) {
+                // The settings of a language server of this IDE
+                continue;
+            }
+            var resolution = resolve(storedId, settings);
+            if (resolution.server() != null) {
+                if (languageServerId.equals(resolution.server().getId())) {
+                    found.add(storedId);
+                }
+            } else if (resolution.isAmbiguous() && resolution.candidates().stream()
+                    .anyMatch(candidate -> languageServerId.equals(candidate.getId()))) {
+                notifyAmbiguous(storedId, settings, resolution.candidates());
+            }
+        }
+        if (found.size() > 1) {
+            if (loggedSeveralSettings.add(languageServerId)) {
+                LOGGER.warn("The settings of the project '{}' have several entries for the language server '{}', "
+                                + "which other IDEs stored with the ids {}: none applies",
+                        project.getName(), languageServerId, found);
+            }
+            return null;
+        }
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    /**
+     * Returns the id of the language server of this IDE which the given settings, stored with the given id, apply to:
+     * the one which they resolve to, which may have another id, and else the one of the id which they are stored with.
+     */
+    private @NotNull String toLanguageServerId(@NotNull String storedId,
+                                               @Nullable LanguageServerDefinitionSettings settings) {
+        if (settings == null || LanguageServersRegistry.getInstance().getServerDefinition(storedId) != null) {
+            return storedId;
+        }
+        var server = resolve(storedId, settings).server();
+        return server != null ? server.getId() : storedId;
+    }
+
+    /**
+     * Resolves the language server which the given settings, stored with the given id, apply to, as
+     * {@link ServerReference} says.
+     */
+    private @NotNull ServerReference.Resolution<LanguageServerDefinition> resolve(
+            @NotNull String storedId,
+            @NotNull LanguageServerDefinitionSettings settings) {
+        var registry = LanguageServersRegistry.getInstance();
+        var reference = new ServerReference(storedId, settings.getServerTemplateId(), settings.getServerName());
+        return reference.resolve(new ServerReference.Servers<>() {
+            @Override
+            public @Nullable LanguageServerDefinition findById(@NotNull String id) {
+                return registry.getServerDefinition(id);
+            }
+
+            @Override
+            public @Nullable String getChosenId(@NotNull String id) {
+                return project.isDisposed()
+                        ? null
+                        : ServerReferenceChoices.getInstance(project).getChosenId(Kind.LANGUAGE_SERVER, id);
+            }
+
+            @Override
+            public @NotNull Collection<LanguageServerDefinition> getUserDefined() {
+                return registry.getServerDefinitions().stream()
+                        .filter(UserDefinedLanguageServerDefinition.class::isInstance)
+                        .toList();
+            }
+
+            @Override
+            public @NotNull ServerReference getReference(@NotNull LanguageServerDefinition server) {
+                return referenceOf(server);
+            }
+        });
+    }
+
+    private static @NotNull ServerReference referenceOf(@NotNull LanguageServerDefinition server) {
+        return new ServerReference(server.getId(),
+                server instanceof UserDefinedLanguageServerDefinition userDefined ? userDefined.getTemplateId() : null,
+                server.getDisplayName());
+    }
+
+    /**
+     * Tells once that the given settings, which another IDE stored, match several language servers, and apply to none
+     * of them, with an action for each, which makes them apply to it in this IDE.
+     */
+    private void notifyAmbiguous(@NotNull String storedId,
+                                 @NotNull LanguageServerDefinitionSettings settings,
+                                 @NotNull List<LanguageServerDefinition> candidates) {
+        if (project.isDisposed() || project.isDefault() || !notifiedAmbiguous.add(storedId)) {
+            return;
+        }
+        String name = StringUtils.isNotBlank(settings.getServerName()) ? settings.getServerName() : storedId;
+        LOGGER.warn("The settings of the project '{}' for the language server '{}' ({}), which another IDE stored, "
+                        + "match several language servers, and apply to none of them: {}",
+                project.getName(), name, storedId, candidates.stream().map(LanguageServerDefinition::getId).toList());
+        String names = candidates.stream()
+                .map(candidate -> LanguageServerBundle.message("language.server.project.settings.ambiguous.candidate",
+                        StringUtil.escapeXmlEntities(candidate.getDisplayName())))
+                .collect(NlsMessages.joiningAnd());
+        var notification = new Notification(ServerMessageHandler.LSP_WINDOW_SHOW_MESSAGE_GROUP_ID,
+                LanguageServerBundle.message("language.server.project.settings.ambiguous.title", name),
+                LanguageServerBundle.message("language.server.project.settings.ambiguous.notification",
+                        StringUtil.escapeXmlEntities(name), names),
+                NotificationType.WARNING);
+        for (var candidate : candidates) {
+            notification.addAction(NotificationAction.createSimpleExpiring(
+                    LanguageServerBundle.message("language.server.project.settings.ambiguous.choose",
+                            candidate.getDisplayName()),
+                    () -> choose(storedId, candidate)));
+        }
+        Notifications.Bus.notify(notification, project);
+    }
+
+    /**
+     * Makes the settings stored with the given id apply to the given language server in this IDE, which the workspace
+     * of the project keeps, and tells it, as after Apply.
+     *
+     * @param storedId the id which the settings are stored with.
+     * @param server   the language server which the user chose.
+     */
+    void choose(@NotNull String storedId, @NotNull LanguageServerDefinition server) {
+        if (project.isDisposed()) {
+            return;
+        }
+        ServerReferenceChoices.getInstance(project).choose(Kind.LANGUAGE_SERVER, storedId, server.getId());
+        fireConfigurationChanged(server.getId());
+    }
+
+    private void fireConfigurationChanged(@NotNull String languageServerId) {
+        var settings = getLanguageServerSettings(languageServerId);
+        handleChanged(new LanguageServerSettingsListener.LanguageServerSettingsChangedEvent(languageServerId,
+                settings != null ? settings : new LanguageServerDefinitionSettings(),
+                true, false, false, false, false, false, false, false, false, false));
+    }
+
+    /**
+     * Returns true if the given settings, which may be missing, store the same template and the same name, which
+     * decide the language server of this IDE that they apply to when they are stored with another id.
+     */
+    private static boolean isSameServer(@Nullable LanguageServerDefinitionSettings before,
+                                        @Nullable LanguageServerDefinitionSettings after) {
+        return isEquals(before != null ? before.getServerTemplateId() : null,
+                after != null ? after.getServerTemplateId() : null)
+                && isEquals(before != null ? before.getServerName() : null, after != null ? after.getServerName() : null);
+    }
+
+    private static @NotNull Map<String, String> getConfigurationContents(@Nullable MyState state) {
+        Map<String, String> contents = new HashMap<>();
+        if (state != null) {
+            state.myState.forEach((id, settings) -> contents.put(id, settings.getConfigurationContent()));
+        }
+        return contents;
+    }
+
+    /**
+     * Writes back the paths which the storage of the project expands its macros into: the directory of the project
+     * as {@code $PROJECT_DIR$}, and the user's home as {@code $USER_HOME$}, as the storage writes them, and only as
+     * whole names, so that {@code /x/app2} isn't taken for {@code /x/app}. The directories above the project and the
+     * user's own path variables stay as they are: another member of the team may have other ones.
+     */
+    @NotNull String collapsePathMacros(@NotNull String content) {
+        var macros = PathMacroManager.getInstance(project);
+        String collapsed = content;
+        // The longest path first, as the project in the user's home
+        var paths = Stream.of(PROJECT_DIR_MACRO, USER_HOME_MACRO)
+                .map(macro -> Map.entry(macro, macros.expandPath(macro)))
+                // An unknown macro stays as it is, and a root, which every path starts with, isn't written back
+                .filter(path -> !path.getValue().equals(path.getKey()) && !path.getValue().isEmpty()
+                        && !path.getValue().endsWith("/"))
+                .sorted(Comparator.comparingInt((Map.Entry<String, String> path) -> path.getValue().length()).reversed())
+                .toList();
+        for (var path : paths) {
+            collapsed = Pattern.compile("(?<!" + NAME_CHARACTER + ")" + Pattern.quote(path.getValue())
+                            + "(?!" + NAME_CHARACTER + ")")
+                    .matcher(collapsed)
+                    .replaceAll(Matcher.quoteReplacement(path.getKey()));
+        }
+        return collapsed;
+    }
+
+    /**
+     * Returns the configuration of the given language server for this project, which is merged over its configuration
+     * for all projects. A configuration without a JSON value, as one with comments only, is none. One which isn't
+     * valid JSON, or whose value isn't a JSON object, as a hand edit of the shared file can leave it, is left out:
+     * it is logged, and told once in a notification.
+     *
+     * @param languageServerId    the language server id.
+     * @param project             the project whose macros are resolved, or null for the default project.
+     * @param expandConfiguration true to expand the dotted keys into nested objects, as the Expand check box of the
+     *                            configuration of all projects says.
+     * @return the configuration of this project, a new JSON object which the caller owns, or null if it has none, or
+     * if it is left out.
+     */
+    @Override
+    public @Nullable JsonElement getLanguageServerConfiguration(@NotNull String languageServerId,
+                                                                @Nullable Project project,
+                                                                boolean expandConfiguration) {
+        JsonElement configuration = super.getLanguageServerConfiguration(languageServerId, project, expandConfiguration);
+        if (configuration instanceof JsonObject) {
+            notifiedLeftOut.remove(languageServerId);
+            return configuration;
+        }
+        var settings = getLanguageServerSettings(languageServerId);
+        String content = settings != null ? settings.getConfigurationContent() : null;
+        if (configuration != null && isNotAJsonObject(content)) {
+            configurationLeftOut(languageServerId, Objects.requireNonNull(content), "it is not a JSON object", null);
+        } else if (configuration != null || StringUtils.isBlank(content)) {
+            // None, as an empty configuration or one with comments only, which reads as a JSON null
+            notifiedLeftOut.remove(languageServerId);
+        }
+        return null;
+    }
+
+    @Override
+    protected void configurationLeftOut(@NotNull String languageServerId,
+                                        @NotNull String content,
+                                        @NotNull String reason,
+                                        @Nullable Throwable cause) {
+        super.configurationLeftOut(languageServerId, content, reason, cause);
+        if (project.isDisposed() || project.isDefault() || !notifiedLeftOut.add(languageServerId)) {
+            return;
+        }
+        var definition = LanguageServersRegistry.getInstance().getServerDefinition(languageServerId);
+        String name = definition != null ? definition.getDisplayName() : languageServerId;
+        String message = cause != null
+                ? LanguageServerBundle.message("language.server.project.configuration.invalid.notification", name, reason)
+                : LanguageServerBundle.message("language.server.project.configuration.not.object.notification", name);
+        var notification = new Notification(ServerMessageHandler.LSP_WINDOW_SHOW_MESSAGE_GROUP_ID, name, message,
+                NotificationType.WARNING);
+        notification.addAction(NotificationAction.createSimpleExpiring(
+                LanguageServerBundle.message("language.server.project.configuration.notification.open"),
+                () -> ShowSettingsUtil.getInstance().showSettingsDialog(project, LanguageServerListConfigurable.class,
+                        configurable -> configurable.setDisplayNodeName(name))));
+        Notifications.Bus.notify(notification, project);
+    }
+
+    @Override
+    protected @NotNull String getScope() {
+        return "the project '" + project.getName() + "'";
+    }
+
+    /**
+     * Returns true if the given configuration of a project has a JSON value: content which is empty, or which has
+     * comments only, has none, and is no configuration.
+     *
+     * @param content the configuration of a project, or null if it has none.
+     * @return true if the configuration has a JSON value, or doesn't start as JSON, and false if it has no value.
+     */
+    @ApiStatus.Internal
+    public static boolean hasJsonValue(@Nullable String content) {
+        return firstToken(content) != JsonToken.END_DOCUMENT;
+    }
+
+    /**
+     * Returns true if the given configuration of a project has a JSON value which isn't an object, as {@code null},
+     * an array, a number, or a bare word, which lenient JSON takes as a string: it can't be merged key by key over the
+     * configuration of all projects.
+     *
+     * @param content the configuration of a project, or null if it has none.
+     * @return true if the value of the configuration isn't a JSON object, and false if it is one, if the
+     * configuration has no value, or if it doesn't start as JSON.
+     */
+    @ApiStatus.Internal
+    public static boolean isNotAJsonObject(@Nullable String content) {
+        JsonToken token = firstToken(content);
+        return token != null && token != JsonToken.END_DOCUMENT && token != JsonToken.BEGIN_OBJECT;
+    }
+
+    /**
+     * Returns the first token of the given content, read as LSP4IJ reads a configuration, leniently, with its comments.
+     *
+     * @return the first token, {@link JsonToken#END_DOCUMENT} if the content has no JSON value, or null if it doesn't
+     * start as JSON.
+     */
+    private static @Nullable JsonToken firstToken(@Nullable String content) {
+        if (content == null || content.isBlank()) {
+            return JsonToken.END_DOCUMENT;
+        }
+        try (var reader = new JsonReader(new StringReader(content))) {
+            reader.setStrictness(Strictness.LENIENT);
+            return reader.peek();
+        } catch (EOFException e) {
+            // No value, as with comments only, which the lenient parser reads as a JSON null
+            return JsonToken.END_DOCUMENT;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+}

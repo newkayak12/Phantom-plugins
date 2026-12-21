@@ -1,0 +1,54 @@
+{
+  "id": "svelte-language-server",
+  "name": "Svelte Language Server",
+  "executeOnStartServer": false,
+  "properties": {
+    "workingDir" : "$USER_HOME$/.lsp4ij/lsp/svelte-language-server/node_modules"
+  },
+  "check": {
+    "exec": {
+      "name": "Trying current command",
+      "command": "${server.command}",
+      "timeout": 2000,
+      "onSuccess": {
+        "initialize": {
+          "name": "Check that svelteserver starts"
+        }
+      }
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install Svelte Language Server",
+      "workingDir": "${workingDir}",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "npm.cmd install svelte-language-server --force",
+        "default": "npm install svelte-language-server --force"
+      },
+      "onSuccess": {
+        "configureServer": {
+          "name": "Configure Svelte Language Server command",
+          "command": {
+            "windows": "\"${workingDir}/.bin/svelteserver.cmd\" --stdio",
+            "default": "\"${workingDir}/.bin/svelteserver\" --stdio"
+          },
+          "update": true
+        }
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Node.js runs where svelte-language-server starts",
+      "runtime": "Node.js",
+      "url": "https://nodejs.org/",
+      "program": ["node", "nodejs"],
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "node",
+        "asdf": "nodejs"
+      }
+    }
+  }
+}

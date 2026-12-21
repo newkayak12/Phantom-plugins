@@ -1,0 +1,51 @@
+{
+  "id": "vscode-eslint-language-server",
+  "name": "ESLint Language Server",
+  "executeOnStartServer": false,
+  "properties": {
+    "workingDir" : "$USER_HOME$/.lsp4ij/lsp/vscode-langservers-extracted/node_modules"
+  },
+  "check": {
+    "exec": {
+      "name": "Trying current command",
+      "command": "${server.command}",
+      "timeout": 2000,
+      "onSuccess": {
+        "initialize": {
+          "name": "Check that the ESLint language server starts"
+        }
+      }
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install ESLint Language Server",
+      "workingDir": "${workingDir}",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "npm.cmd install vscode-langservers-extracted --force",
+        "default": "npm install vscode-langservers-extracted --force"
+      },
+      "onSuccess": {
+        "configureServer": {
+          "name": "Configure ESlint Language Server command",
+          "command": "node \"${workingDir}/vscode-langservers-extracted/lib/eslint-language-server/eslintServer.js\" --stdio",
+          "update": true
+        }
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Node.js runs where vscode-eslint-language-server starts",
+      "runtime": "Node.js",
+      "url": "https://nodejs.org/",
+      "program": ["node", "nodejs"],
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "node",
+        "asdf": "nodejs"
+      }
+    }
+  }
+}

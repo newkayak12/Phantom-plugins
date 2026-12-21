@@ -1,0 +1,34 @@
+{
+  "id": "ruby-rdbg",
+  "name": "Ruby Debug",
+  "scope": "global",
+  "executeOnStartServer": false,
+  "check": {
+    "exec": {
+      "name": "Check if Ruby Debug is installed",
+      "command": "rdbg --version",
+      "ignoreStderr": true,
+      "timeout": 10000
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install Ruby Debug",
+      "ignoreStderr": true,
+      "command": "gem install debug"
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Ruby runs where ruby-rdbg starts",
+      "runtime": "Ruby",
+      "url": "https://www.ruby-lang.org/en/downloads/",
+      "program": "ruby",
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "ruby",
+        "asdf": "ruby"
+      }
+    }
+  }
+}

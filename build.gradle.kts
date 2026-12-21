@@ -14,7 +14,7 @@ spotless {
     target("*/src/**/*.kt")
     // gradle-core and gradle-java are forks of IntelliJ's Gradle plugins, copied whole; their code keeps IntelliJ's form, as
     // does the IntelliJ welcome screen copied into workspaces (package com.intellij)
-    targetExclude("**/build/**", "*/testData/**", "gradle-core/**", "gradle-java/**", "workspaces/src/*/kotlin/com/intellij/**")
+    targetExclude("**/build/**", "*/testData/**", "gradle-core/**", "gradle-java/**", "workspaces/src/*/kotlin/com/intellij/**", "lsp4ij/src/**", "lsp4ij/notebook/**")
     ktlint("1.8.0")
   }
   kotlinGradle {

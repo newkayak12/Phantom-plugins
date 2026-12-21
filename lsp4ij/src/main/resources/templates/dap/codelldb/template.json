@@ -1,0 +1,34 @@
+{
+  "id": "codelldb",
+  "name": "CodeLLDB",
+  "launch": {
+    "windows": "\"$USER_HOME$/.lsp4ij/dap/codelldb/extension/adapter/codelldb.exe\"",
+    "default": "\"$USER_HOME$/.lsp4ij/dap/codelldb/extension/adapter/codelldb\""
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "Rust",
+        "patterns": [
+          "*.rs"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "name": "ra_syntax_tree",
+        "patterns": [
+          "*.rast"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "name": "Zig",
+        "patterns": [
+          "*.zig"
+        ]
+      }
+    }
+  ]
+}

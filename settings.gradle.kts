@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 
 // One folder per plugin; each is listed in .phantom/marketplace.json
 include("db")
+include("lsp4ij")
 include("spring")
 include("spring-boot")
 include("spring-security")

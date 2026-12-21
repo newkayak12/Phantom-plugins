@@ -1,0 +1,9 @@
+Phantom Language Server Client (lsp4ij/)
+
+Based on LSP4IJ (https://github.com/redhat-developer/lsp4ij), version 0.31.0,
+Copyright (c) Red Hat, Inc. and others, licensed under the Eclipse Public License 2.0 (LICENSE in this folder).
+Modified by Phantom contributors, 2026; the changes are in the Git history of
+https://github.com/newkayak12/Phantom-plugins and marked "phantom-idea:".
+The source code of this plugin, as distributed, is available in that repository under the same license.
+
+Bundled libraries: Eclipse LSP4J and LSP4J Debug (EPL-2.0 or EDL-1.0), flexmark-java (BSD-2-Clause).

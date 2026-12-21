@@ -1,0 +1,38 @@
+{
+  "id": "python-debugpy",
+  "name": "debugpy",
+  "scope": "global",
+  "check": {
+    "exec": {
+      "name": "Check if debugpy is installed",
+      "command": {
+        "windows": "python -m debugpy --version",
+        "default": "python3 -m debugpy --version"
+      },
+      "ignoreStderr": true,
+      "timeout": 10000
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install 'debugpy'",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "python -m pip install debugpy",
+        "default": "python3 -m pip install debugpy"
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Python runs where python-debugpy starts",
+      "runtime": "Python",
+      "url": "https://www.python.org/downloads/",
+      "command": "\"${server.command.program}\" --version",
+      "versionManagers": {
+        "mise": "python",
+        "asdf": "python"
+      }
+    }
+  }
+}

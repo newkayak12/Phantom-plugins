@@ -113,5 +113,7 @@ test('skips symlinks and preserves filenames as command arguments', t => {
   assert.equal(check(repo.cwd, repo.base).checked, 0);
   assert.deepEqual(syntaxCommand('file; echo unsafe.sh'), ['bash', ['-n', '--', 'file; echo unsafe.sh']]);
   assert.equal(syntaxCommand('Source.kt'), null);
+  assert.equal(syntaxCommand('db/src/test/resources/broken.json'), null);
+  assert.equal(syntaxCommand('db/testData/broken.json'), null);
   assert.deepEqual(syntaxCommand('bench.sh', '#!/bin/zsh\n'), ['zsh', ['-n', '--', 'bench.sh']]);
 });

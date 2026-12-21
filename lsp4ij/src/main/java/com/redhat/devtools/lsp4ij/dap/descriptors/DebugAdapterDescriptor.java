@@ -1,0 +1,470 @@
+/*******************************************************************************
+ * Copyright (c) 2025 Red Hat, Inc.
+ * Distributed under license by Red Hat, Inc. All rights reserved.
+ * This program is made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution,
+ * and is available at http://www.eclipse.org/legal/epl-v20.html
+ *
+ * Contributors:
+ * Red Hat, Inc. - initial API and implementation
+ ******************************************************************************/
+package com.redhat.devtools.lsp4ij.dap.descriptors;
+
+import com.intellij.execution.ExecutionException;
+import com.intellij.execution.configurations.GeneralCommandLine;
+import com.intellij.execution.configurations.RunConfigurationOptions;
+import com.intellij.execution.process.NopProcessHandler;
+import com.intellij.execution.process.OSProcessHandler;
+import com.intellij.execution.process.ProcessHandler;
+import com.intellij.execution.runners.ExecutionEnvironment;
+import com.intellij.openapi.fileTypes.FileType;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Key;
+import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.util.net.NetUtils;
+import com.intellij.xdebugger.XDebugSession;
+import com.intellij.xdebugger.XSourcePosition;
+import com.intellij.xdebugger.breakpoints.XBreakpoint;
+import com.intellij.xdebugger.breakpoints.XLineBreakpoint;
+import com.intellij.xdebugger.evaluation.XDebuggerEditorsProvider;
+import com.redhat.devtools.lsp4ij.dap.DAPAdapterProcessHandler;
+import com.redhat.devtools.lsp4ij.dap.DAPDebugProcess;
+import com.redhat.devtools.lsp4ij.dap.DAPDebuggerEditorsProvider;
+import com.redhat.devtools.lsp4ij.dap.DebugMode;
+import com.redhat.devtools.lsp4ij.dap.breakpoints.DAPBreakpointHandler;
+import com.redhat.devtools.lsp4ij.dap.breakpoints.DAPBreakpointHandlerBase;
+import com.redhat.devtools.lsp4ij.dap.breakpoints.DAPDataBreakpointHandler;
+import com.redhat.devtools.lsp4ij.dap.breakpoints.DAPFunctionBreakpointHandler;
+import com.redhat.devtools.lsp4ij.dap.client.DAPClient;
+import com.redhat.devtools.lsp4ij.dap.client.LaunchUtils;
+import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationOptions;
+import com.redhat.devtools.lsp4ij.dap.configurations.DebuggableFile;
+import com.redhat.devtools.lsp4ij.dap.configurations.options.AttachConfigurable;
+import com.redhat.devtools.lsp4ij.dap.definitions.DebugAdapterServerDefinition;
+import com.redhat.devtools.lsp4ij.dap.disassembly.breakpoints.DisassemblyBreakpointHandler;
+import com.redhat.devtools.lsp4ij.dap.disassembly.breakpoints.DisassemblyBreakpointHandlerBase;
+import com.redhat.devtools.lsp4ij.dap.settings.UserDefinedDebugAdapterServerSettings;
+import com.redhat.devtools.lsp4ij.dap.settings.UserDefinedDebugAdapterServerSettings.FilterItemSettings;
+import com.redhat.devtools.lsp4ij.internal.IntelliJPlatformUtils;
+import com.redhat.devtools.lsp4ij.internal.StringUtils;
+import com.redhat.devtools.lsp4ij.settings.ServerTrace;
+import com.redhat.devtools.lsp4ij.dap.breakpoints.BreakpointPositions;
+import org.eclipse.lsp4j.debug.InitializeRequestArguments;
+import org.eclipse.lsp4j.debug.InitializeRequestArgumentsPathFormat;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
+
+import static com.redhat.devtools.lsp4ij.server.definition.launching.CommandUtils.createCommandLine;
+
+public abstract class DebugAdapterDescriptor implements DebuggableFile {
+
+    protected static final String $_PORT = "${port}";
+
+    protected static final @NotNull Key<Integer> SERVER_PORT = Key.create("dap.server.port");
+
+    protected final @NotNull RunConfigurationOptions options;
+    protected final @NotNull ExecutionEnvironment environment;
+    private final @Nullable DebugAdapterServerDefinition serverDefinition;
+    private @NotNull DebugAdapterVariableSupport variableSupport;
+
+    public DebugAdapterDescriptor(@NotNull RunConfigurationOptions options,
+                                  @NotNull ExecutionEnvironment environment,
+                                  @Nullable DebugAdapterServerDefinition serverDefinition) {
+        this.options = options;
+        this.environment = environment;
+        this.serverDefinition = serverDefinition;
+    }
+
+    public String getId() {
+        return serverDefinition != null ? serverDefinition.getId() : null;
+    }
+
+    // Start the Debug Adapter server.
+
+    /**
+     * Start the Debug Adapter server.
+     *
+     * @return the process of the Debug Adapter server.
+     * @throws ExecutionException
+     */
+    public abstract ProcessHandler startServer() throws ExecutionException;
+
+    /**
+     * Start the process of a debug session in the given debug mode. A launch starts the Debug Adapter server
+     * ({@link #startServer()}). An attach starts it too when the configuration asks for it
+     * ({@link #isServerStartedForAttach()}), for a Debug Adapter that attaches to the program itself. Otherwise an
+     * attach starts no process: the client connects to a Debug Adapter that already runs, at the address and port of
+     * {@link #getServerReadyConfig(DebugMode)}. A descriptor whose Debug Adapter is reached through its process, as one
+     * that carries the session over another connection is, overrides this to start that process for an attach too.
+     *
+     * @param debugMode the debug mode of the session.
+     * @return the process of the session.
+     * @throws ExecutionException
+     */
+    public ProcessHandler startServer(@NotNull DebugMode debugMode) throws ExecutionException {
+        return debugMode == DebugMode.ATTACH && !isServerStartedForAttach() ? new NopProcessHandler() : startServer();
+    }
+
+    /**
+     * Returns true if an attach starts the Debug Adapter server, as a launch does, and connects to it in the same way,
+     * before it sends the attach request: the configuration's "Start the debug adapter" setting
+     * ({@link AttachConfigurable#isAttachStartServer()}).
+     *
+     * @return true if an attach starts the Debug Adapter server.
+     */
+    public boolean isServerStartedForAttach() {
+        return options instanceof AttachConfigurable attachOptions && attachOptions.isAttachStartServer();
+    }
+
+    /**
+     * Start the Debug Adapter server with the given command line.
+     *
+     * @param commandLine the command line which starts the DAP server.
+     * @return the process of the Debug Adapter server.
+     * @throws ExecutionException
+     */
+    protected @NotNull OSProcessHandler startServer(@NotNull GeneralCommandLine commandLine) throws ExecutionException {
+        DAPAdapterProcessHandler processHandler = new DAPAdapterProcessHandler(commandLine);
+        DAPProcessTerminatedListener.attach(processHandler);
+        Integer port = commandLine.getUserData(SERVER_PORT);
+        if (port != null) {
+            processHandler.putUserData(SERVER_PORT, port);
+            // It talks DAP over a socket on that port, and doesn't read its stdin
+            processHandler.setSocketTransport();
+        }
+        return processHandler;
+    }
+
+    /**
+     * Creates the command line used to launch the DAP server process without a working directory.
+     *
+     * @param command the command string to execute.
+     * @return the initialized command line.
+     * @throws ExecutionException if the command string is blank.
+     */
+    protected @NotNull GeneralCommandLine createStartServerCommandLine(@Nullable String command) throws ExecutionException {
+        return createStartServerCommandLine(null, command, Collections.emptyMap(), false);
+    }
+
+    /**
+     * Creates the command line used to launch the DAP server process without a working directory.
+     *
+     * @param command the command string to execute.
+     * @param userEnvironmentVariables user-configured environment variables.
+     * @param includeSystemEnvironmentVariables whether system environment variables should be included.
+     * @return the initialized command line.
+     * @throws ExecutionException if the command string is blank.
+     * @deprecated use {@link #createStartServerCommandLine(String, String, Map, boolean)}, which takes the working
+     * directory too.
+     */
+    @Deprecated
+    protected @NotNull GeneralCommandLine createStartServerCommandLine(@Nullable String command,
+                                                                       @NotNull Map<String, String> userEnvironmentVariables,
+                                                                       boolean includeSystemEnvironmentVariables) throws ExecutionException {
+        return createStartServerCommandLine(null, command, userEnvironmentVariables, includeSystemEnvironmentVariables);
+    }
+
+    /**
+     * Creates the command line used to launch the DAP server process, validating the working
+     * directory, in whose environment the executable is looked up.
+     *
+     * @param workingDirectory the effective working directory, or null if none is configured.
+     * @param command the command string to execute.
+     * @param userEnvironmentVariables user-configured environment variables.
+     * @param includeSystemEnvironmentVariables whether system environment variables should be included.
+     * @return the initialized command line.
+     * @throws ExecutionException if the command string is blank.
+     */
+    protected @NotNull GeneralCommandLine createStartServerCommandLine(@Nullable String workingDirectory,
+                                                                       @Nullable String command,
+                                                                       @NotNull Map<String, String> userEnvironmentVariables,
+                                                                       boolean includeSystemEnvironmentVariables) throws ExecutionException {
+        if (StringUtils.isBlank(command)) {
+            throw new ExecutionException("DAP server command must be specified.");
+        }
+
+        Integer port = null;
+        int portIndex = command.indexOf($_PORT);
+        if (portIndex != -1) {
+            port = getAvailablePort();
+            command = command.replace($_PORT, String.valueOf(port));
+        }
+        command = fillCommandAfterPort(command);
+
+        // Validate the working directory before creating the command line.
+        String effectiveWorkingDirectory = null;
+        if (StringUtils.isNotBlank(workingDirectory)) {
+            File workingDir = new File(workingDirectory);
+            if (workingDir.isDirectory()) {
+                effectiveWorkingDirectory = workingDirectory;
+            }
+        }
+
+        // With the working directory, the executable is looked up in the environment that the process gets there
+        GeneralCommandLine commandLine = createCommandLine(command, effectiveWorkingDirectory,
+                userEnvironmentVariables, includeSystemEnvironmentVariables);
+
+        if (port != null) {
+            commandLine.putUserData(DebugAdapterDescriptor.SERVER_PORT, port);
+        }
+        return commandLine;
+    }
+
+    /**
+     * Returns the given command, whose {@code ${port}} is replaced already, with what goes in it last, so that a
+     * {@code ${port}} in that, as in the path of a file, stays as it is. The default descriptor puts the file of
+     * {@code ${file}} in it.
+     *
+     * @param command the command which starts the DAP server, with its {@code ${port}} replaced.
+     * @return the command, here as it is.
+     */
+    protected @NotNull String fillCommandAfterPort(@NotNull String command) {
+        return command;
+    }
+
+    private static int getAvailablePort() {
+        try {
+            return NetUtils.findAvailableSocketPort();
+        } catch (IOException e) {
+            return 1234;
+        }
+    }
+
+    @NotNull
+    public DAPClient createClient(@NotNull DAPDebugProcess debugProcess,
+                                  @NotNull Map<String, Object> dapParameters,
+                                  boolean isDebug,
+                                  @NotNull DebugMode debugMode,
+                                  @NotNull ServerTrace serverTrace,
+                                  @Nullable DAPClient parentClient) {
+        return new DAPClient(debugProcess, dapParameters, isDebug, debugMode, serverTrace, parentClient);
+    }
+
+
+    /**
+     * Returns the port used by the DAP server and null otherwise.
+     *
+     * @param processHandler the process which starts the DAP sever.
+     * @return the port used by the DAP server and null otherwise.
+     */
+    @Nullable
+    public static Integer getServerPort(ProcessHandler processHandler) {
+        return processHandler.getUserData(DebugAdapterDescriptor.SERVER_PORT);
+    }
+
+    public @NotNull InitializeRequestArguments createInitializeRequestArguments(@NotNull Map<String, Object> dapParameters) {
+        final var args = new InitializeRequestArguments();
+        args.setClientID("lsp4ij.debug");
+        args.setClientName(IntelliJPlatformUtils.getClientInfo().getName());
+        String adapterId = "adapterId";
+        if (dapParameters.get("type") instanceof String type) {
+            adapterId = type;
+        }
+        args.setAdapterID(adapterId);
+        args.setPathFormat(InitializeRequestArgumentsPathFormat.PATH);
+        args.setSupportsVariableType(true);
+        // A large variable's indexed children are asked for a page at a time (DAPVariableChildren)
+        args.setSupportsVariablePaging(true);
+        args.setLinesStartAt1(true);
+        args.setColumnsStartAt1(true);
+        args.setSupportsStartDebuggingRequest(true);
+        args.setSupportsRunInTerminalRequest(true);
+        // A variable or an evaluated expression may have a memory reference, which the Memory view opens, and the
+        // debug adapter may say which memory changed (#2112)
+        args.setSupportsMemoryReferences(true);
+        args.setSupportsMemoryEvent(true);
+        // The arguments of a runInTerminal request which says argsCanBeInterpretedByShell go to the shell of the
+        // terminal as they are, unquoted, so that it interprets them (RunInTerminalService.isArgsInterpretedByShell)
+        args.setSupportsArgsCanBeInterpretedByShell(true);
+        args.setSupportsInvalidatedEvent(true);
+        // The debug console decodes the ANSI escape sequences of the output (DAPOutputDecoder)
+        args.setSupportsANSIStyling(true);
+        // The progress events of the DAP server show as background tasks (DAPProgressManager)
+        args.setSupportsProgressReporting(true);
+        return args;
+    }
+
+    /**
+     * Returns the DAP variable support.
+     *
+     * @return the DAP variable support.
+     */
+    @NotNull
+    public final DebugAdapterVariableSupport getVariableSupport() {
+        if (variableSupport == null) {
+            initVariableSupport();
+        }
+        return variableSupport;
+    }
+
+    private synchronized void initVariableSupport() {
+        if (variableSupport != null) {
+            return;
+        }
+        setVariableSupport(new DebugAdapterVariableSupport());
+    }
+
+    /**
+     * Initialize the DAP variable support.
+     *
+     * @param variableSupport the DAP variable support.
+     * @return the server descriptor.
+     */
+    public final DebugAdapterDescriptor setVariableSupport(@NotNull DebugAdapterVariableSupport variableSupport) {
+        variableSupport.setServerDescriptor(this);
+        this.variableSupport = variableSupport;
+        return this;
+    }
+
+    @NotNull
+    public abstract Map<String, Object> getDapParameters();
+
+    /**
+     * Returns the debug mode (launch or attach).
+     *
+     * @return the debug mode (launch or attach).
+     */
+    @NotNull
+    public DebugMode getDebugMode() {
+        return DebugMode.LAUNCH;
+    }
+
+    @NotNull
+    public ServerTrace getServerTrace() {
+        if (options instanceof DAPRunConfigurationOptions dapOptions) {
+            var serverTrace = dapOptions.getServerTrace();
+            if (serverTrace != null) {
+                return serverTrace;
+            }
+        }
+        return ServerTrace.getDefaultValue();
+    }
+
+    /**
+     * Returns the strategy to use to know when DAP server is started and DAP client can connect to it.
+     *
+     * @return the strategy to use to know when DAP server is started and DAP client can connect to it.
+     */
+    @NotNull
+    public ServerReadyConfig getServerReadyConfig(@NotNull DebugMode debugMode) {
+        if (options instanceof AttachConfigurable dapOptions && !dapOptions.isAttachStartServer()) {
+            if (debugMode == DebugMode.ATTACH) {
+                // Those of a DAP run configuration, else those of its user-defined debug adapter
+                String attachAddress = options instanceof DAPRunConfigurationOptions runOptions
+                        ? runOptions.resolveAttachAddress()
+                        : dapOptions.getAttachAddress();
+                String attachPort = options instanceof DAPRunConfigurationOptions runOptions
+                        ? runOptions.resolveAttachPort()
+                        : dapOptions.getAttachPort();
+                String address = LaunchUtils.resolveAttachAddress(attachAddress, getDapParameters());
+                int port = LaunchUtils.resolveAttachPort(attachPort, getDapParameters());
+                return new ServerReadyConfig(address, port);
+            }
+        }
+        if (options instanceof DAPRunConfigurationOptions dapOptions) {
+            // As the run configuration waits, else as its debug adapter does: read once, as the settings of the debug
+            // adapter may change meanwhile
+            var wait = dapOptions.resolveDebugServerWait();
+            return switch (wait.strategy()) {
+                case TIMEOUT -> new ServerReadyConfig(wait.connectTimeout());
+                case TRACE -> new ServerReadyConfig(dapOptions.getNetworkAddressExtractor(wait.readyPattern()));
+                default -> new ServerReadyConfig(0);
+            };
+        }
+        return new ServerReadyConfig(500);
+    }
+
+    public abstract @Nullable FileType getFileType();
+
+    /**
+     * Returns the DAP server name.
+     *
+     * @return the DAP server name.
+     */
+    @Nullable
+    public String getServerName() {
+        return serverDefinition != null ? serverDefinition.getName() : null;
+    }
+
+    public @Nullable DebugAdapterServerDefinition getServerDefinition() {
+        return serverDefinition;
+    }
+
+    /**
+     * Returns the exception breakpoint filters which the debug sessions of this descriptor chose, with their
+     * conditions, which the Exception Breakpoints tab of a session shows and changes in place: those which the settings
+     * of the IDE keep under the id of this descriptor, or new ones, which they then keep there.
+     *
+     * @return the exception breakpoint filters of the debug sessions of this descriptor.
+     */
+    @ApiStatus.Internal
+    public @NotNull FilterItemSettings getExceptionFilterSettings() {
+        var settings = UserDefinedDebugAdapterServerSettings.getInstance();
+        String id = getId();
+        var filters = settings.getFilterSettings(id);
+        if (filters == null) {
+            filters = new FilterItemSettings();
+            settings.setFilterSettings(id, filters);
+        }
+        return filters;
+    }
+
+    @Override
+    public boolean isDebuggableFile(@NotNull VirtualFile file, @NotNull Project project) {
+        return serverDefinition != null && serverDefinition.isDebuggableFile(file, project);
+    }
+
+    /**
+     * Returns whether the given breakpoint is a line breakpoint on a file that is debuggable by this
+     * DAP server (see {@link #isDebuggableFile}). This is the shared predicate used both to accept a
+     * native line breakpoint (in the DAP breakpoint handler) and to decide whether to forward it
+     * during a DAP session (in {@code DAPForwardedLineBreakpointHandler}). It intentionally does not
+     * look at the breakpoint's type, so each caller keeps control of its own DAP-type handling.
+     */
+    public boolean isDebuggableLineBreakpoint(@NotNull XBreakpoint<?> breakpoint, @NotNull Project project) {
+        if (!(breakpoint instanceof XLineBreakpoint<?> lineBreakpoint)) {
+            return false;
+        }
+        XSourcePosition sourcePosition = BreakpointPositions.of(lineBreakpoint);
+        if (sourcePosition == null) {
+            return false;
+        }
+        return isDebuggableFile(sourcePosition.getFile(), project);
+    }
+
+    public @NotNull DAPBreakpointHandlerBase<?> createBreakpointHandler(@NotNull XDebugSession session, Project project) {
+        return new DAPBreakpointHandler(session, this, project);
+    }
+
+    public @NotNull DAPFunctionBreakpointHandler createFunctionBreakpointHandler(@NotNull XDebugSession session, Project project) {
+        return new DAPFunctionBreakpointHandler(session, this, project);
+    }
+
+    public @NotNull DAPDataBreakpointHandler createDataBreakpointHandler(@NotNull XDebugSession session, Project project) {
+        return new DAPDataBreakpointHandler(session, this, project);
+    }
+
+    public @NotNull DisassemblyBreakpointHandlerBase<?> createDisassemblyBreakpointHandler(@NotNull XDebugSession session, Project project) {
+        return new DisassemblyBreakpointHandler(session, this, project);
+    }
+
+    public @NotNull XDebuggerEditorsProvider createDebuggerEditorsProvider(@Nullable FileType fileType,
+                                                                           @NotNull DAPDebugProcess debugProcess) {
+        return new DAPDebuggerEditorsProvider(fileType, debugProcess);
+    }
+
+    /**
+     * Returns true if "Installer" tab must be shown and false otherwise.
+     *
+     * @return true if "Installer" tab must be shown and false otherwise.
+     */
+    public boolean isShowInstallerTab() {
+        return false;
+    }
+}

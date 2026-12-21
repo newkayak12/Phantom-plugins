@@ -1,0 +1,21 @@
+{
+  "id": "erlang-edb",
+  "name": "Erlang - edb",
+  "launch": {
+    "default": "edb dap"
+  },
+  "attach": {
+    "startServer": true
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "Erlang",
+        "patterns": [
+          "*.erl",
+          "*.hrl"
+        ]
+      }
+    }
+  ]
+}

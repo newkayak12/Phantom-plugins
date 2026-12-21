@@ -1,0 +1,54 @@
+{
+  "id": "eo-lsp-server",
+  "name": "LSP Server for EOLANG",
+  "executeOnStartServer": false,
+  "properties": {
+    "workingDir" : "$USER_HOME$/.lsp4ij/lsp/eo-lsp-server/node_modules"
+  },
+  "check": {
+    "exec": {
+      "name": "Trying current command",
+      "command": "${server.command}",
+      "timeout": 2000,
+      "onSuccess": {
+        "initialize": {
+          "name": "Check that eo-lsp-server starts"
+        }
+      }
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install LSP Server for EOLANG",
+      "workingDir": "${workingDir}",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "npm.cmd install eo-lsp-server --force",
+        "default": "npm install eo-lsp-server --force"
+      },
+      "onSuccess": {
+        "configureServer": {
+          "name": "Configure LSP Server for EOLANG command",
+          "command": {
+            "windows": "\"${workingDir}/.bin/eo-lsp-server.cmd\" --stdio",
+            "default": "\"${workingDir}/.bin/eo-lsp-server\" --stdio"
+          },
+          "update": true
+        }
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Node.js runs where eo-lsp-server starts",
+      "runtime": "Node.js",
+      "url": "https://nodejs.org/",
+      "program": ["node", "nodejs"],
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "node",
+        "asdf": "nodejs"
+      }
+    }
+  }
+}

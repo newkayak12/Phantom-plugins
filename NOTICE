@@ -33,6 +33,9 @@ Copyright (c) 2026 Lovecast Inc., under the MIT License (ai-integrations/LICENSE
 (https://github.com/xtermjs/xterm.js), Copyright (c) 2017-2019 The xterm.js authors and others, under the MIT
 License (its LICENSE next to it in remote-web/vendor/xterm); and QR Code generator (https://github.com/nayuki/QR-Code-generator),
 Copyright (c) Project Nayuki, under the MIT License.
+The Language Server Client plugin (lsp4ij/) is based on LSP4IJ (https://github.com/redhat-developer/lsp4ij),
+Copyright (c) Red Hat, Inc. and others, under the Eclipse Public License 2.0 (lsp4ij/LICENSE, lsp4ij/NOTICE); its source,
+with Phantom's changes, is in this repository.
 
 The Java Decompiler plugin (decompiler/) includes Fernflower, Copyright 2014-2025 JetBrains s.r.o. (decompiler/NOTICE.txt).
 The Groovy plugin (groovy/) ships the Groovy HotSwap agent, which contains ASM 3.x, Copyright (c) 2000-2007 INRIA,

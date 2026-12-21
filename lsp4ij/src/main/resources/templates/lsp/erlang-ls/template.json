@@ -1,0 +1,23 @@
+{
+  "id": "erlang-ls",
+  "name": "Erlang Language Server (erlang_ls, discontinued October 2024)",
+  "promotable": false,
+  "programArgs": {
+    "default": "escript \"$USER_HOME$/.lsp4ij/lsp/erlang-ls/erlang_ls\""
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "Erlang",
+        "patterns": [
+          "*.erl",
+          "*.hrl",
+          "*.src",
+          "*.escript",
+          "*.config"
+        ]
+      },
+      "languageId": "erlang"
+    }
+  ]
+}

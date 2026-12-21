@@ -1,0 +1,36 @@
+{
+  "id": "perl-dap",
+  "name": "Perl Debugging",
+  "launch": {
+    "windows": "\"$USER_HOME$/.lsp4ij/dap/perl-dap/perl-dap.exe\"",
+    "default": "\"$USER_HOME$/.lsp4ij/dap/perl-dap/perl-dap\""
+  },
+  "attach": {
+    "startServer": true
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "Perl",
+        "patterns": [
+          "*.pl",
+          "*.PL",
+          "*.cgi",
+          "*.fcgi",
+          "*.pm",
+          "*.xs",
+          "*.xsi",
+          "*.pod",
+          "*.t",
+          "*.psgi",
+          "*.mason",
+          "*.mas",
+          "*.tt",
+          "*.tt2",
+          "*.ep",
+          "*.i"
+        ]
+      }
+    }
+  ]
+}
