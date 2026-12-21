@@ -1,11 +1,14 @@
+<!-- Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins. -->
 <idea-plugin require-restart="true">
     <!-- LSP4IJ isn't loaded and unloaded in a running IDE: the IDE restarts to install or update it. Extensions which
          the platform keeps of the version it unloads, as a FileViewProviderFactory, call the services of the version
          it loads, which fails with a ClassCastException between the class loaders of the two versions (#2382). -->
-    <id>com.redhat.devtools.lsp4ij</id>
-    <name>LSP4IJ</name>
-    <version>1.0</version>
-    <vendor email="developers@redhat.com" url="https://github.com/redhat-developer/lsp4ij/issues">Red-Hat</vendor>
+    <!-- phantom-idea: Phantom's own id and vendor; com.redhat.devtools.lsp4ij stays as an alias, so plugins that depend on
+         LSP4IJ resolve to this one. Based on LSP4IJ 0.31.0 by Red Hat (EPL-2.0). -->
+    <id>dev.phantom.lsp4ij</id>
+    <name>Phantom Language Server Client</name>
+    <module value="com.redhat.devtools.lsp4ij"/>
+    <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
 
     <change-notes><![CDATA[
 
