@@ -20,5 +20,6 @@
                              instance="dev.phantom.android.AndroidSettingsConfigurable"/>
     <toolWindow id="Android" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowRun" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.android.AndroidToolWindowFactory"/>
+    <configurationType implementation="dev.phantom.android.AndroidRunConfigurationType"/>
   </extensions>
 </idea-plugin>
