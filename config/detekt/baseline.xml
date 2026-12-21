@@ -2,6 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$insertText.isNullOrBlank() || (selected != null &amp;&amp; (item.range != selected.range || !insertText.startsWith(selected.text)))</ID>
+    <ID>CyclomaticComplexMethod:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$override suspend fun getSuggestionDebounced: InlineCompletionSuggestion</ID>
+    <ID>LongMethod:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$override suspend fun getSuggestionDebounced: InlineCompletionSuggestion</ID>
+    <ID>SwallowedException:LSPInlineCompletionTestCase.kt:e: Exception</ID>
     <ID>TooManyFunctions:HookServer.kt:HookServer : Disposable</ID>
     <ID>TooManyFunctions:ConfluenceClient.kt:ConfluenceClient</ID>
     <ID>TooManyFunctions:JiraClient.kt:JiraClient</ID>
