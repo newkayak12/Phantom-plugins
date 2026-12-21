@@ -1,0 +1,24 @@
+<idea-plugin>
+  <id>dev.phantom.android</id>
+  <name>Support for Android</name>
+  <vendor>Phantom</vendor>
+  <category>Mobile</category>
+  <description><![CDATA[
+  Works with Android apps built with Gradle, using the Android SDK already on this machine: finds the SDK, lists
+  connected devices and emulators, starts and stops emulators and shows an app's logcat. The SDK tools run only when you
+  press a button; the plugin makes no network requests and collects nothing.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="com.intellij.modules.lang"/>
+  </dependencies>
+
+  <resource-bundle>messages.AndroidBundle</resource-bundle>
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationService serviceImplementation="dev.phantom.android.AndroidSettings"/>
+    <applicationConfigurable parentId="tools" id="dev.phantom.android" bundle="messages.AndroidBundle" key="settings.title"
+                             instance="dev.phantom.android.AndroidSettingsConfigurable"/>
+    <toolWindow id="Android" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowRun" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.android.AndroidToolWindowFactory"/>
+  </extensions>
+</idea-plugin>
