@@ -1,4 +1,5 @@
 // Copyright 2000-2025 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package com.intellij.platform.ide.nonModalWelcomeScreen.leftPanel
 
 import com.intellij.openapi.actionSystem.ActionGroup
@@ -11,12 +12,16 @@ import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.ui.popup.ListPopup
 import com.intellij.openapi.ui.popup.ListPopupStep
+import com.intellij.openapi.actionSystem.ActionButtonComponent
+import com.intellij.ui.ComponentUtil
 import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.popup.list.ListPopupImpl
 import com.intellij.util.ui.JBUI
 import java.awt.Component
 import java.awt.Dimension
 import java.awt.Point
+import java.awt.event.InputEvent
+import java.awt.event.MouseEvent
 import javax.swing.JComponent
 
 /**
@@ -31,9 +36,8 @@ internal class WelcomeScreenLeftTabActionNew : DumbAwareAction() {
   }
 
   override fun actionPerformed(e: AnActionEvent) {
-    // From com.intellij.platform.ide.nonModalWelcomeScreen.leftPanel.LeftPanelDisclosureButtonAction
-    val component = e.inputEvent?.component as? JComponent
-                           ?: e.presentation.getClientProperty(CustomComponentAction.COMPONENT_KEY)
+    // phantom-idea: anchored at the clicked button only; see popupAnchor
+    val component = popupAnchor(e.presentation.getClientProperty(CustomComponentAction.COMPONENT_KEY), e.inputEvent)
 
     val actionGroup = ActionManager.getInstance().getAction("NonModalWelcomeScreen.LeftTabActions.New") as ActionGroup
     val step = createStep(actionGroup, e.dataContext, component)
@@ -46,6 +50,18 @@ internal class WelcomeScreenLeftTabActionNew : DumbAwareAction() {
     else {
       popup.showInBestPositionFor(e.dataContext)
     }
+  }
+
+  // phantom-idea: upstream anchored the popup below e.inputEvent.component whatever it was. Invoked as NewElement (Cmd+N,
+  // File | New) that is the focused tree or editor, or a menu item that is already gone, so the popup opened at the bottom
+  // left of that component, far from the user's eye; clicked on the New… button, the event could come from a child of the
+  // ActionButton, so the popup lined up with that child instead of the button. Now the popup hangs under the button itself,
+  // and without a button it goes where the platform puts popups for the data context (showInBestPositionFor).
+  internal fun popupAnchor(toolbarButton: JComponent?, inputEvent: InputEvent?): JComponent? {
+    if (toolbarButton != null && toolbarButton.isShowing) return toolbarButton
+    val clicked = (inputEvent as? MouseEvent)?.component ?: return null
+    val button = ComponentUtil.getParentOfType(ActionButtonComponent::class.java, clicked) as? JComponent
+    return button?.takeIf { it.isShowing }
   }
 
   private fun createStep(actionGroup: ActionGroup, context: DataContext, widget: Component?): ListPopupStep<Any> {
