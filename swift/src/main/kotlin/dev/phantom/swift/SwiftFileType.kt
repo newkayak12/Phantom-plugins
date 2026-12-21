@@ -3,14 +3,14 @@ package dev.phantom.swift
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.fileTypes.LanguageFileType
-import com.intellij.openapi.fileTypes.PlainTextLanguage
+import dev.phantom.swift.lang.SwiftLanguage
 import javax.swing.Icon
 
 /**
- * .swift files as text: SourceKit-LSP gives them their highlighting (semantic tokens), completion and navigation through
- * LSP4IJ, which handles plain-text PSI. Phantom ships no Swift TextMate grammar.
+ * .swift files: the plugin's lexer colors them and matches braces and comments; SourceKit-LSP adds semantic tokens,
+ * completion and navigation through LSP4IJ. Phantom ships no Swift TextMate grammar.
  */
-class SwiftFileType private constructor() : LanguageFileType(PlainTextLanguage.INSTANCE, true) {
+class SwiftFileType private constructor() : LanguageFileType(SwiftLanguage) {
   override fun getName(): String = "Swift"
 
   override fun getDescription(): String = SwiftBundle.message("filetype.description")

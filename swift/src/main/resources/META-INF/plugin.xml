@@ -16,7 +16,12 @@
   <resource-bundle>messages.SwiftBundle</resource-bundle>
 
   <extensions defaultExtensionNs="com.intellij">
-    <fileType name="Swift" extensions="swift" implementationClass="dev.phantom.swift.SwiftFileType" fieldName="INSTANCE"/>
+    <fileType name="Swift" language="Swift" extensions="swift" implementationClass="dev.phantom.swift.SwiftFileType" fieldName="INSTANCE"/>
+    <lang.parserDefinition language="Swift" implementationClass="dev.phantom.swift.lang.SwiftParserDefinition"/>
+    <lang.syntaxHighlighterFactory language="Swift" implementationClass="dev.phantom.swift.lang.SwiftSyntaxHighlighterFactory"/>
+    <lang.commenter language="Swift" implementationClass="dev.phantom.swift.lang.SwiftCommenter"/>
+    <lang.braceMatcher language="Swift" implementationClass="dev.phantom.swift.lang.SwiftBraceMatcher"/>
+    <colorSettingsPage implementation="dev.phantom.swift.lang.SwiftColorSettingsPage"/>
     <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
                              key="settings.title"/>
