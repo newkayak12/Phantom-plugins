@@ -11,6 +11,7 @@
  * Contributors:
  *     Red Hat Inc. - initial API and implementation
  *******************************************************************************/
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package com.redhat.devtools.lsp4ij.internal;
 
 import com.intellij.ide.plugins.IdeaPluginDescriptor;
@@ -32,7 +33,8 @@ import java.lang.reflect.Method;
 public class PluginUtils {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PluginUtils.class);
-    private static final String LSP4IJ_PLUGIN_ID = "com.redhat.devtools.lsp4ij";
+    // phantom-idea: Phantom's plugin id; com.redhat.devtools.lsp4ij is only its alias, which the action manager does not know
+    private static final String LSP4IJ_PLUGIN_ID = "dev.phantom.lsp4ij";
 
     private PluginUtils() {
     }

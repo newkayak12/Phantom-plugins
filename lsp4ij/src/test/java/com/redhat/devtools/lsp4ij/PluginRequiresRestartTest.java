@@ -8,6 +8,7 @@
  * Contributors:
  * Red Hat, Inc. - initial API and implementation
  ******************************************************************************/
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package com.redhat.devtools.lsp4ij;
 
 import com.intellij.openapi.util.JDOMUtil;
@@ -42,7 +43,7 @@ public class PluginRequiresRestartTest {
         for (URL url : Collections.list(urls)) {
             try (InputStream in = url.openStream()) {
                 Element root = JDOMUtil.load(in);
-                if ("com.redhat.devtools.lsp4ij".equals(root.getChildTextTrim("id"))) {
+                if ("dev.phantom.lsp4ij".equals(root.getChildTextTrim("id"))) {
                     return root;
                 }
             }

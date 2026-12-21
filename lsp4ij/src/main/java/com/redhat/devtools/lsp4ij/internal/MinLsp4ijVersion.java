@@ -8,6 +8,7 @@
  * Contributors:
  * Red Hat, Inc. - initial API and implementation
  ******************************************************************************/
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package com.redhat.devtools.lsp4ij.internal;
 
 import com.google.gson.JsonElement;
@@ -42,6 +43,9 @@ public final class MinLsp4ijVersion {
      * The key of the minimum version of LSP4IJ in a {@code template.json} or an {@code installer.json}.
      */
     public static final String JSON_PROPERTY = "minLsp4ijVersion";
+
+    // phantom-idea: the LSP4IJ release this plugin is based on (see getRunningVersion)
+    private static final String BASE_LSP4IJ_VERSION = "0.31.0";
 
     // The numbers of a version, followed by any suffix, as -SNAPSHOT
     private static final Pattern VERSION = Pattern.compile("(\\d{1,9}(?:\\.\\d{1,9})*)(?:[^.\\d].*)?");
@@ -153,7 +157,9 @@ public final class MinLsp4ijVersion {
     @VisibleForTesting
     public static @Nullable String getRunningVersion() {
         try {
-            return PluginUtils.getPluginDescriptor().getVersion();
+            // phantom-idea: templates and installers name LSP4IJ versions; this build is LSP4IJ 0.31.0 under Phantom's own
+            // plugin version (0.1.0), which would hide every template that asks for 0.31.0.
+            return BASE_LSP4IJ_VERSION;
         } catch (RuntimeException e) {
             LOGGER.warn("The version of LSP4IJ is unknown", e);
             return null;

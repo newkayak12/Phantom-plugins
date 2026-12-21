@@ -5,6 +5,7 @@
  * Eclipse Public License v2.0 which accompanies this distribution,
  * and is available at https://www.eclipse.org/legal/epl-v20.html
  ******************************************************************************/
+// Modified by Phantom contributors, 2026; see the Git history of https://github.com/newkayak12/Phantom-plugins.
 package com.redhat.devtools.lsp4ij.features.references;
 
 import com.intellij.openapi.actionSystem.ex.ActionManagerEx;
@@ -34,7 +35,7 @@ public class LSPActionShortcutsTest extends BasePlatformTestCase {
         var keymap = KeymapManager.getInstance().getKeymap(KeymapManager.DEFAULT_IDEA_KEYMAP);
         assertNotNull(keymap);
         var lsp4ijActions = Set.of(ActionManagerEx.getInstanceEx()
-                .getPluginActions(PluginId.getId("com.redhat.devtools.lsp4ij")));
+                .getPluginActions(PluginId.getId("dev.phantom.lsp4ij")));
         assertTrue("LSP4IJ's actions: " + lsp4ijActions, lsp4ijActions.contains("LSP.GotoReference"));
         assertNotEmpty(Arrays.asList(keymap.getShortcuts("CallHierarchy")));
         List<String> conflicts = new ArrayList<>();
