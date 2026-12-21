@@ -4,7 +4,7 @@
 
 ## 0.7.15 (2026-12-21)
 
-- Orca에서 띄운 Claude와 Codex 에이전트(`orca agent launch` 등)가 도구 창 트리의 worktree 아래에 상태와 함께 나온다. 더블클릭하면 Orca에서 그 터미널을 보여 주고, 메뉴의 Orca로 프롬프트 보내기로 답할 수 있다. 전에는 Phantom이 띄운 세션만 보였다.
+- Orca에서 띄운 Claude와 Codex 에이전트(`orca agent launch` 등)가 도구 창 트리의 worktree 아래에 상태와 함께 나온다. 더블클릭하면 Orca에서 그 터미널을 보여 주고, 메뉴의 Orca로 프롬프트 보내기로 답할 수 있다. 전에는 Phantom이 띄운 세션만 보였다. (#384)
 
 ## 0.7.14 (2026-12-09)
 
