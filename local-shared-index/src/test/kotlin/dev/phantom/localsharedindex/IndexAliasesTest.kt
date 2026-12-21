@@ -5,6 +5,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -66,5 +67,32 @@ class IndexAliasesTest {
     assertNull(aliases.donorOf(101))
     assertTrue(aliases.aliasIfDonor(102, donor, ByteArray(20) { 9 }))
     assertEquals(1, aliases.donorOf(102))
+  }
+
+  // A heap dump held each key twice in one index (the forward map keeps the array it already had for an equal key, the
+  // reverse map took the new one) and once more per index of the same file.
+  @Test
+  fun `test a key replaced by a new donor is held once`() {
+    aliases.recordDonor(key, 1, 10, "F.java")
+    aliases.recordDonor(key.copyOf(), 2, 10, "F.java")
+    assertEquals(2, aliases.donorFor(key))
+    assertSame(key, aliases.donorToken(2))
+  }
+
+  @Test
+  fun `test the indexes of a file share its key`() {
+    val first = AliasRegistry.of("test.share.first")
+    val second = AliasRegistry.of("test.share.second")
+    try {
+      first.recordDonor(key, 1, 10, "F.java")
+      second.recordDonor(key.copyOf(), 1, 10, "F.java")
+      assertSame(key, second.donorToken(1))
+      second.recordDonor(ByteArray(20) { 9 }, 2, 10, "G.java")
+      assertEquals(2, second.donorFor(ByteArray(20) { 9 }))
+    }
+    finally {
+      AliasRegistry.clear("test.share.first")
+      AliasRegistry.clear("test.share.second")
+    }
   }
 }
