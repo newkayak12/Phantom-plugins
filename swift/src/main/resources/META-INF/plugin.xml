@@ -28,5 +28,6 @@
       <description><![CDATA[SourceKit-LSP of the installed Swift toolchain]]></description>
     </server>
     <fileTypeMapping fileType="Swift" serverId="dev.phantom.swift.sourcekit-lsp" languageId="swift"/>
+    <debugAdapterServer id="dev.phantom.swift.lldb-dap" name="Swift (lldb-dap)" factoryClass="dev.phantom.swift.debug.LldbDapDescriptorFactory"/>
   </extensions>
 </idea-plugin>
