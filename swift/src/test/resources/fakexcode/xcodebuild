@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stands in for xcodebuild: logs its arguments and leaves a built .app with an Info.plist under -derivedDataPath
+echo "xcodebuild $*" >> "$FAKE_XCODE_LOG"
+while [ "$1" != "-derivedDataPath" ]; do shift; done
+app="$2/Build/Products/Debug-iphonesimulator/My App.app"
+mkdir -p "$app"
+printf '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>dev.example.app</string></dict></plist>' > "$app/Info.plist"
