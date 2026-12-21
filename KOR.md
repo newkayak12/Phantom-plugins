@@ -114,6 +114,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for Mermaid | [mermaid](./mermaid/KOR.md) · [English](./mermaid/README.md) | Mermaid 편집과 미리보기 (업스트림 플러그인을 기반으로 Phantom id로 빌드) |
 | Phantom Local Shared Index | [local-shared-index](./local-shared-index/KOR.md) · [English](./local-shared-index/README.md) | 같은 프로젝트의 체크아웃 사이에서 이 컴퓨터의 인덱스 데이터를 재사용 (선택 설치), Phantom AI Integration 에이전트의 IDE 인덱스 도구에 답함 |
 | Phantom Language Server Client | [lsp4ij](./lsp4ij/KOR.md) · [English](./lsp4ij/README.md) | 언어 서버(LSP)·디버그 어댑터(DAP) 클라이언트, Red Hat LSP4IJ(EPL-2.0) 기반, Swift 플러그인의 바탕 |
+| Support for Swift | [swift](./swift/KOR.md) · [English](./swift/README.md) | SwiftPM·Xcode 프로젝트에서 SourceKit-LSP로 Swift 편집, SwiftPM build·run·test 실행 구성 |
 | Phantom Settings Repository | [sync](./sync/KOR.md) · [English](./sync/README.md) | 타사 계정 대신 내가 가진 git 저장소로 Backup and Sync (번들) |
 | Phantom Theme | [theme](./theme/KOR.md) · [English](./theme/README.md) | Phantom의 기본 모양인 Phantom Dark와 Phantom Light (번들) |
 

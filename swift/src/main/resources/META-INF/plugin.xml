@@ -1,0 +1,32 @@
+<idea-plugin>
+  <id>dev.phantom.swift</id>
+  <name>Support for Swift</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Languages</category>
+  <description><![CDATA[
+  Swift editing through SourceKit-LSP (completion, navigation, diagnostics, semantic highlighting) in projects with a
+  Package.swift, an .xcodeproj or an .xcworkspace, and SwiftPM run configurations for swift build, swift run and
+  swift test. Uses the toolchain already installed (Xcode or swift.org): sourcekit-lsp and swift are found with
+  xcrun, on the PATH, or in the toolchain directory set in Settings | Languages &amp; Frameworks | Swift.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.redhat.devtools.lsp4ij</depends>
+
+  <resource-bundle>messages.SwiftBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Swift" extensions="swift" implementationClass="dev.phantom.swift.SwiftFileType" fieldName="INSTANCE"/>
+    <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
+    <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
+                             key="settings.title"/>
+    <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+    <server id="dev.phantom.swift.sourcekit-lsp" name="SourceKit-LSP" factoryClass="dev.phantom.swift.SourceKitLspFactory">
+      <description><![CDATA[SourceKit-LSP of the installed Swift toolchain]]></description>
+    </server>
+    <fileTypeMapping fileType="Swift" serverId="dev.phantom.swift.sourcekit-lsp" languageId="swift"/>
+  </extensions>
+</idea-plugin>
