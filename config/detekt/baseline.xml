@@ -3229,5 +3229,11 @@
     <ID>VariableNaming:TextMateLexerTestCase.kt:TextMateLexerTestCase$private val TEST_DATA_BASE_DIR: String = "${java.io.File("").absolutePath}/testData/lexer" // Phantom-plugins: the plugin folder, not the IDE home</ID>
     <ID>VariableNaming:TransformationContextImpl.kt:TransformationContextImpl$// Modifiers should be processed with care in transformation context to avoid recursion issues. // This code re-creates erasures computation to properly handle modifier querying private val AST_TRANSFORMATION_AWARE_METHOD_PARAMETERS_ERASURE_EQUALITY: Hash.Strategy&lt;MethodSignature> = object : Hash.Strategy&lt;MethodSignature> { override fun equals(a: MethodSignature?, b: MethodSignature?): Boolean { if (a === b) return true return (a != null &amp;&amp; b != null &amp;&amp; a.parameterTypes.map { erase(it) } == b.parameterTypes.map { erase(it) }) } override fun hashCode(signature: MethodSignature?): Int { return signature?.name?.hashCode() ?: 0 } }</ID>
     <ID>VariableNaming:WelcomeScreenOpenFileNotificationProvider.kt:WelcomeScreenOpenFileNotificationProvider$private val PARENT_TRAVERSAL_LIMIT = 10</ID>
+    <ID>ComplexCondition:SwiftLexer.kt:SwiftLexer$e &lt; end &amp;&amp; buffer[e] != '}' &amp;&amp; buffer[e] != '"' &amp;&amp; buffer[e] != '\n'</ID>
+    <ID>ComplexCondition:SwiftLexer.kt:SwiftLexer$e &lt; end &amp;&amp; isOperator(buffer[e]) &amp;&amp; !(buffer[e] == '/' &amp;&amp; (at(e + 1) == '/' || at(e + 1) == '*'))</ID>
+    <ID>CyclomaticComplexMethod:SwiftLexer.kt:SwiftLexer$private fun lexCode</ID>
+    <ID>CyclomaticComplexMethod:SwiftLexer.kt:SwiftLexer$private fun lexString</ID>
+    <ID>CyclomaticComplexMethod:SwiftLexer.kt:SwiftLexer$private fun numberEnd: Int</ID>
+    <ID>TooManyFunctions:SwiftLexer.kt:SwiftLexer : LexerBase</ID>
   </CurrentIssues>
 </SmellBaseline>

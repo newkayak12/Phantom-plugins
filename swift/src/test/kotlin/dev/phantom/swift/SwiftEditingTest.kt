@@ -28,6 +28,14 @@ class SwiftEditingTest : BasePlatformTestCase() {
     assertTrue(SwiftProjects.isSwiftDirectory(dir))
   }
 
+  fun testPackagesInSubfoldersMakeASwiftProjectFolder() {
+    val dir = myFixture.tempDirFixture.findOrCreateDir("projects")
+    assertFalse(SwiftProjects.containsSwiftDirectory(dir))
+    myFixture.addFileToProject("projects/apps/alpha/Package.swift", "// swift-tools-version: 6.0")
+    assertTrue(SwiftProjects.containsSwiftDirectory(dir))
+    assertFalse(SwiftProjects.containsSwiftDirectory(dir, depth = 1))
+  }
+
   fun testToolchainDirectoryFromSettingsWins() {
     val dir = Files.createTempDirectory("toolchain")
     val tool = Files.createFile(dir.resolve("sourcekit-lsp")).toFile().apply { setExecutable(true) }
