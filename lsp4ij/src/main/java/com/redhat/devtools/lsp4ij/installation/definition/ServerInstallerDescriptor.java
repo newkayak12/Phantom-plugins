@@ -1,0 +1,207 @@
+/*******************************************************************************
+ * Copyright (c) 2025 Red Hat, Inc.
+ * Distributed under license by Red Hat, Inc. All rights reserved.
+ * This program is made available under the terms of the
+ * Eclipse Public License v2.0 which accompanies this distribution,
+ * and is available at http://www.eclipse.org/legal/epl-v20.html
+ *
+ * Contributors:
+ * Red Hat, Inc. - initial API and implementation
+ ******************************************************************************/
+package com.redhat.devtools.lsp4ij.installation.definition;
+
+import com.redhat.devtools.lsp4ij.internal.MinLsp4ijVersion;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Describes an installable server by declaring the installer tasks associated with it.
+ * <p>
+ * A server installer descriptor holds:
+ * <ul>
+ *     <li>a server installer {@code name},</li>
+ *     <li>an {@link InstallerTaskRegistry} containing all known task implementations,</li>
+ *     <li>an optional {@code check} task used to verify installation,</li>
+ *     <li>an optional {@code run} task used to perform the installation or launch process,</li>
+ *     <li>an optional {@code start} task, which runs before each start of the server, after its installation is
+ *     checked, in the directory where the server starts, as a check that the runtime which the server needs runs
+ *     there (#2502).</li>
+ * </ul>
+ * This class is used during server installation workflows to identify and execute the appropriate tasks.
+ */
+public class ServerInstallerDescriptor {
+
+    /**
+     * Where an installer installs its server, as the {@code scope} of its {@code installer.json} says (#1958).
+     */
+    public enum Scope {
+
+        /**
+         * The installer installs its server for LSP4IJ alone, as into {@code ~/.lsp4ij}: it runs without asking. This
+         * is the scope of an installer without {@code scope}, or with {@code "scope": "lsp4ij"}.
+         */
+        LSP4IJ,
+
+        /**
+         * The installer installs its server into the user's environment outside LSP4IJ, as {@code go install},
+         * {@code gem install} or {@code pip install} do: LSP4IJ asks the user before it runs it by itself. This is the
+         * scope of an installer with {@code "scope": "global"}, or with a scope that LSP4IJ doesn't know, which it
+         * treats as the one which asks.
+         */
+        GLOBAL;
+
+        /**
+         * Returns the scope which the given value of the {@code scope} of an {@code installer.json} says.
+         *
+         * @param scope the value of {@code scope}, or null when the installer has none.
+         * @return {@link #LSP4IJ} for no value or {@code "lsp4ij"}, and {@link #GLOBAL} otherwise.
+         */
+        public static @NotNull Scope of(@Nullable String scope) {
+            return scope == null || "lsp4ij".equalsIgnoreCase(scope.trim()) ? LSP4IJ : GLOBAL;
+        }
+    }
+
+    private final @NotNull String name;
+    private final boolean executeOnStartServer;
+    private final @NotNull InstallerTaskRegistry installerTaskRegistry;
+    private final @NotNull Map<String, Object> properties;
+    private @Nullable InstallerTask check;
+    private @Nullable InstallerTask run;
+    private @Nullable InstallerTask start;
+    private @Nullable String minLsp4ijVersion;
+    private @NotNull Scope scope = Scope.LSP4IJ;
+    // Whether the start of a server reported that this installer needs a newer LSP4IJ
+    private final AtomicBoolean newerLsp4ijReported = new AtomicBoolean();
+    // Whether a task of the installer names a type which no factory of installer tasks knew when it was loaded
+    private volatile boolean unresolvedTask;
+
+    public ServerInstallerDescriptor(@NotNull String name,
+                                     boolean executeOnStartServer,
+                                     @NotNull InstallerTaskRegistry installerTaskRegistry) {
+        this.name = name;
+        this.executeOnStartServer = executeOnStartServer;
+        this.properties = new HashMap<>();
+        this.installerTaskRegistry = installerTaskRegistry;
+    }
+
+    public @NotNull String getName() {
+        return name;
+    }
+
+    public boolean isExecuteOnStartServer() {
+        return executeOnStartServer;
+    }
+
+    public @Nullable InstallerTask getCheck() {
+        return check;
+    }
+
+    public @Nullable InstallerTask getRun() {
+        return run;
+    }
+
+    public void setCheck(@Nullable InstallerTask check) {
+        this.check = check;
+    }
+
+    public void setRun(@Nullable InstallerTask run) {
+        this.run = run;
+    }
+
+    /**
+     * Returns the {@code start} task of the installer, which runs before each start of the server, as each debug
+     * session or each start of a language server, in the directory where the server starts, or null if it has none
+     * (#2502). It runs once the installation is checked, and the server doesn't start if it fails.
+     *
+     * @return the {@code start} task, or null.
+     */
+    public @Nullable InstallerTask getStart() {
+        return start;
+    }
+
+    public void setStart(@Nullable InstallerTask start) {
+        this.start = start;
+    }
+
+    public void addProperty(@NotNull String key, @Nullable Object value) {
+        properties.put(key, value);
+    }
+
+    public @NotNull Map<String, Object> getProperties() {
+        return properties;
+    }
+
+    public @NotNull InstallerTaskRegistry getStepActionRegistry() {
+        return installerTaskRegistry;
+    }
+
+    /**
+     * Returns the minimum version of LSP4IJ that the {@code installer.json} says, {@code minLsp4ijVersion}, or null
+     * when it says none (#2090).
+     *
+     * @return the minimum version of LSP4IJ of the installer, or null.
+     */
+    public @Nullable String getMinLsp4ijVersion() {
+        return minLsp4ijVersion;
+    }
+
+    public void setMinLsp4ijVersion(@Nullable String minLsp4ijVersion) {
+        this.minLsp4ijVersion = minLsp4ijVersion;
+    }
+
+    /**
+     * Returns where the installer installs its server, as the {@code scope} of the {@code installer.json} says:
+     * {@link Scope#GLOBAL} when it installs into the user's environment outside LSP4IJ, so that LSP4IJ asks the user
+     * before it runs it by itself (#1958), and {@link Scope#LSP4IJ} otherwise.
+     *
+     * @return where the installer installs its server.
+     */
+    public @NotNull Scope getScope() {
+        return scope;
+    }
+
+    /**
+     * Sets where the installer installs its server.
+     *
+     * @param scope where the installer installs its server.
+     */
+    public void setScope(@NotNull Scope scope) {
+        this.scope = scope;
+    }
+
+    /**
+     * Returns the message which refuses the installer when the running LSP4IJ is older than the minimum version that it
+     * says, as it would misread what it doesn't know, or null otherwise, as for an installer without a minimum (#2090).
+     *
+     * @return the message which refuses the installer, or null.
+     */
+    public @Nullable String checkMinLsp4ijVersion() {
+        return MinLsp4ijVersion.check(minLsp4ijVersion, "The installer \"" + name + "\"");
+    }
+
+    /**
+     * Returns true the first time only, so that the start of a server reports once that its installer needs a newer
+     * LSP4IJ.
+     */
+    boolean markNewerLsp4ijReported() {
+        return newerLsp4ijReported.compareAndSet(false, true);
+    }
+
+    /**
+     * Returns whether a task of the installer names a type which no factory of installer tasks knew when the installer was
+     * loaded, as one that a plugin which isn't loaded yet brings: the installer lacks that task.
+     */
+    @ApiStatus.Internal
+    public boolean hasUnresolvedTask() {
+        return unresolvedTask;
+    }
+
+    void markUnresolvedTask() {
+        unresolvedTask = true;
+    }
+}

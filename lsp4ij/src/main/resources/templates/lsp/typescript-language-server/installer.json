@@ -1,0 +1,54 @@
+{
+  "id": "typescript-language-server",
+  "name": "TypeScript Language Server",
+  "executeOnStartServer": false,
+  "properties": {
+    "workingDir" : "$USER_HOME$/.lsp4ij/lsp/typescript-language-server/node_modules"
+  },
+  "check": {
+    "exec": {
+      "name": "Trying current command",
+      "command": "${server.command}",
+      "timeout": 2000,
+      "onSuccess": {
+        "initialize": {
+          "name": "Check that typescript-language-server starts"
+        }
+      }
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install TypeScript Language Server",
+      "workingDir": "${workingDir}",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "npm.cmd install typescript-language-server typescript@6 --force",
+        "default": "npm install typescript-language-server typescript@6 --force"
+      },
+      "onSuccess": {
+        "configureServer": {
+          "name": "Configure TypeScript Language Server command",
+          "command": {
+            "windows": "\"${workingDir}/.bin/typescript-language-server.cmd\" --stdio",
+            "default": "\"${workingDir}/.bin/typescript-language-server\" --stdio"
+          },
+          "update": true
+        }
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Node.js runs where typescript-language-server starts",
+      "runtime": "Node.js",
+      "url": "https://nodejs.org/",
+      "program": ["node", "nodejs"],
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "node",
+        "asdf": "nodejs"
+      }
+    }
+  }
+}

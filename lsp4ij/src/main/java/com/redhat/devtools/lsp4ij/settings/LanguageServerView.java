@@ -1,0 +1,1408 @@
+/*******************************************************************************
+ * Copyright (c) 2023 Red Hat Inc. and others.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v. 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0, or the Apache License, Version 2.0
+ * which is available at https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR Apache-2.0
+ *
+ * Contributors:
+ *     Red Hat Inc. - initial API and implementation
+ *******************************************************************************/
+package com.redhat.devtools.lsp4ij.settings;
+
+import com.intellij.diff.requests.SimpleDiffRequest;
+import com.intellij.execution.configuration.EnvironmentVariablesData;
+import com.intellij.lang.Language;
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.fileTypes.FileNameMatcher;
+import com.intellij.openapi.fileTypes.FileType;
+import com.intellij.openapi.options.ConfigurationException;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.project.ProjectManager;
+import com.intellij.openapi.ui.ComponentValidator;
+import com.intellij.openapi.ui.ValidationInfo;
+import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.text.HtmlBuilder;
+import com.intellij.openapi.util.text.HtmlChunk;
+import com.intellij.ui.components.ActionLink;
+import com.intellij.ui.components.JBCheckBox;
+import com.intellij.ui.components.JBLabel;
+import com.intellij.util.ui.FormBuilder;
+import com.intellij.util.ui.JBUI;
+import com.redhat.devtools.lsp4ij.internal.UiTexts;
+import com.redhat.devtools.lsp4ij.settings.ui.DescriptionPanel;
+import com.redhat.devtools.lsp4ij.LanguageServerBundle;
+import com.redhat.devtools.lsp4ij.LanguageServerManager;
+import com.redhat.devtools.lsp4ij.LanguageServersRegistry;
+import com.redhat.devtools.lsp4ij.internal.StringUtils;
+import com.redhat.devtools.lsp4ij.launching.UserDefinedInputSettings;
+import com.redhat.devtools.lsp4ij.launching.UserDefinedLanguageServerSettings;
+import com.redhat.devtools.lsp4ij.launching.templates.LanguageServerTemplate;
+import com.redhat.devtools.lsp4ij.launching.templates.LanguageServerTemplateManager;
+import com.redhat.devtools.lsp4ij.launching.ui.UICommandLineUpdater;
+import com.redhat.devtools.lsp4ij.server.definition.LanguageServerDefinition;
+import com.redhat.devtools.lsp4ij.server.definition.LanguageServerDefinitionListener;
+import com.redhat.devtools.lsp4ij.server.definition.LanguageServerFileAssociation;
+import com.redhat.devtools.lsp4ij.server.definition.launching.UserDefinedInput;
+import com.redhat.devtools.lsp4ij.server.definition.launching.UserDefinedLanguageServerDefinition;
+import com.redhat.devtools.lsp4ij.server.definition.launching.UserDefinedTransport;
+import com.redhat.devtools.lsp4ij.settings.LanguageServerEnablement.Scope;
+import com.redhat.devtools.lsp4ij.settings.ui.JsonTextField;
+import com.redhat.devtools.lsp4ij.settings.ui.LanguageServerPanel;
+import com.redhat.devtools.lsp4ij.settings.ui.ServerMappingsPanel;
+import com.redhat.devtools.lsp4ij.templates.ServerMappingSettings;
+import com.redhat.devtools.lsp4ij.templates.TemplateComparison;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.PropertyKey;
+import org.jetbrains.annotations.TestOnly;
+import org.jetbrains.annotations.VisibleForTesting;
+
+import javax.swing.*;
+import java.awt.FlowLayout;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * UI settings view to configure a given language server:
+ *
+ * <ul>
+ *     <li>Enabled in all projects, and in this project</li>
+ *     <li>Report language server error kind (None, In Notification, In Log)</li>
+ *     <li>Server trace</li>
+ *     <li>Debug port</li>
+ *     <li>Suspend and wait for a debugger?</li>
+ * </ul>
+ */
+public class LanguageServerView implements Disposable {
+
+    private final LanguageServerNameProvider languageServerNameProvider;
+    private final boolean canExecuteInstaller;
+    private final JPanel myMainPanel;
+    private final LanguageServerDefinition languageServerDefinition;
+    private final Project project;
+    private final JBCheckBox enabledInAllProjectsCheckBox = new JBCheckBox(LanguageServerBundle.message("language.server.enabled.in.all.projects"));
+    private final JBCheckBox enabledInThisProjectCheckBox = new JBCheckBox(LanguageServerBundle.message("language.server.enabled.in.this.project"));
+    private LanguageServerPanel languageServerPanel;
+    private ServerMappingsPanel mappingPanel;
+    // Compare with template, for a user-defined language server created from a template (#2604), or null
+    private @Nullable ActionLink compareWithTemplateLink;
+    private final Set<JComponent> validatedComponents = new LinkedHashSet<>();
+    private boolean suppressValidation;
+    private boolean disposed;
+    private boolean hasInstallerSyncBaseline;
+    private @Nullable String syncedCommandLine;
+    private @Nullable UserDefinedTransport syncedTransport;
+    private @NotNull Map<String, String> syncedInputValues = Collections.emptyMap();
+    private @Nullable Runnable beforeApplyServerDefinitionCommit;
+
+    public LanguageServerView(@NotNull LanguageServerDefinition languageServerDefinition,
+                              @Nullable LanguageServerNameProvider languageServerNameProvider,
+                              boolean canExecuteInstaller,
+                              @NotNull Project project) {
+        this.canExecuteInstaller = canExecuteInstaller;
+        this.languageServerDefinition = languageServerDefinition;
+        this.languageServerNameProvider = languageServerNameProvider;
+        this.project = project;
+        boolean isLaunchConfiguration = languageServerDefinition instanceof UserDefinedLanguageServerDefinition;
+        JComponent descriptionPanel = DescriptionPanel.create(languageServerDefinition.getDescription());
+        JPanel settingsPanel = createSettings(descriptionPanel, isLaunchConfiguration);
+        if (!isLaunchConfiguration) {
+            settingsPanel = JBUI.Panels.simplePanel(settingsPanel)
+                    .addToTop(createHeader(languageServerDefinition.getDisplayName()));
+        }
+        JPanel wrapper = JBUI.Panels.simplePanel(settingsPanel);
+        wrapper.setBorder(JBUI.Borders.emptyLeft(10));
+        this.myMainPanel = wrapper;
+    }
+
+    /**
+     * Creates the header which names the language server above its settings: a label in the font of the IDE, which
+     * shortens the name with an ellipsis when the view is narrower than it, and shows all of it in its tooltip.
+     *
+     * @param displayName the name of the language server.
+     * @return the header.
+     */
+    private static @NotNull JBLabel createHeader(@NotNull String displayName) {
+        JBLabel header = new JBLabel(displayName);
+        header.setToolTipText(displayName);
+        header.setBorder(JBUI.Borders.empty(4, 0));
+        // The header takes the width of the view, and doesn't keep the view from being narrower than the name
+        header.setMinimumSize(JBUI.emptySize());
+        return header;
+    }
+
+    static boolean isEquals(String s1, String s2) {
+        // the comparison between null and "" should return true
+        s1 = s1 == null ? "" : s1;
+        s2 = s2 == null ? "" : s2;
+        return Objects.equals(s1, s2);
+    }
+
+    static boolean isEquals(ServerTrace st1, ServerTrace st2) {
+        // the comparison between null and default value trace should return true
+        st1 = st1 == null ? ServerTrace.getDefaultValue() : st1;
+        st2 = st2 == null ? ServerTrace.getDefaultValue() : st2;
+        return Objects.equals(st1, st2);
+    }
+
+    static boolean isEquals(ErrorReportingKind k1, ErrorReportingKind k2) {
+        // the comparison between null and default value error reporting kind should return true
+        k1 = k1 == null ? ErrorReportingKind.getDefaultValue() : k1;
+        k2 = k2 == null ? ErrorReportingKind.getDefaultValue() : k2;
+        return Objects.equals(k1, k2);
+    }
+
+    private static @Nullable String getUrl(UserDefinedLanguageServerDefinition definition) {
+        String url = definition.getUrl();
+        if (url != null) {
+            return url;
+        }
+        String templateId = definition.getTemplateId();
+        if (templateId != null) {
+            var template = LanguageServerTemplateManager.getInstance().findTemplateById(templateId);
+            return template != null ? template.getUrl() : null;
+        }
+        return null;
+    }
+
+    /**
+     * Returns true if there are some modification in the UI fields and false otherwise.
+     *
+     * @return true if there are some modification in the UI fields and false otherwise.
+     */
+    public boolean isModified() {
+        if (ApplicationManager.getApplication().isDispatchThread()) {
+            syncInstallerUpdates();
+        }
+        String languageServerId = languageServerDefinition.getId();
+
+        // Check if the language server is switched on or off (user defined language server + extension point)
+        if (isEnabledInAllProjects() != LanguageServerEnablement.isEnabled(languageServerId, Scope.ALL_PROJECTS, project)
+                || isEnabledInThisProject() != LanguageServerEnablement.isEnabled(languageServerId, Scope.PROJECT, project)) {
+            return true;
+        }
+
+        // Check if there are some modification for user defined language server
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition) {
+            // Check is user defined language server settings has changed
+            UserDefinedLanguageServerSettings.UserDefinedLanguageServerItemSettings settings = UserDefinedLanguageServerSettings.getInstance()
+                    .getUserDefinedLanguageServerSettings(languageServerId);
+            if (settings == null) {
+                return true;
+            }
+            // An environment variable which IntelliJ drops is still a change, so that Apply can say why it isn't saved
+            if (languageServerPanel.validateEnvironmentVariables() != null) {
+                return true;
+            }
+            if (!(isEquals(getDisplayName(), settings.getServerName())
+                    && isEquals(this.getCommandLine(), settings.getCommandLine())
+                    && isEquals(this.getWorkingDir(), settings.getWorkingDir())
+                    && this.getTransport().equals(settings.getTransport())
+                    && Objects.equals(this.getUserEnvironmentVariables(), settings.getUserEnvironmentVariables())
+                    && this.isIncludeSystemEnvironmentVariables() == settings.isIncludeSystemEnvironmentVariables()
+                    && this.getInputValues().equals(settings.getInputValues())
+                    && Objects.deepEquals(this.getMappings(), settings.getMappings())
+                    && isEquals(this.getClientConfigurationContent(), settings.getClientConfigurationContent())
+                    && isEquals(this.getInstallerConfigurationContent(), settings.getInstallerConfigurationContent())
+                    && isEquals(this.getWorkspaceFolderStrategyConfiguration(), settings.getWorkspaceFolderStrategyConfiguration()))) {
+                return true;
+            }
+            if (hasEditsKeptOverInstallerUpdates()) {
+                return true;
+            }
+        }
+
+        // Check if there are some modification from commons settings (project scope)
+        ProjectLanguageServerSettings.LanguageServerDefinitionSettings projectSettings = ProjectLanguageServerSettings.getInstance(project)
+                .getLanguageServerSettings(languageServerId);
+        if (isProjectScopeModified(projectSettings)) {
+            return true;
+        }
+
+        // Check if there are some modification from commons settings (global scope)
+        GlobalLanguageServerSettings.LanguageServerDefinitionSettings globalSettings = GlobalLanguageServerSettings.getInstance()
+                .getLanguageServerSettings(languageServerId);
+        return isGlobalScopeModified(globalSettings);
+    }
+
+    private boolean isProjectScopeModified(LanguageServerSettings.LanguageServerDefinitionSettings settings) {
+        if (isDebugPortAndSuspendModified(settings) || isProjectConfigurationModified(settings)) {
+            return true;
+        }
+        if (settings == null) {
+            // There is no settings, check if the view is filled with default value
+            return !(isEquals(this.getServerTrace(), ServerTrace.getDefaultValue())
+                    && isEquals(this.getReportErrorKind(), ErrorReportingKind.getDefaultValue())
+            );
+        }
+
+        // The settings exist.
+        return (!(isEquals(this.getServerTrace(), settings.getServerTrace()) &&
+                isEquals(this.getReportErrorKind(), settings.getErrorReportingKind())));
+    }
+
+    /**
+     * Returns true if the debug port or Suspend of the Debug tab differ from the given settings, or from their default
+     * values when there are no settings. The page of a user-defined language server doesn't show them, so they never
+     * make it modified.
+     *
+     * @param settings the project settings of the language server, or null if it has none.
+     * @return true if the debug port or Suspend differ from the given settings and false otherwise.
+     */
+    private boolean isDebugPortAndSuspendModified(@Nullable LanguageServerSettings.LanguageServerDefinitionSettings settings) {
+        if (!isShowDebugPortAndSuspend()) {
+            return false;
+        }
+        if (settings == null) {
+            return this.isDebugSuspend() || !StringUtils.isEmpty(this.getDebugPort());
+        }
+        return !(isEquals(this.getDebugPort(), settings.getDebugPort())
+                && this.isDebugSuspend() == settings.isDebugSuspend());
+    }
+
+    /**
+     * Returns true if the configuration of the project differs from the given settings, an empty one and none being
+     * the same. A page without its editor, as the page of the default project, is never modified by it.
+     *
+     * @param settings the project settings of the language server, or null if it has none.
+     * @return true if the configuration of the project differs from the given settings and false otherwise.
+     */
+    private boolean isProjectConfigurationModified(@Nullable LanguageServerSettings.LanguageServerDefinitionSettings settings) {
+        if (languageServerPanel.getProjectConfigurationContent() == null) {
+            return false;
+        }
+        return !Objects.equals(getProjectConfigurationContent(),
+                toProjectConfigurationContent(settings != null ? settings.getConfigurationContent() : null));
+    }
+
+    /**
+     * Returns the given configuration of a project, or null if it is empty: an empty configuration is none.
+     */
+    private static @Nullable String toProjectConfigurationContent(@Nullable String content) {
+        return StringUtils.isBlank(content) ? null : content;
+    }
+
+    /**
+     * Returns true if the Debug tab shows the debug port and Suspend, which only the language server of an extension
+     * uses, when its plugin starts it with {@code JavaProcessCommandBuilder}, and false for a user-defined language
+     * server, which its own command starts.
+     *
+     * @return true if the Debug tab shows the debug port and Suspend and false otherwise.
+     */
+    private boolean isShowDebugPortAndSuspend() {
+        return !(languageServerDefinition instanceof UserDefinedLanguageServerDefinition);
+    }
+
+    private boolean isGlobalScopeModified(LanguageServerSettings.LanguageServerDefinitionSettings settings) {
+        if (settings == null) {
+            return false;
+        }
+
+        // The settings exist.
+        return (!(isEquals(this.getConfigurationContent(), settings.getConfigurationContent())
+                && isEquals(this.getConfigurationSchemaContent(), settings.getConfigurationSchemaContent())
+                && this.isExpandConfiguration() == settings.isExpandConfiguration()
+                && isEquals(this.getInitializationOptionsContent(), settings.getInitializationOptionsContent())
+                && isEquals(this.getExperimentalContent(), settings.getExperimentalContent())));
+    }
+
+    /**
+     * Update the UI from the registered language server definition + settings.
+     */
+    public void reset() {
+        suppressValidation = true;
+        try {
+            resetFields();
+            recordSyncedInstallerBaseline();
+        } finally {
+            suppressValidation = false;
+        }
+        updateValidation();
+    }
+
+    /**
+     * Returns true if the page keeps an edit of the command, the transport or an input value over the updates of an
+     * installer ({@link #syncInstallerUpdates()}), also one that equals what an installer has saved since: the next
+     * update of an installer keeps it too, so the page is modified until it is applied or reset, and the actions which
+     * need the applied settings, as Reinstall, wait for it. Otherwise a Reinstall could save another command, which a
+     * later Apply of the kept edit would write over (#2657).
+     *
+     * @return true if the page keeps an edit over the updates of an installer.
+     */
+    private boolean hasEditsKeptOverInstallerUpdates() {
+        if (!hasInstallerSyncBaseline) {
+            return false;
+        }
+        if (!isEquals(this.getCommandLine(), syncedCommandLine) || !Objects.equals(this.getTransport(), syncedTransport)) {
+            return true;
+        }
+        Map<String, String> currentInputValues = this.getInputValues();
+        Set<String> keys = new LinkedHashSet<>(currentInputValues.keySet());
+        keys.addAll(syncedInputValues.keySet());
+        for (String key : keys) {
+            if (!Objects.equals(normalizeNullable(currentInputValues.get(key)), normalizeNullable(syncedInputValues.get(key)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void recordSyncedInstallerBaseline() {
+        if (!(languageServerDefinition instanceof UserDefinedLanguageServerDefinition)) {
+            return;
+        }
+        this.syncedCommandLine = normalizeNullable(this.getCommandLine());
+        this.syncedTransport = this.getTransport();
+        this.syncedInputValues = new LinkedHashMap<>(this.getInputValues());
+        this.hasInstallerSyncBaseline = true;
+    }
+
+    @ApiStatus.Internal
+    public void setBeforeApplyServerDefinitionCommit(@Nullable Runnable beforeApplyServerDefinitionCommit) {
+        this.beforeApplyServerDefinitionCommit = beforeApplyServerDefinitionCommit;
+    }
+
+    /**
+     * Selectively updates the command line, transport, and command input values from persisted settings
+     * after an installer run, preserving any user edits made in unrelated fields or modified installer fields.
+     */
+    @ApiStatus.Internal
+    public void syncInstallerUpdates() {
+        if (disposed || !(languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDef)) {
+            return;
+        }
+        String newCommandLine;
+        UserDefinedTransport newTransport;
+        List<UserDefinedInput> newInputs;
+        Map<String, String> newInputValues;
+        synchronized (userDef) {
+            UserDefinedLanguageServerSettings.UserDefinedLanguageServerItemSettings userSettings =
+                    UserDefinedLanguageServerSettings.getInstance().getUserDefinedLanguageServerSettings(userDef.getId());
+            newCommandLine = userSettings != null ? userSettings.getCommandLine() : userDef.getCommandLine();
+            newTransport = userSettings != null ? userSettings.getTransport() : userDef.getTransport();
+            newInputs = userSettings != null
+                    ? UserDefinedInputSettings.toInputs(userSettings.getInputs())
+                    : userDef.getInputs();
+            newInputValues = userSettings != null
+                    ? new LinkedHashMap<>(userSettings.getInputValues())
+                    : new LinkedHashMap<>(userDef.getInputValues());
+        }
+
+        boolean formChanged = false;
+        suppressValidation = true;
+        try {
+            if (!hasInstallerSyncBaseline) {
+                recordSyncedInstallerBaseline();
+            }
+
+            // Treat command line and transport as one logical pair: only apply installer updates
+            // when neither field has been edited by the user relative to the last synced baseline.
+            boolean commandMatchesBaseline = isEquals(this.getCommandLine(), syncedCommandLine);
+            boolean transportMatchesBaseline = Objects.equals(this.getTransport(), syncedTransport);
+            if (commandMatchesBaseline && transportMatchesBaseline) {
+                if (!isEquals(this.getCommandLine(), newCommandLine)) {
+                    this.setCommandLine(newCommandLine);
+                    formChanged = true;
+                }
+                if (!Objects.equals(this.getTransport(), newTransport)) {
+                    this.setTransport(newTransport);
+                    formChanged = true;
+                }
+                syncedCommandLine = normalizeNullable(newCommandLine);
+                syncedTransport = newTransport;
+            }
+
+            Map<String, String> currentInputValues = this.getInputValues();
+            Map<String, String> mergedInputValues = new LinkedHashMap<>(currentInputValues);
+            Map<String, String> updatedSyncedInputValues = new LinkedHashMap<>(syncedInputValues);
+            Set<String> allInputKeys = new LinkedHashSet<>();
+            allInputKeys.addAll(currentInputValues.keySet());
+            allInputKeys.addAll(syncedInputValues.keySet());
+            allInputKeys.addAll(newInputValues.keySet());
+            for (String key : allInputKeys) {
+                String currentValue = normalizeNullable(currentInputValues.get(key));
+                String syncedValue = normalizeNullable(syncedInputValues.get(key));
+                if (Objects.equals(currentValue, syncedValue)) {
+                    if (newInputValues.containsKey(key)) {
+                        String newValue = newInputValues.get(key);
+                        mergedInputValues.put(key, newValue);
+                        updatedSyncedInputValues.put(key, newValue);
+                    } else {
+                        mergedInputValues.remove(key);
+                        updatedSyncedInputValues.remove(key);
+                    }
+                }
+            }
+            if (!Objects.equals(languageServerPanel.getInputs(), newInputs)
+                    || !Objects.equals(currentInputValues, mergedInputValues)) {
+                languageServerPanel.setInputs(newInputs, mergedInputValues);
+                formChanged = true;
+            }
+            syncedInputValues = updatedSyncedInputValues;
+        } finally {
+            suppressValidation = false;
+        }
+        if (formChanged) {
+            updateValidation();
+        }
+    }
+
+    private static @NotNull String normalizeNullable(@Nullable String value) {
+        return value != null ? value : "";
+    }
+
+    @TestOnly
+    void setInputsAndValues(@NotNull List<UserDefinedInput> inputs, @NotNull Map<String, String> values) {
+        languageServerPanel.setInputs(inputs, values);
+    }
+
+    private void resetFields() {
+        String languageServerId = languageServerDefinition.getId();
+
+        // Switched on or off (user defined language server + extension point)
+        resetEnablement();
+
+        // Commons settings (user defined language server + extension point)
+        ProjectLanguageServerSettings.LanguageServerDefinitionSettings projectSettings = ProjectLanguageServerSettings.getInstance(project)
+                .getLanguageServerSettings(languageServerId);
+        final ErrorReportingKind errorReportingKind = projectSettings != null && projectSettings.getErrorReportingKind() != null ? projectSettings.getErrorReportingKind() : ErrorReportingKind.as_notification;
+        final ServerTrace serverTrace = projectSettings != null && projectSettings.getServerTrace() != null ? projectSettings.getServerTrace() : ServerTrace.off;
+        this.setReportErrorKind(errorReportingKind);
+        this.setServerTrace(serverTrace);
+        this.setProjectConfigurationContent(projectSettings != null ? projectSettings.getConfigurationContent() : null);
+
+        GlobalLanguageServerSettings.LanguageServerDefinitionSettings globalSettings = GlobalLanguageServerSettings.getInstance()
+                .getLanguageServerSettings(languageServerId);
+        if (globalSettings != null) {
+            this.setConfigurationContent(globalSettings.getConfigurationContent());
+            this.setExpandConfiguration(globalSettings.isExpandConfiguration());
+            this.setConfigurationSchemaContent(globalSettings.getConfigurationSchemaContent());
+            this.setInitializationOptionsContent(globalSettings.getInitializationOptionsContent());
+            this.setExperimentalContent(globalSettings.getExperimentalContent());
+        }
+
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDef) {
+            UserDefinedLanguageServerSettings.UserDefinedLanguageServerItemSettings userSettings = UserDefinedLanguageServerSettings.getInstance()
+                    .getUserDefinedLanguageServerSettings(languageServerId);
+            this.setServerUrl(getUrl(userDef));
+            // User defined language server
+            if (userSettings != null) {
+                // The command, the transport and the inputs as one snapshot: an installer writes them together, under
+                // the lock of the definition (UICommandLineUpdater), so that an update which lands while the page
+                // resets can't leave the old command with the new transport, which the baseline of the installer
+                // updates would then record, and which Apply would save with an edit of the command (#2657)
+                String commandLine;
+                UserDefinedTransport transport;
+                var inputs = new ArrayList<UserDefinedInputSettings>();
+                Map<String, String> inputValues;
+                synchronized (userDef) {
+                    commandLine = userSettings.getCommandLine();
+                    transport = userSettings.getTransport();
+                    inputs.addAll(userSettings.getInputs());
+                    inputValues = new LinkedHashMap<>(userSettings.getInputValues());
+                }
+                this.setCommandLine(commandLine);
+                this.setWorkingDir(userSettings.getWorkingDir());
+                this.setTransport(transport);
+                String templateId = userDef.getTemplateId();
+                if (templateId != null) {
+                    var template = LanguageServerTemplateManager.getInstance().findTemplateById(templateId);
+                    if (template != null) {
+                        languageServerPanel.setSupportedTransports(template.getSupportedTransports());
+                    }
+                }
+                this.setEnvData(EnvironmentVariablesData.create(
+                        userSettings.getUserEnvironmentVariables(),
+                        userSettings.isIncludeSystemEnvironmentVariables()));
+                languageServerPanel.setInputs(UserDefinedInputSettings.toInputs(inputs), inputValues);
+                this.setClientConfigurationContent(userSettings.getClientConfigurationContent());
+                this.setInstallerConfigurationContent(userSettings.getInstallerConfigurationContent());
+                this.setWorkspaceFolderStrategyConfiguration(userSettings.getWorkspaceFolderStrategyConfiguration());
+
+                // Each in exactly one table: a mapping with a file type name and patterns is one row, not one in the file
+                // type table and one in the pattern table, which Apply would store as two mappings (#2626)
+                this.setMappings(userSettings.getMappings());
+            }
+        } else {
+            // Language server from extension point
+            if (projectSettings != null) {
+                this.setDebugPort(projectSettings.getDebugPort());
+                this.setDebugSuspend(projectSettings.isDebugSuspend());
+            } else {
+                // No saved settings: no debug port and no Suspend, as for Trace and Error reporting above
+                this.setDebugPort("");
+                this.setDebugSuspend(false);
+            }
+            List<LanguageServerFileAssociation> mappings = LanguageServersRegistry.getInstance().findLanguageServerDefinitionFor(languageServerId);
+            List<ServerMappingSettings> languageMappings = mappings
+                    .stream()
+                    .filter(mapping -> mapping.getLanguage() != null)
+                    .map(mapping -> {
+                        Language language = mapping.getLanguage();
+                        String languageId = mapping.getLanguageId();
+                        return ServerMappingSettings.createLanguageMappingSettings(language.getID(), languageId);
+                    })
+                    .collect(Collectors.toList());
+            this.setLanguageMappings(languageMappings);
+
+            List<ServerMappingSettings> fileTypeMappings = mappings
+                    .stream()
+                    .filter(mapping -> mapping.getFileType() != null)
+                    .map(mapping -> {
+                        FileType fileType = mapping.getFileType();
+                        String languageId = mapping.getLanguageId();
+                        return ServerMappingSettings.createFileTypeMappingSettings(fileType.getName(), languageId);
+                    })
+                    .collect(Collectors.toList());
+            this.setFileTypeMappings(fileTypeMappings);
+
+            List<ServerMappingSettings> fileNamePatternMappings = mappings
+                    .stream()
+                    .filter(mapping -> mapping.getFileNameMatchers() != null)
+                    .map(mapping -> {
+                        List<FileNameMatcher> matchers = mapping.getFileNameMatchers();
+                        String languageId = mapping.getLanguageId();
+                        return ServerMappingSettings.createFileNamePatternsMappingSettings(matchers.
+                                stream()
+                                .map(FileNameMatcher::getPresentableString)
+                                .toList(), languageId);
+                    })
+                    .collect(Collectors.toList());
+            this.setFileNamePatternMappings(fileNamePatternMappings);
+        }
+    }
+
+    /**
+     * Fills "Enabled in all projects" and "Enabled in this project" from the settings, and leaves the other fields as
+     * they are: for a language server which the user switched off or on elsewhere, as with Disable of the LSP Consoles,
+     * while this page keeps the edits which aren't applied yet. Both are grayed out for a language server whose plugin
+     * doesn't let the user stop it, as Stop and Disable are left out for it.
+     */
+    @ApiStatus.Internal
+    public void resetEnablement() {
+        String languageServerId = languageServerDefinition.getId();
+        setEnabledInAllProjects(LanguageServerEnablement.isEnabled(languageServerId, Scope.ALL_PROJECTS, project));
+        setEnabledInThisProject(LanguageServerEnablement.isEnabled(languageServerId, Scope.PROJECT, project));
+        boolean canDisable = LanguageServerEnablement.canUserDisable(languageServerDefinition, project);
+        enabledInAllProjectsCheckBox.setEnabled(canDisable);
+        enabledInThisProjectCheckBox.setEnabled(canDisable);
+        enabledInAllProjectsCheckBox.setToolTipText(LanguageServerBundle.message(canDisable
+                ? "language.server.enabled.in.all.projects.tooltip"
+                : "language.server.enabled.cannot.stop.tooltip"));
+        enabledInThisProjectCheckBox.setToolTipText(LanguageServerBundle.message(canDisable
+                ? "language.server.enabled.in.this.project.tooltip"
+                : "language.server.enabled.cannot.stop.tooltip"));
+    }
+
+    /**
+     * Update the proper language server settings and language server definition from the UI fields. "Enabled in all
+     * projects" and "Enabled in this project" stop the language server in the scope which is unchecked, and start it
+     * for the open files that it serves in the scope which is checked again, see {@link LanguageServerEnablement}: the
+     * stops come before the events of the other settings, which can restart it, and the starts after them, so that it
+     * starts once, with the new settings, and a failure of the one doesn't skip the others.
+     *
+     * @throws ConfigurationException if a JSON field is not valid JSON, the transport can't be used, or a required
+     *                                input of the command is empty, in which case nothing is saved, also when an update
+     *                                of an installer made them so. A warning, such as a stdio command which takes the
+     *                                port, doesn't keep the settings from being saved.
+     */
+    public void apply() throws ConfigurationException {
+        syncInstallerUpdates();
+        throwIfInvalid();
+        AppliedChanges changes;
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDef) {
+            if (beforeApplyServerDefinitionCommit != null) {
+                beforeApplyServerDefinitionCommit.run();
+            }
+            // Until the settings are saved, no update of an installer lands, which writes under the same lock
+            // (UICommandLineUpdater): one which landed since the sync above is merged now, as it merges any, and the
+            // values which are checked are those which are saved, rather than the edits of this page with an update of
+            // an installer, which may be invalid together, as a command which takes an input that the page left empty
+            // (#2657). Nothing is saved when they are invalid, and the page shows the update.
+            synchronized (userDef) {
+                syncInstallerUpdates();
+                throwIfInvalid();
+                changes = saveSettings();
+                // What the page saved is what an update of an installer is compared with from now on, also if one of
+                // the events below fails, which would otherwise let the next Apply save the page over an update
+                recordSyncedInstallerBaseline();
+            }
+        } else {
+            changes = saveSettings();
+        }
+        fireChanges(changes);
+    }
+
+    /**
+     * What {@link #saveSettings()} changed, whose events {@link #fireChanges(AppliedChanges)} fires.
+     */
+    private record AppliedChanges(boolean enabledInAllProjects,
+                                  boolean enabledInThisProject,
+                                  @Nullable LanguageServerSettingsListener.LanguageServerSettingsChangedEvent projectSettingsChangedEvent,
+                                  @Nullable LanguageServerSettingsListener.LanguageServerSettingsChangedEvent globalSettingsChangedEvent,
+                                  @Nullable LanguageServerDefinitionListener.LanguageServerChangedEvent serverChangedEvent) {
+    }
+
+    /**
+     * Throws the errors of the fields, as the New Language Server dialog shows them, every error listed. Warnings don't
+     * block Apply, as they don't block OK in the dialog.
+     */
+    private void throwIfInvalid() throws ConfigurationException {
+        var problems = languageServerPanel.validateFields().stream().filter(problem -> !problem.warning).toList();
+        if (problems.size() == 1) {
+            // The message of a ValidationInfo is HTML, as ComponentValidator shows it
+            throw new ConfigurationException(problems.get(0).message).withHtmlMessage();
+        }
+        if (!problems.isEmpty()) {
+            throw new ConfigurationException(new HtmlBuilder()
+                    .appendWithSeparators(HtmlChunk.br(), problems.stream().map(problem -> HtmlChunk.raw(problem.message)).toList())
+                    .wrapWithHtmlBody()
+                    .toString()).withHtmlMessage();
+        }
+    }
+
+    /**
+     * Saves the fields in the settings, without firing their events.
+     *
+     * @return what changed.
+     */
+    private @NotNull AppliedChanges saveSettings() {
+        String languageServerId = languageServerDefinition.getId();
+        // Read before anything is saved: a change of the settings fills the LSP console again from them
+        boolean enabledInAllProjects = isEnabledInAllProjects();
+        boolean enabledInThisProject = isEnabledInThisProject();
+
+        // Update commons settings
+        ProjectLanguageServerSettings.LanguageServerDefinitionSettings projectSettings = new ProjectLanguageServerSettings.LanguageServerDefinitionSettings();
+        projectSettings.setServerTrace(getServerTrace());
+        projectSettings.setErrorReportingKind(getReportErrorKind());
+        var storedSettings = ProjectLanguageServerSettings.getInstance(project)
+                .getLanguageServerSettings(languageServerId);
+        if (isShowDebugPortAndSuspend()) {
+            projectSettings.setDebugPort(getDebugPort());
+            projectSettings.setDebugSuspend(isDebugSuspend());
+        } else if (storedSettings != null) {
+            // The page doesn't show them, so it keeps what is stored
+            projectSettings.setDebugPort(storedSettings.getDebugPort());
+            projectSettings.setDebugSuspend(storedSettings.isDebugSuspend());
+        }
+        // The configuration of the project: an empty one clears it, and a page without its editor, as the page of the
+        // default project, keeps it with null
+        if (languageServerPanel.getProjectConfigurationContent() != null) {
+            projectSettings.setConfigurationContent(Objects.requireNonNullElse(getProjectConfigurationContent(), ""));
+        }
+
+        // Update contribute settings
+        GlobalLanguageServerSettings.LanguageServerDefinitionSettings globalSettings = new GlobalLanguageServerSettings.LanguageServerDefinitionSettings();
+        globalSettings.setConfigurationContent(getConfigurationContent());
+        globalSettings.setExpandConfiguration(isExpandConfiguration());
+        globalSettings.setConfigurationSchemaContent(getConfigurationSchemaContent());
+        globalSettings.setInitializationOptionsContent(getInitializationOptionsContent());
+        globalSettings.setExperimentalContent(getExperimentalContent());
+
+        // Register project settings  without firing events
+        var projectSettingsChangedEvent = ProjectLanguageServerSettings
+                .getInstance(project)
+                .updateSettings(languageServerId, projectSettings, false);
+
+        // Register global settings without firing events
+        var globalSettingsChangedEvent = GlobalLanguageServerSettings
+                .getInstance()
+                .updateSettings(languageServerId, globalSettings, false);
+
+        LanguageServerDefinitionListener.LanguageServerChangedEvent serverChangedEvent = null;
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDef) {
+            String commandLineToSave = getCommandLine();
+            UserDefinedTransport transportToSave = getTransport();
+            Map<String, String> inputValuesToSave = getInputValues();
+            List<UserDefinedInput> updatedInputs = null;
+            boolean updatedCommandOrTransportFromPersisted = false;
+            boolean updatedInputsFromPersisted = false;
+            synchronized (userDef) {
+                UserDefinedLanguageServerSettings.UserDefinedLanguageServerItemSettings userSettings =
+                        UserDefinedLanguageServerSettings.getInstance().getUserDefinedLanguageServerSettings(userDef.getId());
+                String persistedCommandLine = userSettings != null ? userSettings.getCommandLine() : userDef.getCommandLine();
+                UserDefinedTransport persistedTransport = userSettings != null ? userSettings.getTransport() : userDef.getTransport();
+                List<UserDefinedInput> persistedInputs = userSettings != null
+                        ? UserDefinedInputSettings.toInputs(userSettings.getInputs())
+                        : userDef.getInputs();
+                Map<String, String> persistedInputValues = userSettings != null
+                        ? new LinkedHashMap<>(userSettings.getInputValues())
+                        : new LinkedHashMap<>(userDef.getInputValues());
+
+                if (hasInstallerSyncBaseline) {
+                    boolean commandMatchesBaseline = isEquals(commandLineToSave, syncedCommandLine);
+                    boolean transportMatchesBaseline = Objects.equals(transportToSave, syncedTransport);
+                    if (commandMatchesBaseline && transportMatchesBaseline
+                            && (!isEquals(commandLineToSave, persistedCommandLine)
+                            || !Objects.equals(transportToSave, persistedTransport))) {
+                        commandLineToSave = persistedCommandLine;
+                        transportToSave = persistedTransport;
+                        updatedCommandOrTransportFromPersisted = true;
+                    }
+
+                    Map<String, String> mergedInputValues = new LinkedHashMap<>(inputValuesToSave);
+                    Set<String> allInputKeys = new LinkedHashSet<>();
+                    allInputKeys.addAll(inputValuesToSave.keySet());
+                    allInputKeys.addAll(syncedInputValues.keySet());
+                    allInputKeys.addAll(persistedInputValues.keySet());
+                    for (String key : allInputKeys) {
+                        String currentValue = normalizeNullable(inputValuesToSave.get(key));
+                        String syncedValue = normalizeNullable(syncedInputValues.get(key));
+                        if (Objects.equals(currentValue, syncedValue)) {
+                            if (persistedInputValues.containsKey(key)) {
+                                mergedInputValues.put(key, persistedInputValues.get(key));
+                            } else {
+                                mergedInputValues.remove(key);
+                            }
+                        }
+                    }
+                    if (!Objects.equals(languageServerPanel.getInputs(), persistedInputs)
+                            || !Objects.equals(inputValuesToSave, mergedInputValues)) {
+                        updatedInputs = persistedInputs;
+                        inputValuesToSave = mergedInputValues;
+                        updatedInputsFromPersisted = true;
+                    }
+                }
+
+                // Update user-defined language server definition atomically with the persisted installer comparison
+                serverChangedEvent = LanguageServersRegistry.getInstance()
+                        .updateServerDefinition(
+                                new LanguageServersRegistry.UpdateServerDefinitionRequest(project,
+                                        languageServerDefinition,
+                                        getDisplayName(),
+                                        getServerUrl(),
+                                        commandLineToSave,
+                                        getWorkingDir(),
+                                        getEnvData() != null ? getEnvData().getEnvs() : null,
+                                        isIncludeSystemEnvironmentVariables(),
+                                        getMappings(),
+                                        getClientConfigurationContent(),
+                                        getInstallerConfigurationContent(),
+                                        getWorkspaceFolderStrategyConfiguration(),
+                                        transportToSave,
+                                        inputValuesToSave),
+                                false);
+            }
+            if (updatedCommandOrTransportFromPersisted || updatedInputsFromPersisted) {
+                suppressValidation = true;
+                try {
+                    if (updatedCommandOrTransportFromPersisted) {
+                        if (!isEquals(this.getCommandLine(), commandLineToSave)) {
+                            this.setCommandLine(commandLineToSave);
+                        }
+                        if (!Objects.equals(this.getTransport(), transportToSave)) {
+                            this.setTransport(transportToSave);
+                        }
+                    }
+                    if (updatedInputsFromPersisted && updatedInputs != null) {
+                        languageServerPanel.setInputs(updatedInputs, inputValuesToSave);
+                    }
+                } finally {
+                    suppressValidation = false;
+                }
+            }
+        }
+
+        return new AppliedChanges(enabledInAllProjects, enabledInThisProject, projectSettingsChangedEvent,
+                globalSettingsChangedEvent, serverChangedEvent);
+    }
+
+    /**
+     * Fires the events of the given changes, outside the lock of the definition, as they can restart the language
+     * server.
+     */
+    private void fireChanges(@NotNull AppliedChanges changes) {
+        // Switched off before the events, which can restart the language server, and on after them, so that it starts
+        // once, with the new settings
+        try {
+            applyEnablement(false, changes.enabledInAllProjects(), changes.enabledInThisProject());
+        } finally {
+            try {
+                var projectSettingsChangedEvent = changes.projectSettingsChangedEvent();
+                var globalSettingsChangedEvent = changes.globalSettingsChangedEvent();
+                if (projectSettingsChangedEvent != null) {
+                    // Settings has changed, fire the event
+                    ProjectLanguageServerSettings
+                            .getInstance(project)
+                            .handleChanged(withoutConfigurationToldBy(projectSettingsChangedEvent, globalSettingsChangedEvent));
+                }
+                if (globalSettingsChangedEvent != null) {
+                    // Settings has changed, fire the event
+                    GlobalLanguageServerSettings
+                            .getInstance()
+                            .handleChanged(globalSettingsChangedEvent);
+                }
+                if (changes.serverChangedEvent() != null) {
+                    // Server definition has changed, fire the event
+                    LanguageServersRegistry.getInstance().handleChangeEvent(changes.serverChangedEvent());
+                }
+            } finally {
+                applyEnablement(true, changes.enabledInAllProjects(), changes.enabledInThisProject());
+            }
+        }
+    }
+
+    /**
+     * Returns the given event of the settings of the project, without its change of the configuration if the given
+     * event of the settings of all projects tells it: the language servers of this project listen to both, and the
+     * settings which they are sent merge both configurations, so that they are sent once.
+     *
+     * @param projectEvent the event of the settings of the project.
+     * @param globalEvent  the event of the settings of all projects, or null if they didn't change.
+     * @return the event of the settings of the project to fire.
+     */
+    private static @NotNull LanguageServerSettingsListener.LanguageServerSettingsChangedEvent withoutConfigurationToldBy(
+            @NotNull LanguageServerSettingsListener.LanguageServerSettingsChangedEvent projectEvent,
+            @Nullable LanguageServerSettingsListener.LanguageServerSettingsChangedEvent globalEvent) {
+        if (!projectEvent.configurationContentChanged() || globalEvent == null
+                || !(globalEvent.configurationContentChanged() || globalEvent.expandConfigurationChanged())) {
+            return projectEvent;
+        }
+        return new LanguageServerSettingsListener.LanguageServerSettingsChangedEvent(projectEvent.languageServerId(),
+                projectEvent.settings(),
+                false,
+                projectEvent.expandConfigurationChanged(),
+                projectEvent.configurationSchemaContentChanged(),
+                projectEvent.initializationOptionsContentChanged(),
+                projectEvent.experimentalContentChanged(),
+                projectEvent.debugPortChanged(),
+                projectEvent.debugSuspendChanged(),
+                projectEvent.errorReportingKindChanged(),
+                projectEvent.serverTraceChanged(),
+                projectEvent.workspaceFolderStrategyConfigurationChanged());
+    }
+
+    /**
+     * Switches the language server off, or on, in each scope whose check box says so, which stops it, or starts it for
+     * the open files that it serves. A scope whose settings already say so stays as it is.
+     *
+     * @param enabled              false to switch the language server off, true to switch it on.
+     * @param enabledInAllProjects whether "Enabled in all projects" is checked.
+     * @param enabledInThisProject whether "Enabled in this project" is checked.
+     */
+    private void applyEnablement(boolean enabled, boolean enabledInAllProjects, boolean enabledInThisProject) {
+        if (enabledInAllProjects == enabled) {
+            LanguageServerEnablement.setEnabled(languageServerDefinition, Scope.ALL_PROJECTS, enabled, project);
+        }
+        if (enabledInThisProject == enabled) {
+            LanguageServerEnablement.setEnabled(languageServerDefinition, Scope.PROJECT, enabled, project);
+        }
+    }
+
+    /**
+     * Shows each field problem of {@link LanguageServerPanel#validateFields()} on its field through
+     * {@link ComponentValidator}, errors and warnings alike, and clears those that no longer apply.
+     */
+    private void updateValidation() {
+        if (suppressValidation || disposed) {
+            return;
+        }
+        Map<JComponent, ValidationInfo> problemsByComponent = new LinkedHashMap<>();
+        for (ValidationInfo problem : languageServerPanel.validateFields()) {
+            if (problem.component != null) {
+                problemsByComponent.merge(problem.component, problem,
+                        (existing, incoming) -> existing.warning && !incoming.warning ? incoming : existing);
+            }
+        }
+        for (JComponent component : validatedComponents) {
+            if (!problemsByComponent.containsKey(component)) {
+                ComponentValidator.getInstance(component).ifPresent(validator -> validator.updateInfo(null));
+            }
+        }
+        for (var entry : problemsByComponent.entrySet()) {
+            JComponent component = entry.getKey();
+            ValidationInfo info = entry.getValue();
+            ComponentValidator.getInstance(component)
+                    .orElseGet(() -> new ComponentValidator(this).installOn(component))
+                    .updateInfo(info);
+            validatedComponents.add(component);
+        }
+    }
+
+    /**
+     * Returns every problem of the fields, the warnings which Apply lets through included.
+     */
+    @TestOnly
+    @NotNull List<ValidationInfo> validateFields() {
+        return languageServerPanel.validateFields();
+    }
+
+    private String getDisplayName() {
+        return languageServerNameProvider != null ? languageServerNameProvider.getDisplayName() : languageServerDefinition.getDisplayName();
+    }
+
+    private JPanel createSettings(JComponent description, boolean launchingServerDefinition) {
+        FormBuilder builder = FormBuilder
+                .createFormBuilder()
+                .setFormLeftIndent(10);
+        var uiConfiguration = createUIConfiguration();
+
+        // Get workspace folder strategy from language server definition
+        com.redhat.devtools.lsp4ij.features.workspaceFolder.WorkspaceFolderStrategy workspaceFolderStrategy = null;
+        try {
+            var clientFeatures = languageServerDefinition.createClientFeatures();
+            clientFeatures.setServerDefinition(languageServerDefinition);
+            workspaceFolderStrategy = clientFeatures.getWorkspaceFolderFeature().getStrategy();
+        } catch (Exception e) {
+            // Ignore, will use default
+        }
+
+        // Above the tabs: whether the language server runs at all
+        builder.addComponent(createEnablementPanel());
+        this.languageServerPanel = new LanguageServerPanel(builder,
+                description,
+                uiConfiguration,
+                canExecuteInstaller,
+                workspaceFolderStrategy,
+                project);
+        // Register the panel with this LanguageServerView as parent to avoid memory leak
+        Disposer.register(this, languageServerPanel);
+        languageServerPanel.addValidationListener(this::updateValidation);
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition def) {
+            languageServerPanel.setCommandLineUpdater(new UICommandLineUpdater(def, project));
+        }
+        // Stop and disable the language server when installation is started
+        languageServerPanel.addPreInstallAction(() -> {
+            // Stop all servers from all opened project
+            Project[] openProjects = ProjectManager.getInstance().getOpenProjects();
+            for (Project project : openProjects) {
+                if (!project.isDisposed()) {
+                    LanguageServerManager.getInstance(project)
+                            .stop(languageServerDefinition.getId());
+                    languageServerDefinition.setEnabled(false, project);
+                }
+            }
+        });
+        // Re-enable the language server when installation is terminated
+        languageServerPanel.addPostInstallAction(() -> {
+            languageServerDefinition.setEnabled(true, project);
+        });
+        this.mappingPanel = languageServerPanel.getMappingsPanel();
+        return builder.getPanel();
+    }
+
+    /**
+     * Creates the row of "Enabled in all projects" and "Enabled in this project", which switch the language server off
+     * or on in its settings, for a user-defined language server and for one of a plugin alike.
+     */
+    private @NotNull JComponent createEnablementPanel() {
+        enabledInAllProjectsCheckBox.setToolTipText(LanguageServerBundle.message("language.server.enabled.in.all.projects.tooltip"));
+        enabledInThisProjectCheckBox.setToolTipText(LanguageServerBundle.message("language.server.enabled.in.this.project.tooltip"));
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        panel.add(enabledInAllProjectsCheckBox);
+        panel.add(Box.createHorizontalStrut(JBUI.scale(20)));
+        panel.add(enabledInThisProjectCheckBox);
+        if (languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDefined
+                && userDefined.getTemplateId() != null) {
+            // Above the tabs, as it compares the values of several of them
+            compareWithTemplateLink = TemplateComparison.createLink(userDefined.getTemplateId(), findTemplate(),
+                    LanguageServerBundle.message("language.server.compare.with.template.tooltip"),
+                    this::compareWithTemplate);
+            panel.add(Box.createHorizontalStrut(JBUI.scale(20)));
+            panel.add(compareWithTemplateLink);
+        }
+        return panel;
+    }
+
+    /**
+     * Returns the template which the user-defined language server was created from.
+     *
+     * @return the template, or null for a language server created without a template, or from one which LSP4IJ doesn't
+     * have, as an imported one.
+     */
+    private @Nullable LanguageServerTemplate findTemplate() {
+        String templateId = languageServerDefinition instanceof UserDefinedLanguageServerDefinition userDefined
+                ? userDefined.getTemplateId()
+                : null;
+        return templateId != null ? LanguageServerTemplateManager.getInstance().findTemplateById(templateId) : null;
+    }
+
+    /**
+     * Shows the values of the language server, as the page has them, against those of its template, in the diff viewer.
+     */
+    private void compareWithTemplate() {
+        var template = findTemplate();
+        if (template != null && compareWithTemplateLink != null) {
+            TemplateComparison.show(project, compareWithTemplateLink, template, getDisplayName(),
+                    createTemplateDiffRequests(template));
+        }
+    }
+
+    /**
+     * Returns the diff requests of Compare with template, in the order of the tabs of the page: one for each part of
+     * the language server which differs from its template. The diff viewer edits the configuration, the initialization
+     * options, the client configuration and the installer through their editors on the page, and the JSON Schema of the
+     * configuration as Edit JSON Schema does: what the user takes over changes the page, which Apply saves. The mappings,
+     * which tables edit, are shown read only. The mappings of the template are those which it gives a language server in
+     * this IDE, without those of the names of file types which this IDE doesn't know (#2656).
+     *
+     * @param template the template which the language server was created from.
+     * @return the diff requests of the parts which differ.
+     */
+    @VisibleForTesting
+    @NotNull List<SimpleDiffRequest> createTemplateDiffRequests(@NotNull LanguageServerTemplate template) {
+        List<TemplateComparison.Part> parts = new ArrayList<>();
+        parts.add(TemplateComparison.Part.readOnly(project,
+                LanguageServerBundle.message("template.compare.part.mappings"),
+                ServerMappingSettings.toTemplateJson(ServerMappingsPanel.getMappingsOf(template)),
+                ServerMappingSettings.toTemplateJson(getMappings())));
+        addEditedPart(parts, "template.compare.part.configuration", template.getConfiguration(),
+                languageServerPanel.getConfigurationWidget());
+        parts.add(TemplateComparison.Part.edited(project,
+                LanguageServerBundle.message("template.compare.part.configurationSchema"),
+                template.getConfigurationSchema(),
+                getConfigurationSchemaContent(),
+                schema -> {
+                    // As Edit JSON Schema sets it, which the configuration is then checked against
+                    if (!disposed) {
+                        setConfigurationSchemaContent(schema);
+                    }
+                },
+                this));
+        addEditedPart(parts, "template.compare.part.initializationOptions", template.getInitializationOptions(),
+                languageServerPanel.getInitializationOptionsWidget());
+        addEditedPart(parts, "template.compare.part.clientConfiguration", template.getClientConfiguration(),
+                languageServerPanel.getClientConfigurationWidget());
+        addEditedPart(parts, "template.compare.part.installer", template.getInstallerConfiguration(),
+                languageServerPanel.getInstallerConfigurationWidget());
+        return TemplateComparison.createRequests(project, template, getDisplayName(),
+                LanguageServerBundle.message("language.server.compare.with.template.server", getDisplayName()), parts);
+    }
+
+    /**
+     * Adds the part of the given JSON editor of the page, which the diff viewer edits, if the page shows it.
+     */
+    private void addEditedPart(@NotNull List<TemplateComparison.Part> parts,
+                               @NotNull @PropertyKey(resourceBundle = LanguageServerBundle.BUNDLE) String titleKey,
+                               @Nullable String template,
+                               @Nullable JsonTextField field) {
+        if (field != null) {
+            parts.add(TemplateComparison.Part.edited(project, LanguageServerBundle.message(titleKey), template, field));
+        }
+    }
+
+    private UIConfiguration createUIConfiguration() {
+        boolean isUserDefined = languageServerDefinition instanceof UserDefinedLanguageServerDefinition;
+        var settingsContributor = languageServerDefinition.getLanguageServerSettingsContributor();
+        UIConfiguration configuration = new UIConfiguration();
+
+        // Server tab configuration
+        configuration.setShowServerName(false);
+        configuration.setShowCommandLine(isUserDefined);
+
+        // Mappings tab configuration
+        configuration.setServerMappingsEditable(isUserDefined);
+
+        // Configuration tab configuration
+        configuration.setShowServerConfiguration(settingsContributor != null && settingsContributor.getServerConfigurationContributor() != null);
+        // "Settings for New Projects" edit the default project, which has no configuration of its own
+        configuration.setShowProjectConfiguration(!project.isDefault());
+        configuration.setShowServerInitializationOptions(settingsContributor != null && settingsContributor.getServerInitializationOptionsContributor() != null);
+        configuration.setShowServerExperimental(settingsContributor != null && settingsContributor.getServerExperimentalContributor() != null);
+        configuration.setShowClientConfiguration(isUserDefined);
+
+        // Debug tab configuration
+        configuration.setShowDebug(true);
+        configuration.setShowDebugPortAndSuspend(isShowDebugPortAndSuspend());
+
+        // Installer tab configuration
+        configuration.setShowInstaller(isUserDefined);
+
+        // Workspace folders tab configuration
+        configuration.setShowWorkspaceFolders(true);
+
+        return configuration;
+    }
+
+
+    public JComponent getComponent() {
+        return myMainPanel;
+    }
+
+    /**
+     * Returns true if "Enabled in all projects" is checked.
+     *
+     * @return true if "Enabled in all projects" is checked.
+     */
+    public boolean isEnabledInAllProjects() {
+        return enabledInAllProjectsCheckBox.isSelected();
+    }
+
+    /**
+     * Checks or unchecks "Enabled in all projects". Apply saves it in the settings of this IDE, and then stops the
+     * language server in all open projects, or starts it there again for the open files that it serves.
+     *
+     * @param enabled true to check it.
+     */
+    public void setEnabledInAllProjects(boolean enabled) {
+        enabledInAllProjectsCheckBox.setSelected(enabled);
+    }
+
+    /**
+     * Returns true if "Enabled in this project" is checked.
+     *
+     * @return true if "Enabled in this project" is checked.
+     */
+    public boolean isEnabledInThisProject() {
+        return enabledInThisProjectCheckBox.isSelected();
+    }
+
+    /**
+     * Checks or unchecks "Enabled in this project". Apply saves it in the user's own settings of the project, the
+     * workspace file, and then stops the language server in this project, or starts it here again for the open files
+     * that it serves.
+     *
+     * @param enabled true to check it.
+     */
+    public void setEnabledInThisProject(boolean enabled) {
+        enabledInThisProjectCheckBox.setSelected(enabled);
+    }
+
+    public String getDebugPort() {
+        var debugPortField = languageServerPanel.getDebugPortField();
+        return debugPortField.getNumber() <= 0 ? "" : Integer.toString(debugPortField.getNumber());
+    }
+
+    public void setDebugPort(String debugPort) {
+        var debugPortField = languageServerPanel.getDebugPortField();
+        int port = 0;
+        try {
+            port = Integer.parseInt(debugPort);
+            if (port < debugPortField.getMin() || port > debugPortField.getMax()) {
+                port = 0;
+            }
+        } catch (Exception ignore) {
+        }
+        debugPortField.setNumber(port);
+    }
+
+    public boolean isDebugSuspend() {
+        return languageServerPanel.getDebugSuspendCheckBox().isSelected();
+    }
+
+    public void setDebugSuspend(boolean debugSuspend) {
+        languageServerPanel.getDebugSuspendCheckBox().setSelected(debugSuspend);
+    }
+
+    public ServerTrace getServerTrace() {
+        return (ServerTrace) languageServerPanel.getServerTraceComboBox().getSelectedItem();
+    }
+
+    public void setServerTrace(ServerTrace serverTrace) {
+        languageServerPanel.getServerTraceComboBox().setSelectedItem(serverTrace);
+    }
+
+    public ErrorReportingKind getReportErrorKind() {
+        return (ErrorReportingKind) languageServerPanel.getErrorReportingKindCombo().getSelectedItem();
+    }
+
+    public void setReportErrorKind(ErrorReportingKind errorReportingKind) {
+        languageServerPanel.getErrorReportingKindCombo().setSelectedItem(errorReportingKind);
+    }
+
+    public @Nullable String getCommandLine() {
+        return languageServerPanel.getCommandLine();
+    }
+
+    public void setCommandLine(@Nullable String commandLine) {
+        languageServerPanel.setCommandLine(commandLine);
+    }
+
+    public @Nullable String getWorkingDir() {
+        return languageServerPanel.getWorkingDir();
+    }
+
+    public void setWorkingDir(@Nullable String workingDir) {
+        languageServerPanel.setWorkingDir(workingDir);
+    }
+
+    public @NotNull UserDefinedTransport getTransport() {
+        return languageServerPanel.getTransport();
+    }
+
+    public void setTransport(@NotNull UserDefinedTransport transport) {
+        languageServerPanel.setTransport(transport);
+    }
+
+    public String getServerUrl() {
+        return languageServerPanel.getServerUrl();
+    }
+
+    private void setServerUrl(@Nullable String url) {
+        languageServerPanel.setServerUrl(url);
+    }
+
+    public boolean isIncludeSystemEnvironmentVariables() {
+        return languageServerPanel.isIncludeSystemEnvironmentVariables();
+    }
+
+    public void setEnvData(@Nullable EnvironmentVariablesData envData) {
+        languageServerPanel.setEnvData(envData);
+    }
+
+    public @Nullable EnvironmentVariablesData getEnvData() {
+        return languageServerPanel.getEnvData();
+    }
+
+    public @Nullable Map<String, String> getUserEnvironmentVariables() {
+        return languageServerPanel.getUserEnvironmentVariables();
+    }
+
+    /**
+     * Returns the values of the inputs of the command, by their id, without those which are empty.
+     *
+     * @return the values of the inputs which have one, by their id.
+     */
+    public @NotNull Map<String, String> getInputValues() {
+        return languageServerPanel.getInputValues();
+    }
+
+    /**
+     * Shows the given mappings, each in exactly one table of the Mappings tab, as the settings page of a debug adapter
+     * does (#2552, #2626).
+     *
+     * @param mappings all the mappings, as {@link #getMappings()} returns them.
+     */
+    public void setMappings(@NotNull List<ServerMappingSettings> mappings) {
+        mappingPanel.setMappings(mappings);
+    }
+
+    public void setLanguageMappings(@NotNull List<ServerMappingSettings> mappings) {
+        mappingPanel.setLanguageMappings(mappings);
+    }
+
+    public void setFileTypeMappings(@NotNull List<ServerMappingSettings> mappings) {
+        mappingPanel.setFileTypeMappings(mappings);
+    }
+
+    public void setFileNamePatternMappings(List<ServerMappingSettings> mappings) {
+        mappingPanel.setFileNamePatternMappings(mappings);
+    }
+
+    public @Nullable String getConfigurationContent() {
+        return languageServerPanel.getConfigurationContent();
+    }
+
+    public void setConfigurationContent(@Nullable String configurationContent) {
+        languageServerPanel.setConfigurationContent(configurationContent);
+    }
+
+    /**
+     * Returns the configuration of the language server for this project, which is merged over the configuration of all
+     * projects, as the Configuration tab shows it. Apply saves it in the settings of the project,
+     * {@code .idea/LanguageServersSettings.xml}, which a team that commits {@code .idea} shares.
+     *
+     * @return the configuration of this project, or null if it is empty or if the page doesn't show it: the page of the
+     * default project, or of a language server without a configuration.
+     */
+    public @Nullable String getProjectConfigurationContent() {
+        return toProjectConfigurationContent(languageServerPanel.getProjectConfigurationContent());
+    }
+
+    /**
+     * Shows the configuration of the language server for this project in the Configuration tab, if the page shows it.
+     *
+     * @param projectConfigurationContent the configuration of this project, or null if it has none.
+     */
+    public void setProjectConfigurationContent(@Nullable String projectConfigurationContent) {
+        languageServerPanel.setProjectConfigurationContent(projectConfigurationContent);
+    }
+
+    public boolean isExpandConfiguration() {
+        return languageServerPanel.isExpandConfiguration();
+    }
+
+    public void setExpandConfiguration(boolean expandConfiguration) {
+        languageServerPanel.setExpandConfiguration(expandConfiguration);
+    }
+
+    public String getConfigurationSchemaContent() {
+        return languageServerPanel.getConfigurationSchemaContent();
+    }
+
+    public void setConfigurationSchemaContent(String configurationSchemaContent) {
+        languageServerPanel.setConfigurationSchemaContent(configurationSchemaContent);
+    }
+
+    public String getInitializationOptionsContent() {
+        return languageServerPanel.getInitializationOptionsContent();
+    }
+
+    public void setInitializationOptionsContent(String initializationOptionsContent) {
+        languageServerPanel.setInitializationOptionsContent(initializationOptionsContent);
+    }
+
+    public String getExperimentalContent() {
+        return languageServerPanel.getExperimentalContent();
+    }
+
+    public void setExperimentalContent(String experimentalContent) {
+        languageServerPanel.setExperimentalContent(experimentalContent);
+    }
+
+    public String getClientConfigurationContent() {
+        return languageServerPanel.getClientConfigurationContent();
+    }
+
+    public void setClientConfigurationContent(String clientConfigurationContent) {
+        languageServerPanel.setClientConfigurationContent(clientConfigurationContent);
+    }
+
+    public String getInstallerConfigurationContent() {
+        return languageServerPanel.getInstallerConfigurationContent();
+    }
+
+    public void setInstallerConfigurationContent(String installerConfigurationContent) {
+        languageServerPanel.setInstallerConfigurationContent(installerConfigurationContent);
+    }
+
+    public String getWorkspaceFolderStrategyConfiguration() {
+        return languageServerPanel.getWorkspaceFoldersPanel() != null ?
+                languageServerPanel.getWorkspaceFoldersPanel().getJsonConfiguration() : null;
+    }
+
+    public void setWorkspaceFolderStrategyConfiguration(String workspaceFolderStrategyConfiguration) {
+        if (languageServerPanel.getWorkspaceFoldersPanel() != null) {
+            // Through the panel, which also shows where the language server runs without a working directory
+            languageServerPanel.setWorkspaceFolderStrategyConfiguration(workspaceFolderStrategyConfiguration);
+        }
+    }
+
+    @Override
+    public void dispose() {
+        disposed = true;
+        languageServerPanel.dispose();
+    }
+
+    public List<ServerMappingSettings> getMappings() {
+        return mappingPanel.getAllMappings();
+    }
+
+    /**
+     * Returns true if the command is editing and false otherwise.
+     *
+     * @return true if the command is editing and false otherwise.
+     */
+    public boolean isEditingCommand() {
+        return languageServerPanel.getCommandLineWidget() != null && languageServerPanel.getCommandLineWidget().hasFocus();
+    }
+
+
+    public interface LanguageServerNameProvider {
+        String getDisplayName();
+    }
+}

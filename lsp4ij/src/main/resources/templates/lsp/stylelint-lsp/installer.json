@@ -1,0 +1,54 @@
+{
+  "id": "stylelint-lsp",
+  "name": "Stylelint Language Server",
+  "executeOnStartServer": false,
+  "properties": {
+    "workingDir" : "$USER_HOME$/.lsp4ij/lsp/stylelint-lsp/node_modules"
+  },
+  "check": {
+    "exec": {
+      "name": "Trying current command",
+      "command": "${server.command}",
+      "timeout": 2000,
+      "onSuccess": {
+        "initialize": {
+          "name": "Check that stylelint-lsp starts"
+        }
+      }
+    }
+  },
+  "run": {
+    "exec": {
+      "name": "Install Stylelint Language Server",
+      "workingDir": "${workingDir}",
+      "ignoreStderr": true,
+      "command": {
+        "windows": "npm.cmd install stylelint-lsp --force",
+        "default": "npm install stylelint-lsp --force"
+      },
+      "onSuccess": {
+        "configureServer": {
+          "name": "Configure Stylelint Language Server command",
+          "command": {
+            "windows": "\"${workingDir}/.bin/stylelint-lsp.cmd\" --stdio",
+            "default": "\"${workingDir}/.bin/stylelint-lsp\" --stdio"
+          },
+          "update": true
+        }
+      }
+    }
+  },
+  "start": {
+    "checkRuntime": {
+      "name": "Check that Node.js runs where stylelint-lsp starts",
+      "runtime": "Node.js",
+      "url": "https://nodejs.org/",
+      "program": ["node", "nodejs"],
+      "command": "\"${runtime.program}\" --version",
+      "versionManagers": {
+        "mise": "node",
+        "asdf": "nodejs"
+      }
+    }
+  }
+}

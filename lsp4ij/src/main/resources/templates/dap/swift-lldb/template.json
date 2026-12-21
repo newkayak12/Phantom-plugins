@@ -1,0 +1,75 @@
+{
+  "id": "swift-lldb",
+  "name": "Swift lldb-dap",
+  "launch": {
+    "default": "lldb-dap"
+  },
+  "attach": {
+    "port": "$port"
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "name": "C++"
+      }
+    },
+    {
+      "fileType": {
+        "patterns": [
+          "*.swiftinterface",
+          "*.swift"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "patterns": [
+          "*.m"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "patterns": [
+          "*.mm"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "patterns": [
+          "*.c",
+          "*.i"
+        ]
+      }
+    },
+    {
+      "fileType": {
+        "patterns": [
+          "*.cpp",
+          "*.cppm",
+          "*.cc",
+          "*.ccm",
+          "*.cxx",
+          "*.cxxm",
+          "*.c++",
+          "*.c++m",
+          "*.hpp",
+          "*.hh",
+          "*.hxx",
+          "*.h++",
+          "*.h",
+          "*.ii",
+          "*.ino",
+          "*.inl",
+          "*.ipp",
+          "*.ixx",
+          "*.tpp",
+          "*.txx",
+          "*.hpp.in",
+          "*.h.in"
+        ]
+      }
+    }
+  ]
+}

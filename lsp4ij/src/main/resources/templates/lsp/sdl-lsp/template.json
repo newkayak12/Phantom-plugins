@@ -1,0 +1,17 @@
+{
+  "id": "sdl-lsp",
+  "name": "Smart Data Lake Language Server",
+  "programArgs": {
+    "default": "java -jar \"$USER_HOME$/.lsp4ij/lsp/sdl-lsp/sdl-lsp.jar\""
+  },
+  "fileTypeMappings": [
+    {
+      "fileType": {
+        "patterns": [
+          "*.conf"
+        ]
+      },
+      "languageId": "hocon"
+    }
+  ]
+}
