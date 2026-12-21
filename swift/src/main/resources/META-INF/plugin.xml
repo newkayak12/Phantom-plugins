@@ -20,6 +20,7 @@
     <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
                              key="settings.title"/>
+    <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
   </extensions>
 
   <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
