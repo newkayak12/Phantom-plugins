@@ -47,7 +47,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Support for OpenAPI | [openapi](./openapi/KOR.md) · [English](./openapi/README.md) | OpenAPI/Swagger 스펙의 `$ref` 이동·자동완성·오류, 스펙 ↔ 핸들러 거터 |
 | Support for GraphQL | [graphql](./graphql/KOR.md) · [English](./graphql/README.md) | GraphQL 스키마·쿼리 편집과 이동, 스키마 필드 ↔ Spring GraphQL 핸들러, 핸들러 없는 루트 필드 경고 |
 | Support for AsyncAPI | [asyncapi](./asyncapi/KOR.md) · [English](./asyncapi/README.md) | AsyncAPI 2/3 자동완성·검증, 채널 ↔ `@KafkaListener`/`KafkaTemplate` 거터, `$ref` 이동·오류 |
-| Support for Android | [android](./android/KOR.md) · [English](./android/README.md) | Android SDK·프로젝트 감지, 기기와 에뮬레이터(시작, 종료, Wi-Fi 연결), 앱·수준·텍스트로 거른 logcat |
+| Support for Android | [android](./android/KOR.md) · [English](./android/README.md) | Android SDK·프로젝트 감지, 기기와 에뮬레이터(시작, 종료, Wi-Fi 연결), 앱·수준·텍스트로 거른 logcat, Android App 실행/디버그 구성 |
 | Phantom HTTP Client | [http-client](./http-client/KOR.md) · [English](./http-client/README.md) | `.http` / `.rest` 요청을 에디터에서 실행: 환경 변수, `import` / `run`, 검사, 응답 창 |
 | Support for gRPC | [grpc](./grpc/KOR.md) · [English](./grpc/README.md) | `.proto` 편집: 강조, 문법 오류, 구조 보기, 메시지·enum·import 이동, 사용처 찾기와 이름 바꾸기 |
 | Support for Terraform | [terraform](./terraform/KOR.md) · [English](./terraform/README.md) | `.tf`/`.tfvars` 편집: 강조, 문법 오류, 서식 정리, 구조 보기, 변수·local·모듈·리소스 이동, 사용처 찾기와 이름 바꾸기, 선언 없는 참조 경고, 블록과 자주 쓰는 리소스 인자 자동 완성 |

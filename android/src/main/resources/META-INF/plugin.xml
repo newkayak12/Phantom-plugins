@@ -5,13 +5,13 @@
   <category>Mobile</category>
   <description><![CDATA[
   Works with Android apps built with Gradle, using the Android SDK already on this machine: finds the SDK, lists
-  connected devices and emulators, starts and stops emulators and shows an app's logcat. The SDK tools run only when you
+  connected devices and emulators, starts and stops emulators, installs and runs or debugs an app, and shows its logcat. The SDK tools run only when you
   press a button; the plugin makes no network requests and collects nothing.
   ]]></description>
 
-  <dependencies>
-    <plugin id="com.intellij.modules.lang"/>
-  </dependencies>
+  <depends>com.intellij.modules.lang</depends>
+  <!-- Debugging attaches the Java plugin's Remote JVM Debug; without the Java plugin, Run still works. -->
+  <depends optional="true" config-file="android-java.xml">com.intellij.java</depends>
 
   <resource-bundle>messages.AndroidBundle</resource-bundle>
   <extensions defaultExtensionNs="com.intellij">
@@ -20,5 +20,6 @@
                              instance="dev.phantom.android.AndroidSettingsConfigurable"/>
     <toolWindow id="Android" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowRun" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.android.AndroidToolWindowFactory"/>
+    <configurationType implementation="dev.phantom.android.AndroidRunConfigurationType"/>
   </extensions>
 </idea-plugin>

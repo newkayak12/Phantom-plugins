@@ -31,4 +31,17 @@ SDK 패키지 설치와 업데이트는 Android Studio나 `sdkmanager`로 합니
 
 SDK 도구는 도구 창을 열거나 버튼을 누를 때만 실행됩니다. 시작 작업, 네트워크 요청, 수집은 없습니다.
 
-아직 없음: 실행/디버그 구성(Gradle `install<Variant>`, 액티비티 실행, `adb forward`로 디버거 연결).
+## Android App 실행 구성
+
+**Run | Edit Configurations | + | Android App**에 Gradle 모듈(`:app`), 빌드 변형(`debug`), 필요하면 기기 시리얼(비우면
+연결된 유일한 기기)을 넣습니다. **Run**은
+
+1. IDE의 Gradle 지원으로 `<모듈>:install<Variant>`를 실행하고(출력은 Run 도구 창), `ANDROID_SERIAL`을 고른 기기로
+   맞춥니다.
+2. `build/intermediates/merged_manifests`의 병합 매니페스트에서 실행 액티비티(`MAIN` + `LAUNCHER`)를 읽습니다.
+3. `adb shell am start -n`으로 시작합니다.
+
+**Debug**는 `-D`로 액티비티를 시작해 앱이 디버거를 기다리게 하고, `adb forward tcp:0 jdwp:<pid>`로 로컬 포트를 앱의
+JDWP에 연결한 뒤 Remote JVM Debug 세션을 붙입니다. 디버그에는 Java 플러그인이 필요하고 Run에는 필요 없습니다.
+
+병합 매니페스트는 기본 빌드 경로에 있어야 합니다. settings에서 `projectDir`로 옮긴 모듈은 찾지 못합니다.
