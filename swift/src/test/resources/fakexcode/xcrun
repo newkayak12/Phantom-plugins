@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for xcrun simctl: logs its arguments, and a launched app prints a console line
+echo "xcrun $*" >> "$FAKE_XCODE_LOG"
+if [ "$2" = launch ]; then echo 'app console line'; fi
+exit 0
