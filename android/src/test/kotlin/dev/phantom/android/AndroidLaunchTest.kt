@@ -74,6 +74,7 @@ class AndroidLaunchTest : UsefulTestCase() {
   }
 
   fun testForwardedPortAndDeviceChoice() {
+    assertEquals(listOf("-s", "R58M12345AB", "forward", "tcp:0", "jdwp:4321"), AndroidLaunch.forwardArgs("R58M12345AB", 4321))
     assertEquals(38415, AndroidLaunch.forwardedPort("38415\n"))
     assertNull(AndroidLaunch.forwardedPort("error: no devices/emulators found\n"))
     val emulator = AdbDevice("emulator-5554", "device", null)

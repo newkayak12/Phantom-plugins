@@ -9,9 +9,9 @@
   press a button; the plugin makes no network requests and collects nothing.
   ]]></description>
 
-  <dependencies>
-    <plugin id="com.intellij.modules.lang"/>
-  </dependencies>
+  <depends>com.intellij.modules.lang</depends>
+  <!-- Debugging attaches the Java plugin's Remote JVM Debug; without the Java plugin, Run still works. -->
+  <depends optional="true" config-file="android-java.xml">com.intellij.java</depends>
 
   <resource-bundle>messages.AndroidBundle</resource-bundle>
   <extensions defaultExtensionNs="com.intellij">

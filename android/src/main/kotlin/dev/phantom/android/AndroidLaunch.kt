@@ -67,6 +67,9 @@ object AndroidLaunch {
   /** `adb forward tcp:0 jdwp:<pid>` prints the local port it picked. */
   fun forwardedPort(output: String): Int? = output.trim().lineSequence().lastOrNull()?.trim()?.toIntOrNull()
 
+  /** A free local port (tcp:0) forwarded to the app's JDWP endpoint, which only exists while the process is debuggable. */
+  fun forwardArgs(serial: String, pid: Int): List<String> = listOf("-s", serial, "forward", "tcp:0", "jdwp:$pid")
+
   /** The configured serial, else the only device that is online; null when none or several fit. */
   fun chooseDevice(devices: List<AdbDevice>, serial: String?): AdbDevice? {
     val online = devices.filter { it.state == "device" }

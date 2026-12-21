@@ -1,0 +1,5 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <programRunner implementation="dev.phantom.android.AndroidDebugRunner"/>
+  </extensions>
+</idea-plugin>

@@ -64,6 +64,22 @@ class AndroidRunState(
     val started = SdkTools.run(adb, *AndroidLaunch.amStartArgs(device.serial, target, debug).toTypedArray())
     handler.print(started.stdout + started.stderr)
     if (started.exitCode != 0 || started.stdout.contains("Error")) fail("run.start.failed", target.component)
+    if (debug) attachDebugger(adb, device.serial, target, handler)
+  }
+
+  /**
+   * am start -D holds the app until a debugger attaches; the platform's Remote JVM Debug configuration attaches to the
+   * port adb forwards to the process's JDWP endpoint, as Android Studio does through its own ddmlib connection.
+   */
+  private fun attachDebugger(adb: Path, serial: String, target: LaunchTarget, handler: LaunchHandler) {
+    val pid = (1..PID_ATTEMPTS).firstNotNullOfOrNull {
+      SdkTools.run(adb, "-s", serial, "shell", "pidof", "-s", target.packageName).stdout.trim().toIntOrNull()
+        ?: null.also { Thread.sleep(PID_WAIT_MS) }
+    } ?: fail("status.not.running", target.packageName)
+    val forward = SdkTools.run(adb, *AndroidLaunch.forwardArgs(serial, pid).toTypedArray())
+    val port = AndroidLaunch.forwardedPort(forward.stdout) ?: fail("run.forward.failed", (forward.stdout + forward.stderr).trim())
+    handler.print(AndroidBundle.message("run.step.attach", pid, port))
+    JdwpAttach.attach(project, target.packageName, port)
   }
 
   private val debug get() = executor.id == DefaultDebugExecutor.EXECUTOR_ID
@@ -98,6 +114,8 @@ class AndroidRunState(
   companion object {
     /** The Gradle plugin's system id; referring to it by name keeps this plugin free of a compile dependency on Gradle. */
     private val GRADLE = ProjectSystemId("GRADLE")
+    private const val PID_ATTEMPTS = 20
+    private const val PID_WAIT_MS = 500L
   }
 }
 
