@@ -1062,7 +1062,7 @@
     {
       "id": "dev.phantom.github",
       "name": "Support for GitHub",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "source": "github",
       "description": "GitHub in the IDE: GitHub and GitHub Enterprise accounts (OAuth or token), cloning, Share Project on GitHub, pull requests (list, review with comments in the diff and editor, create, merge), gists, Open on GitHub, and GitHub Actions workflow schemas. Based on the upstream platform's GitHub plugin (Apache 2.0); org.jetbrains.plugins.github stays as an alias, so plugins depending on it keep working. Bundled with Phantom from build 262.261113 (Nov 13, 2026); older Phantom builds bundle the upstream plugin instead and don't list it.",
       "descriptionKo": "IDE 안의 GitHub: GitHub와 GitHub Enterprise 계정(OAuth 또는 토큰), 클론, GitHub에 프로젝트 공유, 풀 리퀘스트(목록, diff와 에디터에서 코멘트를 다는 리뷰, 생성, 병합), Gist, GitHub에서 열기, GitHub Actions 워크플로 스키마. 상위 플랫폼의 GitHub 플러그인(Apache 2.0)을 바탕으로 합니다. org.jetbrains.plugins.github는 별칭으로 남아 있어 이에 의존하는 플러그인이 계속 동작합니다. Phantom 빌드 262.261113(2026년 11월 13일)부터 Phantom에 번들됩니다. 이전 Phantom 빌드는 대신 상위 플러그인을 번들하며 이 플러그인을 목록에 보여 주지 않습니다.",
@@ -1073,7 +1073,7 @@
       "depends": [
         "Git4Idea"
       ],
-      "download": "github-0.1.8/github-0.1.8.zip",
+      "download": "github-0.1.9/github-0.1.9.zip",
       "detect": [],
       "aliases": [
         "org.jetbrains.plugins.github"
@@ -1452,7 +1452,7 @@
     {
       "id": "dev.phantom.local-shared-index",
       "name": "Phantom Local Shared Index",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "source": "local-shared-index",
       "description": "Reuses index data between checkouts of the same project on this machine, so a new worktree or clone does not index files that another checkout already indexed. Nothing leaves the machine. Turn it off by disabling the plugin. 0.2.0: answers the IDE index tools that Phantom AI Integration gives its agents over MCP (find_symbol, find_usages, search_text, file_outline, get_file_problems).",
       "descriptionKo": "이 컴퓨터에 있는 같은 프로젝트의 체크아웃끼리 인덱스 데이터를 재사용해, 새 워크트리나 클론이 다른 체크아웃에서 이미 인덱싱한 파일을 다시 인덱싱하지 않게 합니다. 아무것도 컴퓨터 밖으로 나가지 않습니다. 끄려면 플러그인을 비활성화합니다. 0.2.0: Phantom AI Integration이 MCP로 에이전트에게 주는 IDE 인덱스 도구(find_symbol, find_usages, search_text, file_outline, get_file_problems)에 답합니다.",
@@ -1463,7 +1463,7 @@
       "depends": [
         "com.intellij.modules.platform"
       ],
-      "download": "local-shared-index-0.2.4/local-shared-index-0.2.4.zip",
+      "download": "local-shared-index-0.2.5/local-shared-index-0.2.5.zip",
       "detect": []
     },
     {
