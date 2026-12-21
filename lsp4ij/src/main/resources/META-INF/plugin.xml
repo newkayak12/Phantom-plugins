@@ -493,11 +493,13 @@
     <idea-version since-build="253.*"/>
 
     <!-- Server Installer support -->
+    <!-- phantom-idea: qualifiedName keeps LSP4IJ's extension point names; with name= they would take the plugin id
+         dev.phantom.lsp4ij, and plugins written for LSP4IJ would find none of them. -->
     <extensionPoints>
 
         <!-- Installer task factory -->
         <extensionPoint
-                name="installerTaskFactory"
+                qualifiedName="com.redhat.devtools.lsp4ij.installerTaskFactory"
                 beanClass="com.redhat.devtools.lsp4ij.installation.definition.InstallerTaskFactoryPointBean"
                 dynamic="true">
             <with attribute="factoryClass"
@@ -556,7 +558,7 @@
 
         <!-- Language server extension point -->
         <extensionPoint
-                name="server"
+                qualifiedName="com.redhat.devtools.lsp4ij.server"
                 beanClass="com.redhat.devtools.lsp4ij.server.definition.extension.ServerExtensionPointBean"
                 dynamic="true">
             <with attribute="factoryClass" implements="com.redhat.devtools.lsp4ij.LanguageServerFactory"/>
@@ -564,19 +566,19 @@
 
         <!-- Language server mappings extension point -->
         <extensionPoint
-                name="languageMapping"
+                qualifiedName="com.redhat.devtools.lsp4ij.languageMapping"
                 beanClass="com.redhat.devtools.lsp4ij.server.definition.extension.LanguageMappingExtensionPointBean"
                 dynamic="true">
             <with attribute="documentMatcher" implements="com.redhat.devtools.lsp4ij.DocumentMatcher"/>
         </extensionPoint>
         <extensionPoint
-                name="fileTypeMapping"
+                qualifiedName="com.redhat.devtools.lsp4ij.fileTypeMapping"
                 beanClass="com.redhat.devtools.lsp4ij.server.definition.extension.FileTypeMappingExtensionPointBean"
                 dynamic="true">
             <with attribute="documentMatcher" implements="com.redhat.devtools.lsp4ij.DocumentMatcher"/>
         </extensionPoint>
         <extensionPoint
-                name="fileNamePatternMapping"
+                qualifiedName="com.redhat.devtools.lsp4ij.fileNamePatternMapping"
                 beanClass="com.redhat.devtools.lsp4ij.server.definition.extension.FileNamePatternMappingExtensionPointBean"
                 dynamic="true">
             <with attribute="documentMatcher" implements="com.redhat.devtools.lsp4ij.DocumentMatcher"/>
@@ -584,7 +586,7 @@
 
         <!-- Semantic tokens colors provider extension point -->
         <extensionPoint
-                name="semanticTokensColorsProvider"
+                qualifiedName="com.redhat.devtools.lsp4ij.semanticTokensColorsProvider"
                 beanClass="com.redhat.devtools.lsp4ij.server.definition.extension.SemanticTokensColorsProviderExtensionPointBean"
                 dynamic="true">
             <with attribute="class"
@@ -593,7 +595,7 @@
 
         <!-- Workspace folder strategy extension point -->
         <extensionPoint
-                name="workspaceFolderStrategy"
+                qualifiedName="com.redhat.devtools.lsp4ij.workspaceFolderStrategy"
                 interface="com.redhat.devtools.lsp4ij.features.workspaceFolder.WorkspaceFolderStrategyProvider"
                 dynamic="true"/>
 
@@ -1362,7 +1364,7 @@
 
         <!-- Debug adapter server extension point -->
         <extensionPoint
-                name="debugAdapterServer"
+                qualifiedName="com.redhat.devtools.lsp4ij.debugAdapterServer"
                 beanClass="com.redhat.devtools.lsp4ij.dap.definitions.extension.DebugAdapterServerExtensionPointBean"
                 dynamic="true">
             <with attribute="factoryClass"
