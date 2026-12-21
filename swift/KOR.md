@@ -9,10 +9,12 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   프로젝트 디렉터리에 `Package.swift`, `.xcodeproj`, `.xcworkspace` 중 하나가 있을 때만, Swift 파일을 열 때 시작한다.
 - **SwiftPM 실행 구성**: 패키지 디렉터리에서 `swift build`(`--product` 선택), `swift run <제품>`, `swift test`(`--filter`
   선택)를 추가 인수와 함께 실행한다. 편집 화면을 열면 `swift package describe --type json`에서 실행 제품 목록을 읽는다.
-- **툴체인**: `sourcekit-lsp`와 `swift`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
+- **디버깅**: `run` 명령의 SwiftPM 실행 구성을 Debug로 실행하면 제품을 빌드해 툴체인의 `lldb-dap`(LLDB 디버그 어댑터)에서
+  실행한다. `.swift` 파일에 중단점을 둘 수 있다.
+- **툴체인**: `sourcekit-lsp`, `swift`, `lldb-dap`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
   `xcrun --find`, 그다음 PATH에서 찾는다.
 
 시작 작업이 없고 네트워크 요청도 하지 않는다. 도구는 Swift 파일을 열거나 실행 구성을 시작할 때만 실행된다.
 
-아직 없음: `lldb-dap` 디버깅(LSP4IJ의 사용자 정의 *Swift lldb-dap* 디버그 어댑터로 직접 설정하면 동작), 테스트 트리에
+아직 없음: 테스트 트리에
 `swift test` 결과 표시, iOS 시뮬레이터.

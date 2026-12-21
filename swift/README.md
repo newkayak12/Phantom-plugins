@@ -11,11 +11,12 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
 - **SwiftPM run configuration**: `swift build` (optionally `--product`), `swift run <product>` and `swift test`
   (optionally `--filter`) in a package directory, with extra arguments. The editor lists the package's executable
   products, read from `swift package describe --type json` when you open it.
-- **Toolchain**: `sourcekit-lsp` and `swift` come from the directory set in **Settings | Languages & Frameworks | Swift**,
+- **Debugging**: Debug on a SwiftPM run configuration with the `run` command builds the product and starts it under
+  the toolchain's `lldb-dap` (LLDB's debug adapter), with breakpoints set in `.swift` files.
+- **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 
 The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
 start a run configuration.
 
-Not yet: debugging through `lldb-dap` (LSP4IJ's user-defined *Swift lldb-dap* debug adapter works by hand),
-`swift test` results in the test tree, and the iOS Simulator.
+Not yet: `swift test` results in the test tree, and the iOS Simulator.
