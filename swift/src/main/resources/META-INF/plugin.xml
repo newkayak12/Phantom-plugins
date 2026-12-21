@@ -21,6 +21,8 @@
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
                              key="settings.title"/>
     <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
+    <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.swift.simulator.SimulatorToolWindowFactory"/>
   </extensions>
 
   <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
