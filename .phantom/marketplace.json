@@ -513,7 +513,7 @@
     {
       "id": "dev.phantom.ai",
       "name": "Phantom AI Integration",
-      "version": "0.7.14",
+      "version": "0.7.15",
       "source": "ai-integrations",
       "description": "Claude Code and Codex next to your projects (0.3.16): a tree of the current project's worktrees and agent sessions beside the agent terminals in one tool window, a board editor tab, an agent dashboard, usage in the status bar and opt-in remote control from another device's browser. Select code in the editor and type an AI command to leave an AI memo (kept in memory only, following its code as lines move), then send the checked memos to a session as one prompt, queued while that session is busy. Agents open files at a line in the editor and read what you are looking at through Phantom's own MCP server, with no setup. A small public API, dev.phantom.ai.api, lets other plugins read sessions (with the subagents each started, since 0.3.1, and what each is doing right now, since 0.3.8) and worktrees and focus or start a session. Agents keep running in tmux when their project window closes and reattach when it reopens. Needs Phantom Workspaces. 0.3.22: agents read one declaration (read_symbol), replace one or insert next to it (replace_symbol, insert_code) as undoable IDE edits, and read the end of a Run console filtered by a pattern (get_run_output). 0.3.23: with Phantom Database Console, agents list its data sources, tables and columns and run read-only queries (list_databases, list_tables, describe_table, query_database); passwords stay in Phantom. 0.3.24: agent teams, detached-session reattach, the hook server and Remote Control wait until they are needed. 0.3.25: agents draft changes with draft_sql, which writes the SQL into the data source's console in the editor and never runs it; reads stay read-only and rolled back. 0.7.0: needs Phantom Local Shared Index, which answers find_symbol, find_usages, file_outline and get_file_problems and adds search_text (text through Find in Files, with the lines around each match).",
       "descriptionKo": "프로젝트 옆의 Claude Code와 Codex입니다(0.3.16). 한 도구 창에서 에이전트 터미널 옆에 현재 프로젝트의 워크트리와 에이전트 세션 트리, 보드 에디터 탭, 에이전트 대시보드, 상태 표시줄의 사용량, 다른 기기 브라우저에서 쓰는 선택형 원격 제어를 제공합니다. 에디터에서 코드를 고르고 AI 명령을 입력하면 AI 메모가 남고(메모리에만 두며 줄이 움직이면 코드를 따라감), 체크한 메모를 한 프롬프트로 세션에 보냅니다. 세션이 바쁘면 대기열에 넣습니다. 에이전트는 Phantom 자체 MCP 서버로, 설정 없이 에디터에서 파일을 특정 줄로 열고 사용자가 보고 있는 것을 읽습니다. 작은 공개 API dev.phantom.ai.api로 다른 플러그인이 세션(0.3.1부터 각 세션이 시작한 서브에이전트, 0.3.8부터 지금 하는 일 포함)과 워크트리를 읽고 세션에 포커스하거나 시작할 수 있습니다. 프로젝트 창을 닫아도 에이전트는 tmux에서 계속 돌고, 다시 열면 다시 붙습니다. Phantom Workspaces가 필요합니다. 0.3.22: 에이전트가 선언 하나를 읽고(read_symbol), 바꾸거나 그 옆에 넣으며(replace_symbol, insert_code) 되돌릴 수 있는 IDE 편집으로 처리하고, Run 콘솔 끝부분을 패턴으로 걸러 읽습니다(get_run_output). 0.3.23: Phantom Database Console이 있으면 에이전트가 데이터 소스, 테이블, 컬럼을 나열하고 읽기 전용 쿼리를 실행합니다(list_databases, list_tables, describe_table, query_database). 비밀번호는 Phantom 안에 남습니다. 0.3.24: 에이전트 팀, 분리된 세션 다시 붙기, 훅 서버, Remote Control은 필요할 때까지 기다립니다. 0.3.25: 에이전트가 draft_sql로 변경 초안을 만들면 에디터의 데이터 소스 콘솔에 SQL을 쓰기만 하고 실행하지 않습니다. 읽기는 읽기 전용이며 롤백됩니다. 0.7.0: Phantom Local Shared Index가 필요하며, 이것이 find_symbol, find_usages, file_outline, get_file_problems에 답하고 search_text(Find in Files로 찾은 텍스트와 앞뒤 줄)를 더합니다.",
@@ -529,7 +529,7 @@
         "Git4Idea",
         "org.jetbrains.plugins.github"
       ],
-      "download": "ai-integrations-0.7.14/ai-integrations-0.7.14.zip",
+      "download": "ai-integrations-0.7.15/ai-integrations-0.7.15.zip",
       "versions": [
         {
           "version": "0.6.0",
@@ -1796,6 +1796,55 @@
       "since": "262.261221",
       "until": "262.*",
       "download": "maven-262.261221/Maven-262.261221.zip"
+    },
+    {
+      "id": "dev.phantom.lsp4ij",
+      "name": "Phantom Language Server Client",
+      "version": "0.1.0",
+      "source": "lsp4ij",
+      "description": "A Language Server Protocol and Debug Adapter Protocol client, based on Red Hat's LSP4IJ 0.31.0 (EPL-2.0): completion, navigation, diagnostics, formatting and debugging from any language server or debug adapter, set up by other plugins or by hand. Keeps LSP4IJ's plugin id as an alias, so plugins written for LSP4IJ work with it. Nothing runs or downloads on its own.",
+      "descriptionKo": "Red Hat의 LSP4IJ 0.31.0(EPL-2.0)을 바탕으로 한 언어 서버(LSP)·디버그 어댑터(DAP) 클라이언트입니다. 다른 플러그인이나 사용자가 설정한 언어 서버와 디버그 어댑터로 자동 완성, 이동, 진단, 서식, 디버깅을 제공합니다. LSP4IJ의 플러그인 id를 별칭으로 유지해 LSP4IJ용 플러그인도 그대로 동작합니다. 스스로 실행하거나 내려받는 것은 없습니다.",
+      "vendor": "Phantom",
+      "category": "Languages",
+      "since": "262",
+      "until": "262.*",
+      "depends": [
+        "com.intellij.modules.lang"
+      ],
+      "download": "lsp4ij-0.1.0/lsp4ij-0.1.0.zip"
+    },
+    {
+      "id": "dev.phantom.swift",
+      "name": "Support for Swift",
+      "version": "0.1.0",
+      "source": "swift",
+      "description": "Swift with the toolchain on your machine, as VS Code's Swift extension does: .swift files edited with SourceKit-LSP (completion, navigation, diagnostics, semantic highlighting) in projects with Package.swift, .xcodeproj or .xcworkspace; SwiftPM run configurations for swift build, run and test; Debug of SwiftPM executables with lldb-dap; and on macOS with Xcode an iOS Simulator tool window (list, boot, shut down) and run configuration that builds a scheme with xcodebuild, installs and launches the app with its console output.",
+      "descriptionKo": "VS Code의 Swift 확장처럼 컴퓨터에 설치된 툴체인으로 Swift를 지원합니다. Package.swift, .xcodeproj, .xcworkspace가 있는 프로젝트에서 .swift 파일을 SourceKit-LSP로 편집하고(자동 완성, 이동, 진단, 의미 기반 하이라이팅), SwiftPM 실행 구성으로 swift build, run, test를 실행하며, SwiftPM 실행 파일을 lldb-dap으로 디버깅합니다. Xcode가 있는 macOS에서는 iOS Simulator 도구 창(목록, 부팅, 종료)과, xcodebuild로 스킴을 빌드해 앱을 설치·실행하고 콘솔 출력을 보여 주는 실행 구성을 제공합니다.",
+      "vendor": "Phantom",
+      "category": "Languages",
+      "since": "262",
+      "until": "262.*",
+      "depends": [
+        "com.intellij.modules.lang",
+        "dev.phantom.lsp4ij"
+      ],
+      "download": "swift-0.1.0/swift-0.1.0.zip"
+    },
+    {
+      "id": "dev.phantom.android",
+      "name": "Support for Android",
+      "version": "0.1.0",
+      "source": "android",
+      "description": "Android development without Android Studio: finds the Android SDK and Android Gradle projects; an Android tool window lists devices and emulators, starts and stops emulators, connects devices over Wi-Fi and shows logcat filtered by app, level and text; an Android App run configuration installs a variant with Gradle and starts its launcher activity, and Debug attaches the Java debugger through adb (with the Java plugin). SDK tools run only when you use them.",
+      "descriptionKo": "Android Studio 없이 Android 개발을 지원합니다. Android SDK와 Android Gradle 프로젝트를 찾고, Android 도구 창에서 기기·에뮬레이터 목록, 에뮬레이터 시작·종료, Wi-Fi 연결, 앱·수준·텍스트로 거른 logcat을 보여 줍니다. Android App 실행 구성은 Gradle로 변형을 설치하고 실행 액티비티를 시작하며, Debug는 adb로 Java 디버거를 붙입니다(Java 플러그인 필요). SDK 도구는 사용할 때만 실행합니다.",
+      "vendor": "Phantom",
+      "category": "Frameworks",
+      "since": "262",
+      "until": "262.*",
+      "depends": [
+        "com.intellij.modules.lang"
+      ],
+      "download": "android-0.1.0/android-0.1.0.zip"
     }
   ]
 }
