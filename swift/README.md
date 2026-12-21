@@ -5,15 +5,17 @@
 Swift editing, building, running and testing with the toolchain you already have (Xcode or swift.org), as VS Code's
 Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4ij`).
 
-- **Editing**: `.swift` files open with SourceKit-LSP for completion, navigation, hover, diagnostics, rename, formatting
-  and semantic highlighting. It starts only in a project whose directory has `Package.swift`, an `.xcodeproj` or an
-  `.xcworkspace`, and only once a Swift file is opened.
+- **Editing**: `.swift` files are colored by the plugin's own lexer (keywords, strings with interpolation, raw and
+  multi-line strings, nested comments, numbers, attributes, `#` directives; colors in **Settings | Editor | Color Scheme |
+  Swift**), with brace matching and Comment Line/Block. SourceKit-LSP adds completion, navigation, hover, diagnostics,
+  rename, formatting and semantic highlighting. It starts once a Swift file is opened, also in a folder holding several
+  projects: sourcekit-lsp uses the nearest `Package.swift` (or `compile_commands.json`) above each file.
 - **SwiftPM run configuration**: `swift build` (optionally `--product`), `swift run <product>` and `swift test`
   (optionally `--filter`) in a package directory, with extra arguments. The editor lists the package's executable
   products, read from `swift package describe --type json` when you open it.
 - **Debugging**: Debug on a SwiftPM run configuration with the `run` command builds the product and starts it under
   the toolchain's `lldb-dap` (LLDB's debug adapter), with breakpoints set in `.swift` files.
-- **iOS Simulator** (macOS with Xcode): the *iOS Simulator* tool window lists the simulators with Boot and Shut Down.
+- **iOS Simulator** (macOS with Xcode): the *iOS Simulator* tool window (shown when the project or a subfolder up to three levels down has `Package.swift`, an `.xcodeproj` or an `.xcworkspace`) lists the simulators with Boot and Shut Down.
   The *iOS Simulator* run configuration builds a scheme with `xcodebuild` for the chosen simulator, installs the app
   with `simctl install` and launches it with `simctl launch --console-pty`, so its output shows in the run console.
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
