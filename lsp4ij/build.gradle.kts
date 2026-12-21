@@ -47,3 +47,18 @@ dependencies {
   testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
   testImplementation("org.junit.platform:junit-platform-launcher")
 }
+
+// As upstream's build: its tests expect these settings. Upstream's test fork interceptor (TestForkSandbox, registered in
+// the test resources) gives each forked JVM its own IDE directories.
+tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
+  systemProperty("idea.log.leaked.projects.in.tests", "false")
+  // IntelliJ's IDE discovery file write on project close can outlive a test and trip its thread leak check
+  systemProperty("jetbrains.ide.builtin.descovery.enabled", "false")
+  maxParallelForks = 4
+  systemProperty("lsp4ij.test.forks", 4)
+  systemProperty("junit.platform.launcher.interceptors.enabled", "true")
+  // Not run, as upstream's own test task leaves them out: they need IntelliJ's JavaScript plugin or the Notebook Files
+  // plugin, which Phantom has neither of. BundledTemplateDocsLinkTest checks pages under upstream's docs/, not copied.
+  exclude("**/*JavaScriptPluginTest.class", "**/*NotebookPluginTest.class", "**/BundledTemplateDocsLinkTest.class")
+}
