@@ -54,7 +54,8 @@ sealed interface DbOutcome {
 
 /**
  * JDBC connections of the project's data sources. Each driver runs in its own class loader, created from the driver
- * jars with the JDK platform loader as parent, and is called directly instead of through `DriverManager`.
+ * jars with the JDK platform loader as parent, and is called directly instead of through `DriverManager`. Server drivers
+ * share their loader across projects ([DbDriverLoaders]); in-memory and embedded databases keep one per project.
  *
  * A data source has at most two open connections: one for consoles and one for the schema tree, so browsing does not
  * wait for a long query. A connection closes after [IDLE] without use; nothing stays open after the project closes.
@@ -78,6 +79,8 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
     var openedAt: Long = 0
     /** The SSH tunnel [connection] goes through, released when it closes. */
     var lease: DbTunnelLease? = null
+    /** The shared driver [connection] was made with, released when it closes; null for a per-project driver. */
+    var driverLease: DbDriverLoaders.Lease? = null
     var idleClose: Job? = null
     /** Where [connection] is, as far as console schema choices go. */
     var schema = DbSessionSchema()
@@ -85,6 +88,8 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
 
   private val loaders = ConcurrentHashMap<List<Path>, URLClassLoader>()
   private val drivers = ConcurrentHashMap<Pair<List<Path>, String>, Driver>()
+  /** Shared drivers of connections from the public [open], which this service does not track; released when the project closes. */
+  private val strayDriverLeases = java.util.concurrent.ConcurrentLinkedQueue<DbDriverLoaders.Lease>()
   private val sessions = ConcurrentHashMap<SessionKey, Session>()
   private val sessionListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
   /** SSH tunnels of data sources that connect through one, shared by their sessions. */
@@ -234,10 +239,18 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
         tunnel = tunnels.throwaway(dataSource, DbTunnelUrls.target(connectionUrl(definition, dataSource), definition, dataSource), sshSecret)
       }
       // the dialog shows the error inline: no balloon on top of it
-      open(dataSource, password ?: "", notify = false, tunnel = tunnel).use { c ->
-        val md = c.metaData
-        return PhantomDbBundle.message("db.test.ok", "${md.databaseProductName} ${md.databaseProductVersion}",
-                                       "${md.driverName} ${md.driverVersion}")
+      val (connection, driverLease) = connect(dataSource, password ?: "", notify = false) {
+        tunnel ?: throw IllegalStateException("an SSH data source connects through a tunnel")
+      }
+      try {
+        connection.use { c ->
+          val md = c.metaData
+          return PhantomDbBundle.message("db.test.ok", "${md.databaseProductName} ${md.databaseProductVersion}",
+                                         "${md.driverName} ${md.driverVersion}")
+        }
+      }
+      finally {
+        driverLease?.release()
       }
     }
     finally {
@@ -249,11 +262,12 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
   private fun openSession(dataSource: DbDataSource, session: Session): Connection {
     var lease: DbTunnelLease? = null
     try {
-      val connection = open(dataSource, null, ask = true) { target ->
+      val (connection, driverLease) = connect(dataSource, null, ask = true) { target ->
         tunnels.acquire(dataSource, target) { DbDataSourceService.getInstance(project).sshSecret(dataSource) }.also { lease = it }.tunnel
       }
       session.connection = connection
       session.lease = lease
+      session.driverLease = driverLease
       session.openedAt = System.currentTimeMillis()
       sessionsChanged()
       return connection
@@ -268,15 +282,20 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
    * Blocking. A `null` [password] means the saved one. [notify]: a driver that cannot be found also shows a balloon.
    * A data source with SSH goes through [tunnel] (Test Connection's own).
    */
-  fun open(dataSource: DbDataSource, password: String?, notify: Boolean = true, tunnel: DbTunnel? = null): Connection =
-    open(dataSource, password, notify) { tunnel ?: throw IllegalStateException("an SSH data source connects through a tunnel") }
+  fun open(dataSource: DbDataSource, password: String?, notify: Boolean = true, tunnel: DbTunnel? = null): Connection {
+    val (connection, driverLease) = connect(dataSource, password, notify) {
+      tunnel ?: throw IllegalStateException("an SSH data source connects through a tunnel")
+    }
+    driverLease?.let { strayDriverLeases.add(it) }
+    return connection
+  }
 
   /**
    * [ask]: a data source whose password is saved "never" asks for it first, and a sign-in the database refuses asks again
    * (as DataGrip does) until it succeeds or is cancelled.
    */
-  private fun open(dataSource: DbDataSource, password: String?, notify: Boolean = true, ask: Boolean = false,
-                   tunnel: (DbHostPort) -> DbTunnel): Connection {
+  private fun connect(dataSource: DbDataSource, password: String?, notify: Boolean = true, ask: Boolean = false,
+                      tunnel: (DbHostPort) -> DbTunnel): Pair<Connection, DbDriverLoaders.Lease?> {
     val definition = dataSource.driver()
     if (definition == null) {
       val name = dataSource.driverId?.takeIf { it.isNotEmpty() } ?: dataSource.url
@@ -289,7 +308,23 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
       if (notify) DbDriverActions.notifyMissing(project, dataSource, definition, message)
       throw DbException(message)
     }
-    val driver = drivers.computeIfAbsent(located.jars to definition.driverClass) { loadDriver(it.first, it.second) }
+    // an in-memory or embedded database lives in the driver's classes: a loader shared with other projects would share it
+    if (!DbDriverLoaders.sharesDriver(connectionUrl(definition, dataSource).trim())) {
+      val driver = drivers.computeIfAbsent(located.jars to definition.driverClass) { loadDriver(it.first, it.second) }
+      return connect(dataSource, definition, located, driver, password, ask, tunnel) to null
+    }
+    val driverLease = DbDriverLoaders.getInstance().acquire(located.jars, definition.driverClass)
+    try {
+      return connect(dataSource, definition, located, driverLease.driver, password, ask, tunnel) to driverLease
+    }
+    catch (e: Throwable) {
+      driverLease.release()
+      throw e
+    }
+  }
+
+  private fun connect(dataSource: DbDataSource, definition: DbDriverDefinition, located: DbDriver, driver: Driver,
+                      password: String?, ask: Boolean, tunnel: (DbHostPort) -> DbTunnel): Connection {
     val asks = ask && password == null && dataSource.authKind == DbAuthKind.PASSWORD
     var signIn = dataSource
     var secret = (password ?: DbDataSourceService.getInstance(project).password(dataSource.id))?.takeIf { it.isNotEmpty() }
@@ -386,6 +421,8 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
     }
     session.lease?.release()
     session.lease = null
+    session.driverLease?.release()
+    session.driverLease = null
     if (c != null) sessionsChanged()
   }
 
@@ -396,8 +433,10 @@ class DbConnectionService(private val project: Project, private val cs: Coroutin
         runCatching { if (!it.autoCommit) it.rollback() }
         runCatching { it.close() }
       }
+      session.driverLease?.release()
     }
     sessions.clear()
+    generateSequence { strayDriverLeases.poll() }.forEach { it.release() }
     tunnels.closeAll()
     for (loader in loaders.values) {
       // MySQL Connector/J keeps a cleanup thread per loader; stop it so the loader can go
