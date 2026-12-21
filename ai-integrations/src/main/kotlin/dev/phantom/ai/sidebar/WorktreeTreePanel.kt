@@ -102,7 +102,13 @@ class WorktreeTreePanel(
   private val scroll = ScrollPaneFactory.createScrollPane(tree)
   private val refreshQueued = AtomicBoolean()
   // the elapsed times move on while shown: re-timed from the last model, as a full refresh runs git and PR lookups
-  private val ticker = javax.swing.Timer(TICK_MS) { if (isShowing) retime(System.currentTimeMillis()) }
+  // Orca's agents send no events here: while Orca is installed the ticker also lists them again (OrcaAgents)
+  private val ticker = javax.swing.Timer(TICK_MS) {
+    if (isShowing) {
+      retime(System.currentTimeMillis())
+      if (OrcaAgents.installed) refresh()
+    }
+  }
   private var repoOfWorktree: Map<String, RepoNode> = emptyMap()
   private var nestedOf: Map<String, NestedWorktree> = emptyMap()
   private val known = HashSet<String>() // rows seen before: a new row opens, an old one keeps what the user chose
@@ -249,7 +255,7 @@ class WorktreeTreePanel(
       val state = AiState.getInstance()
       val built = bestEffort {
         SidebarModel.build(
-          repos.roots(), worktrees, SessionStore.getInstance().all(),
+          repos.roots(), worktrees, SessionStore.getInstance().all() + OrcaAgents.sessions(),
           state.state.sessions.mapNotNull(SidebarModel::saved), prTitles,
           // whole 30 s steps, as the ticker: elapsed times then do not make every refresh a new model
           { state.findWorktree(it)?.userName }, step(System.currentTimeMillis()),
@@ -352,19 +358,41 @@ class WorktreeTreePanel(
     )
     // below the last row of a single repository's tree
     null -> shown?.repos?.singleOrNull()?.let { r -> menu(PhantomAiBundle.message("sidebar.folder.new") to { newFolder(r.path) }) }
-    is SessionRow -> menu(
+    is SessionRow -> sessionMenu(o)
+    else -> null
+  }
+
+  private fun sessionMenu(o: SessionRow): JPopupMenu = if (OrcaAgents.isOrca(o.session)) orcaMenu(o) else menu(
       PhantomAiBundle.message("action.resume") to (if (actions.canActivate(o.session)) ({ actions.activate(o.session); Unit }) else null),
       PhantomAiBundle.message("sidebar.rename") to { renameSession(o) },
       PhantomAiBundle.message("sidebar.session.remove") to { removeSelectedSessions() },
-    )
-    else -> null
-  }
+  )
+
+  private fun orcaMenu(o: SessionRow) = menu(
+    PhantomAiBundle.message("sidebar.orca.show") to { showInOrca(o) },
+    PhantomAiBundle.message("sidebar.orca.send") to { sendToOrca(o) },
+  )
 
   private fun activateSelected() {
     when (val o = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject) {
       is WorktreeNode -> actions.openInPhantom(o.path)
-      is SessionRow -> if (actions.canActivate(o.session)) actions.activate(o.session)
+      is SessionRow -> if (OrcaAgents.isOrca(o.session)) showInOrca(o) else if (actions.canActivate(o.session)) actions.activate(o.session)
     }
+  }
+
+  /** Orca owns the agent's terminal and offers no attach, so Orca is asked to show it; failing that, the user is told. */
+  private fun showInOrca(row: SessionRow) = background(Runnable {
+    if (!OrcaAgents.show(row.session)) later { AiNotify.warn(project, PhantomAiBundle.message("sidebar.orca.failed")) }
+  })
+
+  /** Types a prompt (or an answer to the agent's question) into the agent's Orca terminal and presses Enter. */
+  private fun sendToOrca(row: SessionRow) {
+    val prompt = Messages.showMultilineInputDialog(
+      project, PhantomAiBundle.message("sidebar.orca.send.message", row.title), PhantomAiBundle.message("sidebar.orca.send"), "", null, null,
+    )?.trim()?.ifEmpty { null } ?: return
+    background(Runnable {
+      if (!OrcaAgents.send(row.session, prompt)) later { AiNotify.warn(project, PhantomAiBundle.message("sidebar.orca.failed")) }
+    })
   }
 
   /**
@@ -389,7 +417,7 @@ class WorktreeTreePanel(
   fun renameSelected() {
     when (val o = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject) {
       is WorktreeNode -> renameWorktree(o)
-      is SessionRow -> renameSession(o)
+      is SessionRow -> if (!OrcaAgents.isOrca(o.session)) renameSession(o)
     }
   }
 
@@ -397,7 +425,7 @@ class WorktreeTreePanel(
 
   /** Removes every selected session row; asks once when any of them is still running. Other selected rows are left alone. */
   private fun removeSelectedSessions() {
-    val rows = tree.selectionPaths.orEmpty().mapNotNull { nodeObject(it) as? SessionRow }
+    val rows = tree.selectionPaths.orEmpty().mapNotNull { nodeObject(it) as? SessionRow }.filterNot { OrcaAgents.isOrca(it.session) }
     if (rows.isEmpty()) return
     val running = rows.count { SessionRemoval.isRunning(it.session) }
     if (running > 0 && Messages.showYesNoDialog(project, PhantomAiBundle.message("sidebar.session.remove.confirm", running),
