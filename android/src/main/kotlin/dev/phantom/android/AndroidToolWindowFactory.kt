@@ -2,6 +2,7 @@
 package dev.phantom.android
 
 import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
@@ -20,5 +21,8 @@ class AndroidToolWindowFactory : ToolWindowFactory, DumbAware {
     val factory = toolWindow.contentManager.factory
     val devices = DevicesPanel(project)
     toolWindow.contentManager.addContent(factory.createContent(devices.component, AndroidBundle.message("tab.devices"), false))
+    val logcat = LogcatPanel(project, devices::selectedDevice)
+    Disposer.register(toolWindow.disposable, logcat)
+    toolWindow.contentManager.addContent(factory.createContent(logcat.component, AndroidBundle.message("tab.logcat"), false))
   }
 }
