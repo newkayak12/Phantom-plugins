@@ -18,5 +18,7 @@
     <applicationService serviceImplementation="dev.phantom.android.AndroidSettings"/>
     <applicationConfigurable parentId="tools" id="dev.phantom.android" bundle="messages.AndroidBundle" key="settings.title"
                              instance="dev.phantom.android.AndroidSettingsConfigurable"/>
+    <toolWindow id="Android" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowRun" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.android.AndroidToolWindowFactory"/>
   </extensions>
 </idea-plugin>
