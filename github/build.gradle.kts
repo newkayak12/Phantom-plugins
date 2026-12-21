@@ -6,7 +6,7 @@ plugins {
   id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-version = "0.1.8"
+version = "0.1.9"
 
 // As the IntelliJ module is compiled: interfaces annotated @JvmDefaultWithCompatibility need this mode
 kotlin {
