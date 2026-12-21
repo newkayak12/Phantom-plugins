@@ -1381,9 +1381,8 @@
                        implementation="com.redhat.devtools.lsp4ij.dap.DAPDebugRunner"/>
         <configurationType
                 implementation="com.redhat.devtools.lsp4ij.dap.configurations.DAPConfigurationType"/>
-        <!-- Migrates the DAP run configurations which copied their debug adapter, once the project is open (#2556) -->
-        <postStartupActivity
-                implementation="com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationMigration$MigrationActivity"/>
+        <!-- phantom-idea: no migration of DAP run configurations saved by LSP4IJ 0.30 and earlier, which Phantom never had;
+             one startup activity less on every project open. -->
         <xdebugger.breakpointType
                 implementation="com.redhat.devtools.lsp4ij.dap.breakpoints.DAPBreakpointType"/>
         <xdebugger.breakpointType
