@@ -5,7 +5,7 @@
   <category>Mobile</category>
   <description><![CDATA[
   Works with Android apps built with Gradle, using the Android SDK already on this machine: finds the SDK, lists
-  connected devices and emulators, starts and stops emulators and shows an app's logcat. The SDK tools run only when you
+  connected devices and emulators, starts and stops emulators, installs and runs or debugs an app, and shows its logcat. The SDK tools run only when you
   press a button; the plugin makes no network requests and collects nothing.
   ]]></description>
 

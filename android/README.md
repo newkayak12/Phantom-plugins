@@ -33,5 +33,19 @@ The **Android** tool window appears in projects whose root or first-level `build
 The SDK tools run only when the tool window opens or a button is pressed. The plugin has no startup activity, makes no
 network requests and collects nothing.
 
-Not yet: a run/debug configuration (Gradle `install<Variant>`, launching the activity, attaching the debugger through
-`adb forward`).
+## Android App run configuration
+
+**Run | Edit Configurations | + | Android App** takes a Gradle module (`:app`), a build variant (`debug`) and,
+optionally, a device serial (empty: the only connected device). **Run**:
+
+1. runs `<module>:install<Variant>` through the IDE's Gradle support (output in the Run tool window), with
+   `ANDROID_SERIAL` set to the chosen device;
+2. reads the launcher activity (`MAIN` + `LAUNCHER`) from the variant's merged manifest in
+   `build/intermediates/merged_manifests`;
+3. starts it with `adb shell am start -n`.
+
+**Debug** starts the activity with `-D` (the app waits for the debugger), forwards a local port to the app's JDWP
+endpoint with `adb forward tcp:0 jdwp:<pid>` and attaches a Remote JVM Debug session to it. Debugging needs the Java
+plugin; Run does not.
+
+The merged manifest must be at the default build path; a module moved with `projectDir` in settings is not found.
