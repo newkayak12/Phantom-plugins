@@ -13,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
  * `xcrun --find` on macOS (the selected Xcode or Command Line Tools), else the PATH. Runs a process, so not on the EDT.
  */
 object SwiftToolchain {
-  private val xcrunCache = ConcurrentHashMap<String, String>()
+  // Only found tools are cached: a miss is looked up again, so a toolchain installed while the IDE runs is picked up
+  internal val xcrunCache = ConcurrentHashMap<String, String>()
 
   fun find(tool: String): File? = find(tool, SwiftSettings.getInstance().state.toolchainPath)
 
@@ -26,10 +27,10 @@ object SwiftToolchain {
 
   private fun xcrunFind(tool: String): File? {
     if (!SystemInfo.isMac) return null
-    val path = xcrunCache.getOrPut(tool) {
-      runCatching { ExecUtil.execAndGetOutput(GeneralCommandLine("xcrun", "--find", tool), 10_000) }
-        .getOrNull()?.takeIf { it.exitCode == 0 }?.stdout?.trim().orEmpty()
-    }
-    return path.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.canExecute() }
+    val path = xcrunCache[tool]
+      ?: runCatching { ExecUtil.execAndGetOutput(GeneralCommandLine("xcrun", "--find", tool), 10_000) }
+        .getOrNull()?.takeIf { it.exitCode == 0 }?.stdout?.trim()?.takeIf { it.isNotEmpty() }
+        ?.also { xcrunCache[tool] = it }
+    return path?.let(::File)?.takeIf { it.canExecute() }
   }
 }
