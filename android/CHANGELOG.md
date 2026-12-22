@@ -4,7 +4,7 @@
 
 ## 0.1.2 (2026-12-21)
 
-- Gradle 가져오기 뒤(그리고 Android SDK 클래스패스 동기화로) 프로젝트의 Gradle로 debug 컴파일 클래스패스를 해석해 모듈 라이브러리 "Android dependencies"에 넣어, AndroidX와 다른 의존성(AAR 포함)이 Kotlin·Java 코드에서 해석된다. (#PR)
+- Gradle 가져오기 뒤(그리고 Android SDK 클래스패스 동기화로) 프로젝트의 Gradle로 debug 컴파일 클래스패스를 해석해 모듈 라이브러리 "Android dependencies"에 넣어, AndroidX와 다른 의존성(AAR 포함)이 Kotlin·Java 코드에서 해석된다. (#397)
 
 ## 0.1.1 (2026-12-21)
 
