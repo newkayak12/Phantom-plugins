@@ -1760,44 +1760,6 @@
       "download": "datadog-0.1.1/datadog-0.1.1.zip"
     },
     {
-      "id": "org.jetbrains.kotlin",
-      "name": "Support for Kotlin",
-      "category": "Languages",
-      "description": "Kotlin language support: editing, inspections, refactorings, debugging and Gradle Kotlin DSL scripts. IntelliJ's Kotlin plugin (Apache 2.0) built with each Phantom release; not bundled, since Java-only projects never use it. org.jetbrains.kotlin stays its id, so plugins depending on Kotlin keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detect": [
-        "org.jetbrains.kotlin:kotlin-stdlib"
-      ],
-      "detectFiles": [
-        "build.gradle.kts",
-        "settings.gradle.kts"
-      ],
-      "version": "262.261221.0-IJ",
-      "vendor": "Phantom",
-      "since": "262.261221",
-      "until": "262.*",
-      "download": "kotlin-262.261221/Kotlin-262.261221.zip"
-    },
-    {
-      "id": "org.jetbrains.idea.maven",
-      "name": "Support for Apache Maven",
-      "category": "Build Tools",
-      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
-      "depends": [
-        "com.intellij.modules.java"
-      ],
-      "detectFiles": [
-        "pom.xml"
-      ],
-      "version": "262.261221.0",
-      "vendor": "Phantom",
-      "since": "262.261221",
-      "until": "262.*",
-      "download": "maven-262.261221/Maven-262.261221.zip"
-    },
-    {
       "id": "dev.phantom.lsp4ij",
       "name": "Phantom Language Server Client",
       "version": "0.1.0",
@@ -1845,6 +1807,44 @@
         "com.intellij.modules.lang"
       ],
       "download": "android-0.1.3/android-0.1.3.zip"
+    },
+    {
+      "id": "org.jetbrains.kotlin",
+      "name": "Support for Kotlin",
+      "category": "Languages",
+      "description": "Kotlin language support: editing, inspections, refactorings, debugging and Gradle Kotlin DSL scripts. IntelliJ's Kotlin plugin (Apache 2.0) built with each Phantom release; not bundled, since Java-only projects never use it. org.jetbrains.kotlin stays its id, so plugins depending on Kotlin keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detect": [
+        "org.jetbrains.kotlin:kotlin-stdlib"
+      ],
+      "detectFiles": [
+        "build.gradle.kts",
+        "settings.gradle.kts"
+      ],
+      "version": "262.261222.0-IJ",
+      "vendor": "Phantom",
+      "since": "262.261222",
+      "until": "262.*",
+      "download": "kotlin-262.261222/Kotlin-262.261222.zip"
+    },
+    {
+      "id": "org.jetbrains.idea.maven",
+      "name": "Support for Apache Maven",
+      "category": "Build Tools",
+      "description": "Apache Maven projects: import and sync of pom.xml, the Maven tool window, running goals, pom.xml editing and completion, repositories and indexes. IntelliJ's Maven plugin (Apache 2.0) built with each Phantom release; not bundled, since Gradle projects never use it. org.jetbrains.idea.maven stays its id, so plugins depending on Maven keep working. Built by Phantom from IntelliJ Community sources; not published by JetBrains.",
+      "depends": [
+        "com.intellij.modules.java"
+      ],
+      "detectFiles": [
+        "pom.xml"
+      ],
+      "version": "262.261222.0",
+      "vendor": "Phantom",
+      "since": "262.261222",
+      "until": "262.*",
+      "download": "maven-262.261222/Maven-262.261222.zip"
     }
   ]
 }
