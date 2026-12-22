@@ -2,6 +2,13 @@
 
 ## 미배포
 
+## 0.1.2 (2026-12-21)
+
+- Package.swift 없이 .xcodeproj나 .xcworkspace만 있는 폴더의 Swift 파일에 "Xcode 빌드 서버 설정" 배너가 나오고, 누르면 스킴을 골라 xcode-build-server를 설정한 뒤 SourceKit-LSP를 다시 시작한다. (#401)
+- SwiftPM 실행 구성의 test 명령이 swift test 결과(XCTest, swift-testing)를 테스트 트리에 보여 준다. (#401)
+- Xcode나 툴체인을 IDE 실행 중에 설치해도 재시작 없이 sourcekit-lsp, swift, lldb-dap를 찾는다. (#401)
+- iOS Simulator 실행 구성이 다른 스킴으로 빌드해 둔 앱 대신 선택한 스킴의 앱을 설치·실행한다. (#401)
+
 ## 0.1.1 (2026-12-21)
 
 - Swift 파일을 SourceKit-LSP 없이도 키워드, 문자열(보간·raw·여러 줄), 주석, 숫자, 속성, 지시문별로 색칠하고, 괄호 짝 맞추기와 주석 처리를 지원한다. 여러 프로젝트를 담은 폴더를 열어도 하위 폴더의 패키지로 SourceKit-LSP가 동작한다. (#395)

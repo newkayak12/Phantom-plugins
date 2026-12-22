@@ -10,8 +10,13 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   Swift**), with brace matching and Comment Line/Block. SourceKit-LSP adds completion, navigation, hover, diagnostics,
   rename, formatting and semantic highlighting. It starts once a Swift file is opened, also in a folder holding several
   projects: sourcekit-lsp uses the nearest `Package.swift` (or `compile_commands.json`) above each file.
+- **Xcode projects without Package.swift**: sourcekit-lsp needs a build server there. A `.swift` file in such a folder
+  shows **Set Up Xcode Build Server**, which runs [xcode-build-server](https://github.com/SolaWing/xcode-build-server)
+  `config` for the scheme you pick (from `xcodebuild -list`, so Xcode is needed) and restarts SourceKit-LSP. The plugin
+  installs nothing: without xcode-build-server it says to run `brew install xcode-build-server`.
 - **SwiftPM run configuration**: `swift build` (optionally `--product`), `swift run <product>` and `swift test`
-  (optionally `--filter`) in a package directory, with extra arguments. The editor lists the package's executable
+  (optionally `--filter`) in a package directory, with extra arguments. `swift test` results (XCTest and swift-testing)
+  show in the test runner tree. The editor lists the package's executable
   products, read from `swift package describe --type json` when you open it.
 - **Debugging**: Debug on a SwiftPM run configuration with the `run` command builds the product and starts it under
   the toolchain's `lldb-dap` (LLDB's debug adapter), with breakpoints set in `.swift` files.
@@ -24,4 +29,4 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
 The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
 start a run configuration.
 
-Not yet: `swift test` results in the test tree, and debugging an app on the simulator.
+Not yet: debugging an app on the simulator.
