@@ -1,7 +1,14 @@
 #!/bin/sh
-# Stands in for xcodebuild: logs its arguments and leaves a built .app with an Info.plist under -derivedDataPath
+# Stands in for xcodebuild: logs its arguments and leaves a built .app with an Info.plist under -derivedDataPath, or
+# with -showBuildSettings prints where that .app is
 echo "xcodebuild $*" >> "$FAKE_XCODE_LOG"
+show=
+for a in "$@"; do if [ "$a" = -showBuildSettings ]; then show=1; fi; done
 while [ "$1" != "-derivedDataPath" ]; do shift; done
 app="$2/Build/Products/Debug-iphonesimulator/My App.app"
+if [ -n "$show" ]; then
+  echo "    CODESIGNING_FOLDER_PATH = $app"
+  exit 0
+fi
 mkdir -p "$app"
 printf '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>dev.example.app</string></dict></plist>' > "$app/Info.plist"

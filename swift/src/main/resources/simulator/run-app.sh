@@ -2,13 +2,14 @@
 # $1 scheme, $2 simulator UDID, $3 -project or -workspace (or empty), $4 its path. The working directory is the project.
 set -e
 derived="$PWD/.build/phantom-xcode"
-if [ -n "$3" ]; then
-  xcodebuild "$3" "$4" -scheme "$1" -destination "platform=iOS Simulator,id=$2" -derivedDataPath "$derived" build
-else
-  xcodebuild -scheme "$1" -destination "platform=iOS Simulator,id=$2" -derivedDataPath "$derived" build
-fi
-app=$(ls -d "$derived"/Build/Products/*-iphonesimulator/*.app | head -n 1)
+scheme="$1"
+udid="$2"
+if [ -n "$3" ]; then set -- "$3" "$4" -scheme "$scheme"; else set -- -scheme "$scheme"; fi
+set -- "$@" -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$derived"
+xcodebuild "$@" build
+# The scheme's own .app, from its build settings: the derived data directory also keeps the apps of other schemes
+app=$(xcodebuild "$@" -showBuildSettings 2>/dev/null | sed -n 's/^ *CODESIGNING_FOLDER_PATH = \(.*\.app\)$/\1/p' | head -n 1)
 bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
-xcrun simctl boot "$2" 2>/dev/null || true
-xcrun simctl install "$2" "$app"
-exec xcrun simctl launch --console-pty --terminate-running-process "$2" "$bundle"
+xcrun simctl boot "$udid" 2>/dev/null || true
+xcrun simctl install "$udid" "$app"
+exec xcrun simctl launch --console-pty --terminate-running-process "$udid" "$bundle"
