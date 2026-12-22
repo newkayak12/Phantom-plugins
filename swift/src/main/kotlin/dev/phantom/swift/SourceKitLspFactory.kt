@@ -4,6 +4,7 @@ package dev.phantom.swift
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.vfs.VirtualFile
 import com.redhat.devtools.lsp4ij.LanguageServerFactory
 import com.redhat.devtools.lsp4ij.server.CannotStartServerException
 import com.redhat.devtools.lsp4ij.server.OSProcessStreamConnectionProvider
@@ -18,7 +19,11 @@ class SourceKitLspFactory : LanguageServerFactory {
   override fun createConnectionProvider(project: Project): StreamConnectionProvider {
     val server = SwiftToolchain.find("sourcekit-lsp") ?: throw CannotStartServerException(SwiftBundle.message("lsp.notFound"), null)
     val commandLine = GeneralCommandLine(server.path).withWorkingDirectory(project.guessProjectDir()?.toNioPath())
-    return OSProcessStreamConnectionProvider(commandLine)
+    return object : OSProcessStreamConnectionProvider(commandLine) {
+      // Background indexing builds the modules of local package dependencies, so `import` of a local package resolves
+      // without a manual swift build. It is the default since Swift 6.1; toolchains before that need it asked for.
+      override fun getInitializationOptions(rootUri: VirtualFile?): Any = mapOf("backgroundIndexing" to true)
+    }
   }
 
   companion object {

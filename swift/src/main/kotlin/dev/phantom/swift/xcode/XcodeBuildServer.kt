@@ -17,28 +17,55 @@ import java.nio.file.Path
 object XcodeBuildServer {
   const val TOOL = "xcode-build-server"
   const val CONFIG = "buildServer.json"
+  private const val XCODEGEN = "xcodegen"
+
+  /** XcodeGen's spec; the .xcodeproj it generates is often not committed. */
+  private const val XCODEGEN_SPEC = "project.yml"
+
+  // SwiftPM's default target folders: a file outside them (an app next to a local package) is not part of the package
+  private val PACKAGE_TARGET_DIRS = listOf("Sources", "Tests", "Plugins")
 
   // Homebrew's directories: an IDE started from the Dock may not have them on its PATH
   private val BREW_BINS = listOf("/opt/homebrew/bin", "/usr/local/bin")
 
   /** Runs nothing; null when xcode-build-server is not installed. */
-  fun findTool(): File? =
-    PathEnvironmentVariableUtil.findInPath(TOOL) ?: BREW_BINS.map { File(it, TOOL) }.firstOrNull { it.canExecute() }
+  fun findTool(): File? = findInPath(TOOL)
+
+  /** Runs nothing; null when xcodegen is not installed. */
+  fun findXcodeGen(): File? = findInPath(XCODEGEN)
+
+  private fun findInPath(name: String): File? =
+    PathEnvironmentVariableUtil.findInPath(name) ?: BREW_BINS.map { File(it, name) }.firstOrNull { it.canExecute() }
+
+  /** [folder] needs xcode-build-server; [generate] when it has only XcodeGen's project.yml and the .xcodeproj comes first. */
+  data class Setup(val folder: VirtualFile, val generate: Boolean)
 
   /**
-   * The folder of [file] that holds an .xcodeproj or .xcworkspace and no buildServer.json, looking up to [root]. Null when
-   * the nearest project folder is a Swift package (sourcekit-lsp reads Package.swift itself) or is already set up.
+   * The nearest folder above [file], up to [root], with an .xcodeproj, .xcworkspace or project.yml and no buildServer.json.
+   * Null when [file] is in a Swift package's target folders (sourcekit-lsp reads Package.swift itself) or the project is
+   * already set up. A Package.swift whose targets do not hold [file] does not stop the walk, so an app that links a local
+   * package from a subfolder or a parent folder still gets the banner.
    */
-  fun folderNeedingSetup(file: VirtualFile, root: VirtualFile): VirtualFile? {
+  fun setupNeeded(file: VirtualFile, root: VirtualFile): Setup? {
     if (!VfsUtilCore.isAncestor(root, file, false)) return null
     var dir = file.parent
     while (dir != null && VfsUtilCore.isAncestor(root, dir, false)) {
-      if (dir.findChild("Package.swift") != null) return null
-      if (container(dir) != null) return dir.takeIf { it.findChild(CONFIG) == null }
+      if (dir.findChild("Package.swift") != null && inPackageTarget(file, dir)) return null
+      val xcodeProject = container(dir) != null
+      if (xcodeProject || dir.findChild(XCODEGEN_SPEC) != null) {
+        return Setup(dir, generate = !xcodeProject).takeIf { dir.findChild(CONFIG) == null }
+      }
       dir = dir.parent
     }
     return null
   }
+
+  private fun inPackageTarget(file: VirtualFile, packageDir: VirtualFile): Boolean =
+    PACKAGE_TARGET_DIRS.any { name -> packageDir.findChild(name)?.let { VfsUtilCore.isAncestor(it, file, true) } == true }
+
+  /** Generates the .xcodeproj from project.yml in [dir]. */
+  fun generateCommand(xcodegen: File, dir: Path): GeneralCommandLine =
+    GeneralCommandLine(xcodegen.path, "generate").withWorkingDirectory(dir)
 
   /** The workspace if there is one (it includes the project and its dependencies), else the project. */
   fun container(dir: VirtualFile): VirtualFile? {
