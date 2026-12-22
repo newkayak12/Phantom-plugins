@@ -2,7 +2,7 @@
 
 ## 미배포
 
-## 0.1.2 (2026-12-21)
+## 0.1.2 (2026-12-22)
 
 - Package.swift 없이 .xcodeproj나 .xcworkspace만 있는 폴더의 Swift 파일에 "Xcode 빌드 서버 설정" 배너가 나오고, 누르면 스킴을 골라 xcode-build-server를 설정한 뒤 SourceKit-LSP를 다시 시작한다. (#401)
 - SwiftPM 실행 구성의 test 명령이 swift test 결과(XCTest, swift-testing)를 테스트 트리에 보여 준다. (#401)
