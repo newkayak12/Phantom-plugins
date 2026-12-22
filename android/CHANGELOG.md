@@ -2,7 +2,7 @@
 
 ## 미배포
 
-## 0.1.4 (2026-12-21)
+## 0.1.4 (2026-12-22)
 
 - Kotlin 플러그인이 있으면 `@Composable` 함수 호출(`Text`, `Column`, `item {}` 등)을 Android Studio처럼 "Composable function call" 색으로 칠한다. 색은 Settings | Editor | Color Scheme | Compose에서 바꾼다. (#404)
 
