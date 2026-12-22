@@ -90,7 +90,7 @@ class AndroidClasspathTest : HeavyPlatformTestCase() {
   fun testApplyAddsLibraryAndSourceFoldersOnce() {
     val app = recordedApp(dir.resolve("app"))
     val layout = AndroidClasspath.layout(app, fakeSdk(34).resolve("platforms/android-34/android.jar"))
-    repeat(2) { WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(AndroidClasspathSync.Plan(module, true, layout)) } }
+    repeat(2) { WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(AndroidClasspathSync.Plan(module, true, layout, app)) } }
 
     val roots = ModuleRootManager.getInstance(module)
     val libraries = roots.orderEntries().librariesOnly().classes().roots.size

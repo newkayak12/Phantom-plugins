@@ -20,6 +20,7 @@ import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.util.concurrency.AppExecutorUtil
 import org.jetbrains.jps.model.java.JavaSourceRootType
 import java.nio.file.Path
+import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 
 /**
@@ -29,11 +30,14 @@ import kotlin.io.path.isRegularFile
 object AndroidClasspathSync {
   const val LIBRARY_NAME = "Android SDK and generated classes"
 
-  class Plan(val module: Module, val ownsSources: Boolean, val layout: AndroidModuleLayout)
+  class Plan(val module: Module, val ownsSources: Boolean, val layout: AndroidModuleLayout, val gradleRoot: Path)
 
   fun schedule(project: Project) {
     ReadAction.nonBlocking<List<Plan>> { plans(project) }
-      .finishOnUiThread(ModalityState.nonModal()) { plans -> WriteAction.run<RuntimeException> { plans.forEach(::apply) } }
+      .finishOnUiThread(ModalityState.nonModal()) { plans ->
+        WriteAction.run<RuntimeException> { plans.forEach(::apply) }
+        AndroidDependencies.schedule(project, plans.map { it.gradleRoot }.distinct())
+      }
       .expireWith(project)
       .submit(AppExecutorUtil.getAppExecutorService())
   }
@@ -57,30 +61,35 @@ object AndroidClasspathSync {
       val layout = AndroidClasspath.layout(dir, sdk?.let { AndroidClasspath.androidJar(it, api) })
       // A Gradle import with source sets makes <module>.main; without them only the holder module has the folder.
       val owner = modules.firstOrNull { it.name.endsWith(".main") } ?: modules.minBy { it.name.length }
-      modules.map { Plan(it, it == owner, layout) }
+      modules.map { Plan(it, it == owner, layout, root) }
     }
   }
 
   fun apply(plan: Plan) {
     if (plan.module.isDisposed) return
     ModuleRootModificationUtil.updateModel(plan.module) { model ->
-      replaceLibrary(model, plan.layout.classes)
+      replaceLibrary(model, LIBRARY_NAME, plan.layout.classes)
       if (plan.ownsSources) addSourceFolders(model, plan.layout)
     }
   }
 
-  private fun replaceLibrary(model: ModifiableRootModel, classes: List<Path>) {
+  /** Replaces the module library [name] with one holding [classes], so a re-run leaves no duplicates. */
+  fun replaceLibrary(model: ModifiableRootModel, name: String, classes: List<Path>) {
     val table = model.moduleLibraryTable
-    table.getLibraryByName(LIBRARY_NAME)?.let(table::removeLibrary)
+    table.getLibraryByName(name)?.let(table::removeLibrary)
     if (classes.isEmpty()) return
-    val library = table.createLibrary(LIBRARY_NAME)
+    val library = table.createLibrary(name)
     library.modifiableModel.apply {
-      classes.forEach { addRoot(VfsUtilCore.pathToUrl(it.toString()).let(::jarUrl), OrderRootType.CLASSES) }
+      classes.forEach { addRoot(rootUrl(it), OrderRootType.CLASSES) }
       commit()
     }
   }
 
-  private fun jarUrl(fileUrl: String) = "jar" + fileUrl.removePrefix("file") + "!/"
+  // A transform can hand out a classes directory instead of a jar.
+  private fun rootUrl(path: Path): String {
+    val url = VfsUtilCore.pathToUrl(path.toString())
+    return if (path.isDirectory()) url else "jar" + url.removePrefix("file") + "!/"
+  }
 
   private fun addSourceFolders(model: ModifiableRootModel, layout: AndroidModuleLayout) {
     val existing = model.contentEntries.flatMap { it.sourceFolders.toList() }.map { it.url }.toSet()

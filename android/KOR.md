@@ -27,6 +27,10 @@ Phantom의 Gradle 가져오기는 Android Gradle 플러그인을 알지 못하�
   가장 새 플랫폼)와 `build/intermediates`에 있는 debug 변형의 `R.jar`
 - `src/main`, `src/debug`, `src/test`, `src/androidTest`(`java`, `kotlin`) 소스 폴더와 `build/generated`의 debug 변형
   `buildConfig`, AIDL, 어노테이션 프로세서, KSP 생성 소스
+- 모듈 라이브러리 **Android dependencies**: debug(또는 `<flavor>Debug`) 컴파일 클래스패스, 곧 AndroidX와 그 밖의 모든
+  의존성(AAR은 `classes.jar`). 이를 위해 프로젝트의 Gradle 래퍼와 JDK를 백그라운드에서(취소 가능, Run 도구 창에 표시)
+  init 스크립트와 함께 실행해 Android Gradle 플러그인의 아티팩트 변환으로 `debugCompileClasspath`를 해석합니다. 빌드가
+  선언한 의존성은 여느 Gradle 빌드처럼 내려받을 수 있습니다.
 
 `R`과 `BuildConfig`는 앱을 한 번 빌드(`assembleDebug`)하고 클래스패스를 동기화하면 해석됩니다. 프로젝트 하위 폴더의
 Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니다.
