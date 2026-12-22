@@ -26,7 +26,12 @@ Phantom's Gradle import does not understand the Android Gradle plugin, so after 
 - a module library **Android SDK and generated classes** with `platforms/android-<compileSdk>/android.jar` (the
   newest installed platform when that one is missing) and the debug variant's `R.jar` from `build/intermediates`;
 - source folders for `src/main`, `src/debug`, `src/test` and `src/androidTest` (`java` and `kotlin`) and the debug
-  variant's generated `buildConfig`, AIDL, annotation processor and KSP sources in `build/generated`.
+  variant's generated `buildConfig`, AIDL, annotation processor and KSP sources in `build/generated`;
+- a module library **Android dependencies** with the debug (or `<flavor>Debug`) compile classpath: AndroidX and every
+  other dependency, an AAR as its `classes.jar`. To get it, the plugin runs the project's own Gradle wrapper and JDK in
+  the background (cancellable, shown in the Run tool window) with an init script that resolves
+  `debugCompileClasspath` through the Android Gradle plugin's artifact transforms. Gradle may download dependencies
+  the build declares, as any Gradle build does.
 
 `R` and `BuildConfig` resolve once the app has been built (`assembleDebug`) and the classpath synced. Gradle builds
 in subfolders of the project each use their own `local.properties` and version catalog.
