@@ -27,24 +27,43 @@ class XcodeBuildServerNotificationProvider : EditorNotificationProvider, DumbAwa
   override fun collectNotificationData(project: Project, file: VirtualFile): Function<in FileEditor, out JComponent?>? {
     if (!SystemInfo.isMac || file.extension != "swift") return null
     val root = project.guessProjectDir() ?: return null
-    val folder = XcodeBuildServer.folderNeedingSetup(file, root) ?: return null
+    val setup = XcodeBuildServer.setupNeeded(file, root) ?: return null
     return Function { editor ->
       EditorNotificationPanel(editor, EditorNotificationPanel.Status.Info).apply {
-        text(SwiftBundle.message("xcodeBuildServer.banner"))
-        createActionLabel(SwiftBundle.message("xcodeBuildServer.setUp")) { XcodeBuildServerSetup.start(project, folder) }
+        if (setup.generate) {
+          text(SwiftBundle.message("xcodeBuildServer.banner.xcodegen"))
+          createActionLabel(SwiftBundle.message("xcodeBuildServer.generate")) { XcodeBuildServerSetup.start(project, setup) }
+        } else {
+          text(SwiftBundle.message("xcodeBuildServer.banner"))
+          createActionLabel(SwiftBundle.message("xcodeBuildServer.setUp")) { XcodeBuildServerSetup.start(project, setup) }
+        }
       }
     }
   }
 }
 
-/** Runs only on the user's click: lists the schemes, asks for one, runs xcode-build-server config, restarts sourcekit-lsp. */
+/**
+ * Runs only on the user's click: generates the .xcodeproj with xcodegen when only project.yml exists, lists the schemes,
+ * asks for one, runs xcode-build-server config, restarts sourcekit-lsp.
+ */
 internal object XcodeBuildServerSetup {
   private val title get() = SwiftBundle.message("xcodeBuildServer.setUp")
 
-  fun start(project: Project, folder: VirtualFile) {
-    val container = XcodeBuildServer.container(folder)?.name ?: return
+  fun start(project: Project, setup: XcodeBuildServer.Setup) {
+    val folder = setup.folder
     background(project) {
       val tool = XcodeBuildServer.findTool() ?: return@background onEdt { Messages.showInfoMessage(project, SwiftBundle.message("xcodeBuildServer.missing"), title) }
+      if (setup.generate) {
+        val xcodegen = XcodeBuildServer.findXcodeGen()
+          ?: return@background onEdt { Messages.showInfoMessage(project, SwiftBundle.message("xcodeBuildServer.xcodegenMissing"), title) }
+        val generated = ExecUtil.execAndGetOutput(XcodeBuildServer.generateCommand(xcodegen, folder.toNioPath()), 120_000)
+        if (generated.exitCode != 0) {
+          return@background onEdt { Messages.showErrorDialog(project, (generated.stderr + generated.stdout).trim(), title) }
+        }
+        VfsUtil.markDirtyAndRefresh(false, false, true, folder)
+      }
+      val container = XcodeBuildServer.container(folder)?.name
+        ?: return@background onEdt { Messages.showErrorDialog(project, SwiftBundle.message("xcodeBuildServer.noProject"), title) }
       val list = ExecUtil.execAndGetOutput(XcodeBuildServer.listCommand(folder.toNioPath(), container), 120_000)
       val schemes = if (list.exitCode == 0) XcodeBuildServer.parseSchemes(list.stdout) else emptyList()
       if (schemes.isEmpty()) {

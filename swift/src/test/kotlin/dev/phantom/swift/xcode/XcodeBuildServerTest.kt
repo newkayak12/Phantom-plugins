@@ -7,21 +7,50 @@ import java.nio.file.Path
 
 // xcodebuild and xcode-build-server need Xcode, so these check the folder detection and the commands, not a real run
 class XcodeBuildServerTest : BasePlatformTestCase() {
-  fun testFolderWithOnlyAnXcodeProjectNeedsSetup() {
+  private val root get() = myFixture.tempDirFixture.getFile(".")!!
+
+  fun testAppWithXcodeProjectNeedsSetup() {
     myFixture.addFileToProject("App/App.xcodeproj/project.pbxproj", "")
     val swift = myFixture.addFileToProject("App/Sources/View.swift", "").virtualFile
-    val root = swift.parent.parent.parent
-    assertEquals("App", XcodeBuildServer.folderNeedingSetup(swift, root)?.name)
+    val setup = XcodeBuildServer.setupNeeded(swift, root)!!
+    assertEquals("App", setup.folder.name)
+    assertFalse(setup.generate)
+  }
 
+  fun testAppWithBuildServerJsonNeedsNoSetup() {
+    myFixture.addFileToProject("App/App.xcodeproj/project.pbxproj", "")
     myFixture.addFileToProject("App/buildServer.json", "{}")
-    assertNull(XcodeBuildServer.folderNeedingSetup(swift, root))
+    val swift = myFixture.addFileToProject("App/Sources/View.swift", "").virtualFile
+    assertNull(XcodeBuildServer.setupNeeded(swift, root))
+  }
+
+  // An XcodeGen app linking a local package from a subfolder: the app file needs the project generated, the package file nothing
+  fun testXcodeGenAppNextToLocalPackage() {
+    myFixture.addFileToProject("App/project.yml", "packages:\n  TKKit:\n    path: TKKit\n")
+    myFixture.addFileToProject("App/TKKit/Package.swift", "")
+    val app = myFixture.addFileToProject("App/App/RustCore.swift", "import TKKit").virtualFile
+    val setup = XcodeBuildServer.setupNeeded(app, root)!!
+    assertEquals("App", setup.folder.name)
+    assertTrue(setup.generate)
+
+    val lib = myFixture.addFileToProject("App/TKKit/Sources/TKKit/TKKit.swift", "").virtualFile
+    assertNull(XcodeBuildServer.setupNeeded(lib, root))
+  }
+
+  fun testPackageSwiftOutsideTheTargetsDoesNotHideTheBanner() {
+    myFixture.addFileToProject("Repo/Package.swift", "")
+    myFixture.addFileToProject("Repo/App/App.xcodeproj/project.pbxproj", "")
+    val app = myFixture.addFileToProject("Repo/App/Main.swift", "").virtualFile
+    assertEquals("App", XcodeBuildServer.setupNeeded(app, root)?.folder?.name)
+    val lib = myFixture.addFileToProject("Repo/Sources/Lib/Lib.swift", "").virtualFile
+    assertNull(XcodeBuildServer.setupNeeded(lib, root))
   }
 
   fun testPackageNeedsNoSetup() {
     myFixture.addFileToProject("Pkg/Package.swift", "")
     myFixture.addFileToProject("Pkg/Demo.xcodeproj/project.pbxproj", "")
     val swift = myFixture.addFileToProject("Pkg/Sources/Lib/Lib.swift", "").virtualFile
-    assertNull(XcodeBuildServer.folderNeedingSetup(swift, swift.parent.parent.parent.parent))
+    assertNull(XcodeBuildServer.setupNeeded(swift, root))
   }
 
   fun testWorkspaceIsPreferred() {
@@ -40,6 +69,7 @@ class XcodeBuildServerTest : BasePlatformTestCase() {
     val config = XcodeBuildServer.configCommand(File("/opt/homebrew/bin/xcode-build-server"), dir, "App.xcodeproj", "My App")
     assertEquals(listOf("/opt/homebrew/bin/xcode-build-server", "config", "-project", "App.xcodeproj", "-scheme", "My App"), config.getCommandLineList(null))
     assertEquals(dir, config.workingDirectory)
+    assertEquals(listOf("/opt/homebrew/bin/xcodegen", "generate"), XcodeBuildServer.generateCommand(File("/opt/homebrew/bin/xcodegen"), dir).getCommandLineList(null))
   }
 
   fun testSchemesFromXcodebuildList() {

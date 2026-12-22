@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.1.3 (2026-12-22)
+
+- 로컬 Swift 패키지를 연결한 XcodeGen(project.yml) 앱처럼 패키지 대상 폴더 밖에 있는 앱 파일에도 "Xcode 빌드 서버 설정" 배너가 나오고, .xcodeproj가 없으면 "Xcode 프로젝트 생성"으로 xcodegen generate를 실행한 뒤 빌드 서버를 설정한다. SourceKit-LSP에 백그라운드 인덱싱을 요청해 로컬 패키지 모듈을 swift build 없이 준비한다. (#405)
+
 ## 0.1.2 (2026-12-22)
 
 - Package.swift 없이 .xcodeproj나 .xcworkspace만 있는 폴더의 Swift 파일에 "Xcode 빌드 서버 설정" 배너가 나오고, 누르면 스킴을 골라 xcode-build-server를 설정한 뒤 SourceKit-LSP를 다시 시작한다. (#401)
