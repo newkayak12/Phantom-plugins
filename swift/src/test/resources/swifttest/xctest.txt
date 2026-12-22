@@ -1,0 +1,17 @@
+Test Suite 'All tests' started at 2026-12-22 13:08:30.123.
+Test Suite 'TinyPackageTests.xctest' started at 2026-12-22 13:08:30.124.
+Test Suite 'XTests' started at 2026-12-22 13:08:30.124.
+Test Case '-[TinyTests.XTests testAdd]' started.
+Test Case '-[TinyTests.XTests testAdd]' passed (0.001 seconds).
+Test Case '-[TinyTests.XTests testFail]' started.
+/tmp/tiny/Tests/TinyTests/XTests.swift:5: error: -[TinyTests.XTests testFail] : XCTAssertEqual failed: ("3") is not equal to ("4") - bad sum
+Test Case '-[TinyTests.XTests testFail]' failed (0.002 seconds).
+Test Case '-[TinyTests.XTests testSkip]' started.
+/tmp/tiny/Tests/TinyTests/XTests.swift:6: -[TinyTests.XTests testSkip] : Test skipped - not now
+Test Case '-[TinyTests.XTests testSkip]' skipped (0.000 seconds).
+Test Suite 'XTests' failed at 2026-12-22 13:08:30.128.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'TinyPackageTests.xctest' failed at 2026-12-22 13:08:30.128.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'All tests' failed at 2026-12-22 13:08:30.128.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 0.003 (0.005) seconds

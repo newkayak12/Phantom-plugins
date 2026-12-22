@@ -1,7 +1,9 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.swift.run
 
+import com.intellij.execution.DefaultExecutionResult
 import com.intellij.execution.ExecutionException
+import com.intellij.execution.ExecutionResult
 import com.intellij.execution.Executor
 import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
@@ -15,6 +17,8 @@ import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.executors.DefaultDebugExecutor
 import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.runners.ExecutionEnvironment
+import com.intellij.execution.runners.ProgramRunner
+import com.intellij.execution.testframework.sm.SMTestRunnerConnectionUtil
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.util.execution.ParametersListUtil
@@ -86,6 +90,18 @@ class SwiftPmRunConfiguration(project: Project, factory: ConfigurationFactory, n
       override fun startProcess(): ProcessHandler {
         val swift = SwiftToolchain.find("swift") ?: throw ExecutionException(SwiftBundle.message("run.error.noSwift"))
         return KillableColoredProcessHandler(commandLine(swift)).also { ProcessTerminatedListener.attach(it) }
+      }
+
+      // swift test shows its results in the test tree; build and run keep the plain console
+      override fun execute(executor: Executor, runner: ProgramRunner<*>): ExecutionResult {
+        if (options.command != SwiftPmCommand.TEST) return super.execute(executor, runner)
+        val handler = startProcess()
+        val console = SMTestRunnerConnectionUtil.createAndAttachConsole(
+          SwiftTestConsoleProperties.FRAMEWORK,
+          handler,
+          SwiftTestConsoleProperties(this@SwiftPmRunConfiguration, executor),
+        )
+        return DefaultExecutionResult(console, handler)
       }
     }
 }

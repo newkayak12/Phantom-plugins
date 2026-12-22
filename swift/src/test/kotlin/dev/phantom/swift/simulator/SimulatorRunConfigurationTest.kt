@@ -32,16 +32,21 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
       File(bin, name).apply { writeText(SimulatorRunConfigurationTest::class.java.getResource("/fakexcode/" + name)!!.readText()); setExecutable(true) }
     }
 
+    // Another scheme's app built earlier into the same derived data, listed before "My App.app"
+    val projectDir = Files.createTempDirectory("iosproject")
+    File(projectDir.toFile(), ".build/phantom-xcode/Build/Products/Debug-iphonesimulator/Another.app").mkdirs()
     val commandLine = configuration("/work/App.xcodeproj").commandLine()
-      .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+      .withWorkingDirectory(projectDir)
       .withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path))
     val output = ExecUtil.execAndGetOutput(commandLine, 60_000)
     assertEquals(output.stderr, 0, output.exitCode)
     assertTrue(output.stdout.contains("app console line"))
     val steps = log.readLines()
     assertTrue(steps[0], steps[0].startsWith("xcodebuild -project /work/App.xcodeproj -scheme My App -destination platform=iOS Simulator,id=UDID-1"))
-    assertEquals("xcrun simctl boot UDID-1", steps[1])
-    assertTrue(steps[2], steps[2].startsWith("xcrun simctl install UDID-1 ") && steps[2].endsWith("/My App.app"))
-    assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[3])
+    assertTrue(steps[0], steps[0].endsWith(" build"))
+    assertTrue(steps[1], steps[1].endsWith(" -showBuildSettings"))
+    assertEquals("xcrun simctl boot UDID-1", steps[2])
+    assertTrue(steps[3], steps[3].startsWith("xcrun simctl install UDID-1 ") && steps[3].endsWith("/My App.app"))
+    assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[4])
   }
 }

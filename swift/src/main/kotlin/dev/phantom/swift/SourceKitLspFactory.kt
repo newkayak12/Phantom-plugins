@@ -20,4 +20,9 @@ class SourceKitLspFactory : LanguageServerFactory {
     val commandLine = GeneralCommandLine(server.path).withWorkingDirectory(project.guessProjectDir()?.toNioPath())
     return OSProcessStreamConnectionProvider(commandLine)
   }
+
+  companion object {
+    /** The server id in plugin.xml. */
+    const val ID = "dev.phantom.swift.sourcekit-lsp"
+  }
 }

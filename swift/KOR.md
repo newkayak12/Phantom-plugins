@@ -9,8 +9,12 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   색은 **Settings | Editor | Color Scheme | Swift**). 괄호 짝 맞추기와 줄/블록 주석 처리도 된다. SourceKit-LSP로 자동완성,
   이동, 호버, 진단, 이름 바꾸기, 포맷, 의미 기반 강조를 쓴다. Swift 파일을 열 때 시작하며, 여러 프로젝트를 담은 폴더에서도
   sourcekit-lsp가 파일마다 가장 가까운 상위 `Package.swift`(또는 `compile_commands.json`)를 쓴다.
+- **Package.swift 없는 Xcode 프로젝트**: sourcekit-lsp에 빌드 서버가 필요하다. 이런 폴더의 `.swift` 파일에
+  **Xcode 빌드 서버 설정**이 나오며, 고른 스킴(`xcodebuild -list`에서 읽으므로 Xcode 필요)으로
+  [xcode-build-server](https://github.com/SolaWing/xcode-build-server) `config`를 실행하고 SourceKit-LSP를 다시 시작한다.
+  플러그인은 아무것도 설치하지 않으며, xcode-build-server가 없으면 `brew install xcode-build-server`를 안내한다.
 - **SwiftPM 실행 구성**: 패키지 디렉터리에서 `swift build`(`--product` 선택), `swift run <제품>`, `swift test`(`--filter`
-  선택)를 추가 인수와 함께 실행한다. 편집 화면을 열면 `swift package describe --type json`에서 실행 제품 목록을 읽는다.
+  선택)를 추가 인수와 함께 실행한다. `swift test` 결과(XCTest, swift-testing)는 테스트 트리에 나온다. 편집 화면을 열면 `swift package describe --type json`에서 실행 제품 목록을 읽는다.
 - **디버깅**: `run` 명령의 SwiftPM 실행 구성을 Debug로 실행하면 제품을 빌드해 툴체인의 `lldb-dap`(LLDB 디버그 어댑터)에서
   실행한다. `.swift` 파일에 중단점을 둘 수 있다.
 - **iOS 시뮬레이터**(Xcode가 있는 macOS): *iOS Simulator* 도구 창(프로젝트나 세 단계 아래까지의 하위 폴더에 `Package.swift`, `.xcodeproj`, `.xcworkspace`가 있을 때)에 시뮬레이터 목록이 나오고 부팅·종료할 수 있다.
@@ -21,5 +25,4 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
 
 시작 작업이 없고 네트워크 요청도 하지 않는다. 도구는 Swift 파일을 열거나 실행 구성을 시작할 때만 실행된다.
 
-아직 없음: 테스트 트리에
-`swift test` 결과 표시, 시뮬레이터 앱 디버깅.
+아직 없음: 시뮬레이터 앱 디버깅.
