@@ -29,6 +29,13 @@ class AndroidDependenciesInitScriptTest {
         lib.resolve("lib-1.0.pom"),
         "<project><modelVersion>4.0.0</modelVersion><groupId>com.example</groupId><artifactId>lib</artifactId><version>1.0</version></project>",
       )
+      val aar = Files.createDirectories(dir.resolve("repo/com/example/widget/1.0"))
+      java.util.zip.ZipOutputStream(Files.newOutputStream(aar.resolve("widget-1.0.aar"))).use { it.putNextEntry(java.util.zip.ZipEntry("classes.jar")) }
+      Files.writeString(
+        aar.resolve("widget-1.0.pom"),
+        "<project><modelVersion>4.0.0</modelVersion><groupId>com.example</groupId><artifactId>widget</artifactId><version>1.0</version>" +
+          "<packaging>aar</packaging></project>",
+      )
       Files.writeString(dir.resolve("settings.gradle"), "include 'app', 'plain'\n")
       Files.createDirectories(dir.resolve("plain"))
       Files.createDirectories(dir.resolve("app"))
@@ -38,20 +45,25 @@ class AndroidDependenciesInitScriptTest {
         extensions.add('android', 'stand-in')
         repositories { maven { url = rootProject.file('repo') } }
         configurations { freeDebugCompileClasspath; debugUnitTestCompileClasspath }
-        dependencies { freeDebugCompileClasspath 'com.example:lib:1.0' }
+        dependencies { freeDebugCompileClasspath 'com.example:lib:1.0'; freeDebugCompileClasspath 'com.example:widget:1.0@aar' }
         """.trimIndent(),
       )
       val script = dir.resolve("init.gradle").also { Files.writeString(it, AndroidDependencies.initScript()) }
-      val out = dir.resolve("out.txt")
+      val out = dir.resolve("out")
       val result = CapturingProcessHandler(
-        GeneralCommandLine(gradle.toString(), "--offline", "--no-daemon", "-q", "--init-script", script.toString(),
+        GeneralCommandLine(gradle.toString(), "--offline", "--no-daemon", "--warning-mode=fail", "--init-script", script.toString(),
           "-P${AndroidDependencies.OUTPUT_PROPERTY}=$out", AndroidDependencies.TASK)
           .withWorkDirectory(dir.toFile()).withEnvironment(mapOf("GRADLE_USER_HOME" to System.getProperty("user.home") + "/.gradle", "JAVA_HOME" to System.getProperty("java.home"))),
       ).runProcess(PROCESS_TIMEOUT_MS)
       assertEquals(result.stdout + result.stderr, 0, result.exitCode)
       assertEquals(
         mapOf(dir.resolve("app") to listOf(lib.resolve("lib-1.0.jar"))),
-        AndroidDependencies.parse(Files.readAllLines(out)),
+        AndroidDependencies.readOutput(out),
+      )
+      // Without the Android Gradle plugin no classes jar comes out of the AAR, which the output says instead of dropping it.
+      assertEquals(
+        listOf("1 AAR libraries of freeDebugCompileClasspath have no classes jar; only plain jars are used"),
+        AndroidDependencies.warnings(Files.readAllLines(out.resolve("app.txt"))),
       )
     } finally {
       dir.toFile().deleteRecursively()
