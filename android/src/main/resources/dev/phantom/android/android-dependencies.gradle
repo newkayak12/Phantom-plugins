@@ -2,33 +2,56 @@
 // Run by Support for Android as a Gradle init script. Phantom's Gradle import does not run the Android Gradle plugin's
 // model builder, so this task resolves each Android project's debug compile classpath through the plugin's artifact
 // transforms instead: an AAR comes out as the classes.jar in the transforms cache, a plain library as its jar.
-rootProject {
-  tasks.register('phantomAndroidDependencies') { task ->
-    // It reads other projects' models when it runs, which the configuration cache forbids (Gradle 7.4 and later).
-    if (task.respondsTo('notCompatibleWithConfigurationCache')) task.notCompatibleWithConfigurationCache('reads every project model')
-    def output = findProperty('phantomAndroidDependenciesOutput')
+// The task is registered in every project and resolves only that project's configuration, with everything it needs
+// taken at configuration time: Gradle deprecates resolving another project's configuration and Task.project at
+// execution time. Each Android project writes its own file into the directory given by the output property.
+allprojects { p ->
+  p.tasks.register('phantomAndroidDependencies') { task ->
+    // Closures from an init script hold the script object, which the configuration cache cannot store.
+    if (task.respondsTo('notCompatibleWithConfigurationCache')) task.notCompatibleWithConfigurationCache('closures from an init script')
+    if (p.extensions.findByName('android') == null) return
+    def names = p.configurations.names
+    def name = names.contains('debugCompileClasspath') ? 'debugCompileClasspath' : names.findAll {
+      it ==~ /[a-z]\w*DebugCompileClasspath/ && !it.contains('UnitTest') && !it.contains('AndroidTest')
+    }.sort().find()
+    if (name == null) return
+    def configuration = p.configurations.getByName(name)
+    def view = { String type ->
+      configuration.incoming.artifactView {
+        lenient(true)
+        attributes { attribute(org.gradle.api.attributes.Attribute.of('artifactType', String), type) }
+      }.files
+    }
+    // AGP 7 and later name the type android-classes-jar, older ones android-classes; jar is the fallback without AGP.
+    def classes = view('android-classes-jar')
+    def legacyClasses = view('android-classes')
+    def jars = view('jar')
+    def aars = view('aar')
+    def moduleDir = p.projectDir.absolutePath
+    def output = p.findProperty('phantomAndroidDependenciesOutput')?.toString()
+    def fileName = (p.path == ':' ? 'root' : p.path.substring(1).replace(':', '_')) + '.txt'
     task.doLast {
-      def lines = []
-      task.project.allprojects.each { p ->
-        if (p.extensions.findByName('android') == null) return
-        def names = p.configurations.names
-        def name = names.contains('debugCompileClasspath') ? 'debugCompileClasspath' : names.findAll {
-          it ==~ /[a-z]\w*DebugCompileClasspath/ && !it.contains('UnitTest') && !it.contains('AndroidTest')
-        }.sort().find()
-        if (name == null) return
-        // AGP 7 and later name the type android-classes-jar, older ones android-classes; jar is the fallback without AGP.
-        def files = ['android-classes-jar', 'android-classes', 'jar'].findResult { type ->
-          def view = p.configurations.getByName(name).incoming.artifactView {
-            lenient(true)
-            attributes { attribute(org.gradle.api.attributes.Attribute.of('artifactType', String), type) }
-          }
-          def found = view.files.files
-          found.isEmpty() ? null : found
-        } ?: []
-        lines << "PHANTOM-ANDROID-MODULE ${p.projectDir.absolutePath}"
-        files.each { lines << "PHANTOM-ANDROID-CLASSES ${it.absolutePath}" }
+      def lines = ["PHANTOM-ANDROID-MODULE ${moduleDir}"]
+      def found = classes.files
+      if (found.isEmpty()) found = legacyClasses.files
+      if (found.isEmpty()) {
+        found = jars.files
+        // Without the Android Gradle plugin's transforms the AARs cannot be read; say so instead of dropping them silently.
+        def missing = aars.files
+        if (!missing.isEmpty()) {
+          def warning = "${missing.size()} AAR libraries of ${name} have no classes jar; only plain jars are used"
+          logger.warn("Phantom: ${moduleDir}: ${warning}")
+          lines << "PHANTOM-ANDROID-WARNING ${warning}"
+        }
       }
-      if (output) new File(output.toString()).text = lines.join('\n') + '\n' else lines.each { println it }
+      found.each { lines << "PHANTOM-ANDROID-CLASSES ${it.absolutePath}" }
+      if (output) {
+        def dir = new File(output)
+        dir.mkdirs()
+        new File(dir, fileName).text = lines.join('\n') + '\n'
+      } else {
+        lines.each { println it }
+      }
     }
   }
 }

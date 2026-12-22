@@ -32,8 +32,11 @@ object AndroidClasspathSync {
 
   class Plan(val module: Module, val ownsSources: Boolean, val layout: AndroidModuleLayout, val gradleRoot: Path)
 
-  fun schedule(project: Project) {
-    ReadAction.nonBlocking<List<Plan>> { plans(project) }
+  /** Syncs the Android modules of the Gradle build at [importedPath], or of every build when it is null. */
+  fun schedule(project: Project, importedPath: Path? = null) {
+    ReadAction.nonBlocking<List<Plan>> {
+      plans(project).filter { importedPath == null || it.gradleRoot.startsWith(importedPath) || importedPath.startsWith(it.gradleRoot) }
+    }
       .finishOnUiThread(ModalityState.nonModal()) { plans ->
         WriteAction.run<RuntimeException> { plans.forEach(::apply) }
         AndroidDependencies.schedule(project, plans.map { it.gradleRoot }.distinct())
@@ -118,7 +121,7 @@ object AndroidClasspathSync {
 /** Redoes the Android classpath after a Gradle import or refresh finishes. */
 class AndroidImportListener(private val project: Project) : ProjectDataImportListener {
   override fun onImportFinished(projectPath: String?) {
-    AndroidClasspathSync.schedule(project)
+    AndroidClasspathSync.schedule(project, projectPath?.let { Path.of(it).normalize() })
   }
 }
 

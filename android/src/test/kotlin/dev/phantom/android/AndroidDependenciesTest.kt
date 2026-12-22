@@ -35,6 +35,19 @@ class AndroidDependenciesTest : HeavyPlatformTestCase() {
     assertEquals(emptyMap<Path, List<Path>>(), AndroidDependencies.parse(listOf("PHANTOM-ANDROID-CLASSES /orphan.jar")))
   }
 
+  fun testWarningsAreReadNextToTheClasses() {
+    val output = listOf(
+      "PHANTOM-ANDROID-MODULE /work/app",
+      "  PHANTOM-ANDROID-WARNING 2 AAR libraries of debugCompileClasspath have no classes jar; only plain jars are used ",
+      "PHANTOM-ANDROID-CLASSES /repo/kotlin-stdlib-2.0.0.jar",
+    )
+    assertEquals(
+      listOf("2 AAR libraries of debugCompileClasspath have no classes jar; only plain jars are used"),
+      AndroidDependencies.warnings(output),
+    )
+    assertEquals(mapOf(Path.of("/work/app") to listOf(Path.of("/repo/kotlin-stdlib-2.0.0.jar"))), AndroidDependencies.parse(output))
+  }
+
   fun testLibraryIsReplacedOnReRunNextToTheSdkLibrary() {
     val dir = Files.createTempDirectory("android-dependencies")
     try {
