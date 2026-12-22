@@ -1833,7 +1833,7 @@
     {
       "id": "dev.phantom.android",
       "name": "Support for Android",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "android",
       "description": "Android development without Android Studio: finds the Android SDK and Android Gradle projects and puts android.jar, R classes, generated sources and its resolved dependencies (AndroidX and other AARs and jars) on each Android module after Gradle import, so Kotlin and Java code completes Android APIs; an Android tool window lists devices and emulators, starts and stops emulators, connects devices over Wi-Fi and shows logcat filtered by app, level and text; an Android App run configuration installs a variant with Gradle and starts its launcher activity, and Debug attaches the Java debugger through adb (with the Java plugin). SDK tools run only when you use them.",
       "descriptionKo": "Android Studio 없이 Android 개발을 지원합니다. Android SDK와 Android Gradle 프로젝트를 찾고, Gradle import 뒤 각 Android 모듈에 android.jar, R 클래스, 생성된 소스와 AndroidX 등 해석된 의존성을 붙여 Kotlin·Java 코드에서 Android API를 자동 완성하며, Android 도구 창에서 기기·에뮬레이터 목록, 에뮬레이터 시작·종료, Wi-Fi 연결, 앱·수준·텍스트로 거른 logcat을 보여 줍니다. Android App 실행 구성은 Gradle로 변형을 설치하고 실행 액티비티를 시작하며, Debug는 adb로 Java 디버거를 붙입니다(Java 플러그인 필요). SDK 도구는 사용할 때만 실행합니다.",
@@ -1844,7 +1844,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "android-0.1.2/android-0.1.2.zip"
+      "download": "android-0.1.3/android-0.1.3.zip"
     }
   ]
 }
