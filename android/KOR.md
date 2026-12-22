@@ -49,6 +49,12 @@ Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니�
 
 SDK 도구는 도구 창을 열거나 버튼을 누를 때만 실행됩니다. 시작 작업, 네트워크 요청, 수집은 없습니다.
 
+## Composable 함수 호출
+
+Kotlin 플러그인이 있으면 `@Composable` 함수 호출(`Text`, `Column`, `item {}`)이 Android Studio처럼 따로 색칠됩니다:
+**Settings | Editor | Color Scheme | Compose | Composable function call**. `androidx.compose`에서 가져오는 Kotlin 파일만
+편집기 하이라이트 단계에서 검사합니다.
+
 ## Android App 실행 구성
 
 **Run | Edit Configurations | + | Android App**에 Gradle 모듈(`:app`), 빌드 변형(`debug`), 필요하면 기기 시리얼(비우면
