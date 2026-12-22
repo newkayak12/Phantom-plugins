@@ -52,6 +52,12 @@ The **Android** tool window appears in projects whose root or first-level `build
 The SDK tools run only when the tool window opens or a button is pressed. The plugin has no startup activity, makes no
 network requests and collects nothing.
 
+## Composable function calls
+
+With the Kotlin plugin, calls to `@Composable` functions (`Text`, `Column`, `item {}`) get their own color, as in
+Android Studio: **Settings | Editor | Color Scheme | Compose | Composable function call**. Only Kotlin files that
+import from `androidx.compose` are checked, during the editor's highlighting pass.
+
 ## Android App run configuration
 
 **Run | Edit Configurations | + | Android App** takes a Gradle module (`:app`), a build variant (`debug`) and,

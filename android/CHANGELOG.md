@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.1.4 (2026-12-22)
+
+- Kotlin 플러그인이 있으면 `@Composable` 함수 호출(`Text`, `Column`, `item {}` 등)을 Android Studio처럼 "Composable function call" 색으로 칠한다. 색은 Settings | Editor | Color Scheme | Compose에서 바꾼다. (#404)
+
 ## 0.1.3 (2026-12-22)
 
 - 의존성 해석 init 스크립트가 각 프로젝트에서 자기 구성만 해석해, Gradle이 폐기 예정으로 경고하는 다른 프로젝트 구성 해석과 실행 중 `Task.project` 사용이 없어졌다. 가져오기가 끝나면 가져온 Gradle 빌드만 다시 해석하고, 같은 빌드를 동시에 두 번 돌리지 않으며, 임시 스크립트를 지운다. AAR의 classes jar를 얻지 못하면 AAR을 말없이 빼는 대신 경고를 남긴다. (#399)
