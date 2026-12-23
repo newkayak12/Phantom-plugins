@@ -21,6 +21,11 @@
     <module name="intellij.platform.testRunner"/>
   </dependencies>
 
+  <!-- Lists Swift in Project from Existing Sources where the Java plugin is installed -->
+  <content>
+    <module name="phantom.swift.projectImport"/>
+  </content>
+
   <resource-bundle>messages.SwiftBundle</resource-bundle>
 
   <extensions defaultExtensionNs="com.intellij">
@@ -41,6 +46,8 @@
     <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
                              key="settings.title"/>
+    <!-- Lists Swift in Project from Existing Sources; opening is the same as opening the folder -->
+    <projectOpenProcessor implementation="dev.phantom.swift.SwiftProjectOpenProcessor"/>
     <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
     <configurationType implementation="dev.phantom.swift.simulator.SimulatorConfigurationType"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmTestConfigurationProducer"/>

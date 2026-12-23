@@ -1,0 +1,9 @@
+<idea-plugin package="dev.phantom.swift.projectImport">
+  <!-- The projectImportProvider extension point and its classes are in the Java plugin; without Java this module stays off -->
+  <dependencies>
+    <module name="intellij.java.ui"/>
+  </dependencies>
+  <extensions defaultExtensionNs="com.intellij">
+    <projectImportProvider implementation="dev.phantom.swift.projectImport.SwiftProjectImportProvider"/>
+  </extensions>
+</idea-plugin>
