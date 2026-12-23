@@ -1,11 +1,12 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.swift.xcode
 
+import com.intellij.openapi.application.WriteAction
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.io.File
 import java.nio.file.Path
 
-// xcodebuild and xcode-build-server need Xcode, so these check the folder detection and the commands, not a real run
+// xcodebuild needs Xcode, so these check the folder detection and the commands, not a real run
 class XcodeBuildServerTest : BasePlatformTestCase() {
   private val root get() = myFixture.tempDirFixture.getFile(".")!!
 
@@ -22,6 +23,21 @@ class XcodeBuildServerTest : BasePlatformTestCase() {
     myFixture.addFileToProject("App/buildServer.json", "{}")
     val swift = myFixture.addFileToProject("App/Sources/View.swift", "").virtualFile
     assertNull(XcodeBuildServer.setupNeeded(swift, root))
+  }
+
+  fun testCompileCommandsNeedNoSetupUntilTheProjectChanges() {
+    val pbxproj = myFixture.addFileToProject("App/App.xcodeproj/project.pbxproj", "").virtualFile
+    val commands = myFixture.addFileToProject("App/compile_commands.json", "[]").virtualFile
+    val swift = myFixture.addFileToProject("App/Sources/View.swift", "").virtualFile
+    WriteAction.runAndWait<Throwable> {
+      pbxproj.setBinaryContent(ByteArray(0), -1, 1_000)
+      commands.setBinaryContent("[]".toByteArray(), -1, 2_000)
+    }
+    assertNull(XcodeBuildServer.setupNeeded(swift, root))
+    WriteAction.runAndWait<Throwable> { pbxproj.setBinaryContent(ByteArray(0), -1, 3_000) }
+    val setup = XcodeBuildServer.setupNeeded(swift, root)!!
+    assertTrue(setup.refresh)
+    assertFalse(setup.generate)
   }
 
   // An XcodeGen app linking a local package from a subfolder: the app file needs the project generated, the package file nothing
@@ -66,9 +82,16 @@ class XcodeBuildServerTest : BasePlatformTestCase() {
       listOf("xcodebuild", "-list", "-json", "-workspace", "App.xcworkspace"),
       XcodeBuildServer.listCommand(dir, "App.xcworkspace").getCommandLineList(null),
     )
-    val config = XcodeBuildServer.configCommand(File("/opt/homebrew/bin/xcode-build-server"), dir, "App.xcodeproj", "My App")
-    assertEquals(listOf("/opt/homebrew/bin/xcode-build-server", "config", "-project", "App.xcodeproj", "-scheme", "My App"), config.getCommandLineList(null))
-    assertEquals(dir, config.workingDirectory)
+    val build = XcodeBuildServer.buildCommand(dir, "App.xcodeproj", "My App", "generic/platform=iOS Simulator", Path.of("/dd"))
+    assertEquals(
+      listOf(
+        "xcodebuild", "-project", "App.xcodeproj", "-scheme", "My App", "-destination", "generic/platform=iOS Simulator",
+        "-derivedDataPath", "/dd", "CODE_SIGNING_ALLOWED=NO", "build",
+      ),
+      build.getCommandLineList(null),
+    )
+    assertEquals(dir, build.workingDirectory)
+    assertFalse("-destination" in XcodeBuildServer.buildCommand(dir, "App.xcodeproj", "Mac", null, Path.of("/dd")).getCommandLineList(null))
     assertEquals(listOf("/opt/homebrew/bin/xcodegen", "generate"), XcodeBuildServer.generateCommand(File("/opt/homebrew/bin/xcodegen"), dir).getCommandLineList(null))
   }
 
