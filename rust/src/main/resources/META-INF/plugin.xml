@@ -34,6 +34,9 @@
     <applicationConfigurable parentId="language" id="dev.phantom.rust" instance="dev.phantom.rust.RustConfigurable"
                              key="settings.title"/>
     <configurationType implementation="dev.phantom.rust.run.CargoConfigurationType"/>
+    <runConfigurationProducer implementation="dev.phantom.rust.run.CargoTestConfigurationProducer"/>
+    <runConfigurationProducer implementation="dev.phantom.rust.run.CargoRunConfigurationProducer"/>
+    <runLineMarkerContributor language="Rust" implementationClass="dev.phantom.rust.run.RustRunLineMarkerContributor"/>
   </extensions>
 
   <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
