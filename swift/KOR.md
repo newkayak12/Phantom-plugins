@@ -11,10 +11,12 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   쓴다. Reformat Code는 SourceKit-LSP에 맡기며, SourceKit-LSP는 툴체인의 swift-format(과 `.swift-format` 파일)으로 포맷한다.
   **New | Swift File**로 빈 Swift 파일, SwiftUI 뷰, `XCTestCase`를 만든다. Swift 파일을 열 때 시작하며, 여러 프로젝트를 담은 폴더에서도
   sourcekit-lsp가 파일마다 가장 가까운 상위 `Package.swift`(또는 `compile_commands.json`)를 쓴다.
-- **Package.swift 없는 Xcode 프로젝트**: sourcekit-lsp에 빌드 서버가 필요하다. 이런 폴더의 `.swift` 파일에
-  **Xcode 빌드 서버 설정**이 나오며, 고른 스킴(`xcodebuild -list`에서 읽으므로 Xcode 필요)으로
-  [xcode-build-server](https://github.com/SolaWing/xcode-build-server) `config`를 실행하고 SourceKit-LSP를 다시 시작한다.
-  플러그인은 아무것도 설치하지 않으며, xcode-build-server가 없으면 `brew install xcode-build-server`를 안내한다.
+- **Package.swift 없는 Xcode 프로젝트**: sourcekit-lsp에 컴파일 명령이 필요하다. 이런 폴더의 `.swift` 파일에
+  **코드 인사이트 설정**이 나오며, 고른 스킴(`xcodebuild -list`에서 읽으므로 Xcode 필요)을 IDE 시스템 폴더의 별도
+  DerivedData로 `xcodebuild build` 한 번 빌드하고, 빌드 로그에서 프로젝트 옆에 `compile_commands.json`을 쓴 뒤
+  SourceKit-LSP를 다시 시작한다. 따로 설치할 것은 없다. project.pbxproj가 바뀌면(파일 추가, 빌드 설정) 배너가
+  **코드 인사이트 새로 고침**을 제안한다. 이미 `buildServer.json`(xcode-build-server)이나 `compile_commands.json`이
+  있는 폴더에는 배너가 나오지 않는다.
 - **SwiftPM 실행 구성**: 패키지 디렉터리에서 `swift build`(`--product` 선택), `swift run <제품>`, `swift test`(`--filter`
   선택)를 추가 인수와 함께 실행한다. `swift test` 결과(XCTest, swift-testing)는 테스트 트리에 나온다. 편집 화면을 열면 `swift package describe --type json`에서 실행 제품 목록을 읽는다.
 - **디버깅**: `run` 명령의 SwiftPM 실행 구성을 Debug로 실행하면 제품을 빌드해 툴체인의 `lldb-dap`(LLDB 디버그 어댑터)에서

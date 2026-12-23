@@ -12,10 +12,12 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   Hierarchy. Reformat Code asks SourceKit-LSP, which formats with the toolchain's swift-format (and its
   `.swift-format` file). **New | Swift File** creates an empty Swift file, a SwiftUI view or an `XCTestCase`. It starts once a Swift file is opened, also in a folder holding several
   projects: sourcekit-lsp uses the nearest `Package.swift` (or `compile_commands.json`) above each file.
-- **Xcode projects without Package.swift**: sourcekit-lsp needs a build server there. A `.swift` file in such a folder
-  shows **Set Up Xcode Build Server**, which runs [xcode-build-server](https://github.com/SolaWing/xcode-build-server)
-  `config` for the scheme you pick (from `xcodebuild -list`, so Xcode is needed) and restarts SourceKit-LSP. The plugin
-  installs nothing: without xcode-build-server it says to run `brew install xcode-build-server`.
+- **Xcode projects without Package.swift**: sourcekit-lsp needs the compiler commands there. A `.swift` file in such a
+  folder shows **Set Up Code Insight**, which builds the scheme you pick (from `xcodebuild -list`, so Xcode is needed)
+  once with `xcodebuild build` into its own DerivedData folder in the IDE system directory, writes
+  `compile_commands.json` next to the project from the build log and restarts SourceKit-LSP. Nothing extra is
+  installed. After project.pbxproj changes (files added, build settings), the banner offers **Refresh Code Insight**.
+  A folder that already has `buildServer.json` (xcode-build-server) or `compile_commands.json` gets no banner.
 - **SwiftPM run configuration**: `swift build` (optionally `--product`), `swift run <product>` and `swift test`
   (optionally `--filter`) in a package directory, with extra arguments. `swift test` results (XCTest and swift-testing)
   show in the test runner tree. The editor lists the package's executable

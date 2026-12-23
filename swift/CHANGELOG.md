@@ -4,6 +4,8 @@
 
 - Package.swift, .xcodeproj, .xcworkspace가 있는 폴더를 Swift 프로젝트로 알린다. Java 플러그인이 설치된 Phantom에서는 File > New > Project from Existing Sources > Import project from external model 목록에 Swift가 나타나고, 고르면 File > Open과 같게 폴더를 연다. (#424)
 
+- Package.swift 없는 Xcode 프로젝트의 배너가 "코드 인사이트 설정"으로 바뀌어, xcode-build-server 없이 고른 스킴을 한 번 빌드해 compile_commands.json을 쓰고 SourceKit-LSP 기능(완성, 이동, 진단)을 켠다. 프로젝트 파일이 바뀌면 "코드 인사이트 새로 고침"을 제안한다. 이미 buildServer.json이 있는 프로젝트는 그대로 둔다.
+
 ## 0.2.0 (2026-12-23)
 
 - macOS(전체 Xcode)에서 #Preview와 PreviewProvider 옆 여백 아이콘이 SwiftUI Preview 도구 창을 열고, 고른 미리 보기를 고른 iOS 시뮬레이터에서 실행해 화면을 보여 준다. 클릭과 스크롤이 앱에 전달된다. Swift 패키지와 Xcode 프로젝트·워크스페이스를 지원한다. (#420)
