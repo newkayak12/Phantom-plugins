@@ -12,6 +12,8 @@
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.redhat.devtools.lsp4ij</depends>
+  <!-- Import project from external model in Project from Existing Sources, which the Java plugin provides -->
+  <depends optional="true" config-file="rust-java.xml">com.intellij.java</depends>
   <dependencies>
     <module name="intellij.platform.testRunner"/>
   </dependencies>
@@ -33,6 +35,8 @@
     <applicationService serviceImplementation="dev.phantom.rust.RustSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.rust" instance="dev.phantom.rust.RustConfigurable"
                              key="settings.title"/>
+    <!-- Lists Rust when opening or importing a project; opening is the same as opening the folder -->
+    <projectOpenProcessor implementation="dev.phantom.rust.RustProjectOpenProcessor"/>
     <configurationType implementation="dev.phantom.rust.run.CargoConfigurationType"/>
     <runConfigurationProducer implementation="dev.phantom.rust.run.CargoTestConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.rust.run.CargoRunConfigurationProducer"/>

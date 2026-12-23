@@ -1,0 +1,6 @@
+<idea-plugin>
+  <!-- Project from Existing Sources and its import providers belong to the Java plugin (intellij.java.ui) -->
+  <extensions defaultExtensionNs="com.intellij">
+    <projectImportProvider implementation="dev.phantom.rust.CargoProjectImportProvider"/>
+  </extensions>
+</idea-plugin>
