@@ -13,7 +13,7 @@ class NewSwiftFileTest : BasePlatformTestCase() {
   }
 
   fun testPlainSwiftFile() {
-    assertEquals("import Foundation\n\n", create(NewSwiftFileAction.TEMPLATE_FILE, "Model"))
+    assertEquals("import Foundation\n", create(NewSwiftFileAction.TEMPLATE_FILE, "Model"))
   }
 
   // #Preview is a Swift macro, not a Velocity directive: the template keeps it verbatim
