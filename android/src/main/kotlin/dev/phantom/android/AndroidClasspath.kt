@@ -81,11 +81,17 @@ object AndroidClasspath {
       .map { it.resolve("gradle").resolve("libs.versions.toml") }
       .firstOrNull { it.isRegularFile() }
 
-  fun layout(moduleDir: Path, androidJar: Path?): AndroidModuleLayout {
+  /** The debug variant's R.jar files in [moduleDir]'s build folder; empty until the variant has been built. */
+  fun rJars(moduleDir: Path): List<Path> {
     val build = moduleDir.resolve("build")
-    val rJars = R_JAR_DIRS.mapNotNull { debugVariant(build.resolve(it)) }.flatMap { dir ->
+    return R_JAR_DIRS.mapNotNull { debugVariant(build.resolve(it)) }.flatMap { dir ->
       Files.walk(dir, 3).use { files -> files.filter { it.name == "R.jar" && it.isRegularFile() }.sorted().toList() }
     }
+  }
+
+  fun layout(moduleDir: Path, androidJar: Path?): AndroidModuleLayout {
+    val build = moduleDir.resolve("build")
+    val rJars = rJars(moduleDir)
     val generated = GENERATED_DIRS.mapNotNull { (base, sub) ->
       debugVariant(build.resolve(base))?.let { if (sub.isEmpty()) it else it.resolve(sub) }?.takeIf { it.isDirectory() }
     }
