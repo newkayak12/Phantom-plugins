@@ -1,0 +1,52 @@
+<idea-plugin>
+  <id>dev.phantom.rust</id>
+  <name>Support for Rust</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Languages</category>
+  <description><![CDATA[
+  Rust editing through rust-analyzer (completion, navigation, hover, diagnostics, rename, inlay hints, formatting with
+  rustfmt) and Cargo run configurations for cargo build, cargo run and cargo test, with run icons on fn main and tests.
+  Uses the Rust toolchain already installed with rustup: rust-analyzer and cargo are found in the directory set in
+  Settings | Languages &amp;amp; Frameworks | Rust, in ~/.cargo/bin, or on the PATH. Installs and downloads nothing.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.redhat.devtools.lsp4ij</depends>
+  <!-- Import project from external model in Project from Existing Sources, which the Java plugin provides -->
+  <depends optional="true" config-file="rust-java.xml">com.intellij.java</depends>
+  <dependencies>
+    <module name="intellij.platform.testRunner"/>
+  </dependencies>
+
+  <resource-bundle>messages.RustBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Rust" language="Rust" extensions="rs" implementationClass="dev.phantom.rust.RustFileType" fieldName="INSTANCE"/>
+    <lang.parserDefinition language="Rust" implementationClass="dev.phantom.rust.lang.RustParserDefinition"/>
+    <lang.syntaxHighlighterFactory language="Rust" implementationClass="dev.phantom.rust.lang.RustSyntaxHighlighterFactory"/>
+    <lang.commenter language="Rust" implementationClass="dev.phantom.rust.lang.RustCommenter"/>
+    <lang.braceMatcher language="Rust" implementationClass="dev.phantom.rust.lang.RustBraceMatcher"/>
+    <colorSettingsPage implementation="dev.phantom.rust.lang.RustColorSettingsPage"/>
+    <!-- LSP4IJ registers its folding (textDocument/foldingRange) and parameter info (textDocument/signatureHelp) only for
+         TEXT and textmate files; a language with its own parser registers them itself. Inlay hints, formatting and the
+         structure view already apply to any language mapped to a server. -->
+    <lang.foldingBuilder language="Rust" implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"/>
+    <codeInsight.parameterInfo language="Rust" implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
+    <applicationService serviceImplementation="dev.phantom.rust.RustSettings"/>
+    <applicationConfigurable parentId="language" id="dev.phantom.rust" instance="dev.phantom.rust.RustConfigurable"
+                             key="settings.title"/>
+    <!-- Lists Rust when opening or importing a project; opening is the same as opening the folder -->
+    <projectOpenProcessor implementation="dev.phantom.rust.RustProjectOpenProcessor"/>
+    <configurationType implementation="dev.phantom.rust.run.CargoConfigurationType"/>
+    <runConfigurationProducer implementation="dev.phantom.rust.run.CargoTestConfigurationProducer"/>
+    <runConfigurationProducer implementation="dev.phantom.rust.run.CargoRunConfigurationProducer"/>
+    <runLineMarkerContributor language="Rust" implementationClass="dev.phantom.rust.run.RustRunLineMarkerContributor"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+    <server id="dev.phantom.rust.rust-analyzer" name="rust-analyzer" factoryClass="dev.phantom.rust.RustAnalyzerFactory">
+      <description><![CDATA[rust-analyzer of the installed Rust toolchain]]></description>
+    </server>
+    <fileTypeMapping fileType="Rust" serverId="dev.phantom.rust.rust-analyzer" languageId="rust"/>
+  </extensions>
+</idea-plugin>

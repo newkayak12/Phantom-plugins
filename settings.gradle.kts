@@ -115,6 +115,7 @@ include("theme")
 include("graphql")
 include("minimap")
 include("android")
+include("rust")
 
 // Real-IDE probe (see realide-probe/): only with -PrealIde, never part of CI or the marketplace
 if (providers.gradleProperty("realIde").isPresent) {
