@@ -2,6 +2,11 @@
 # Stands in for xcodebuild: logs its arguments and leaves a built .app with an Info.plist under -derivedDataPath, or
 # with -showBuildSettings prints where that .app is
 echo "xcodebuild $*" >> "$FAKE_XCODE_LOG"
+# FAKE_XCODEBUILD_SIGNING_ERROR: fails as a build without a development team does
+if [ -n "$FAKE_XCODEBUILD_SIGNING_ERROR" ]; then
+  echo 'error: Signing for "My App" requires a development team. Select a development team in the Signing & Capabilities editor.'
+  exit 65
+fi
 show=
 for a in "$@"; do if [ "$a" = -showBuildSettings ]; then show=1; fi; done
 while [ "$1" != "-derivedDataPath" ]; do shift; done

@@ -1,6 +1,23 @@
 #!/bin/sh
 # Stands in for xcrun simctl: logs its arguments, and a launched app reports its process id as simctl does, then prints
 # a console line
+# xcrun devicectl: launch --help names --console unless FAKE_DEVICECTL_NO_CONSOLE is set, a --json-output file gets
+# the launched process id, and --console prints a console line
+if [ "$1" = devicectl ]; then
+  case "$*" in *--help*)
+    if [ -z "$FAKE_DEVICECTL_NO_CONSOLE" ]; then echo '  --console    Attach the application console'; fi
+    exit 0
+    ;;
+  esac
+  echo "xcrun $*" >> "$FAKE_XCODE_LOG"
+  previous=
+  for a in "$@"; do
+    if [ "$previous" = --json-output ]; then printf '{"result":{"process":{"processIdentifier":5678}}}' > "$a"; fi
+    previous="$a"
+  done
+  case "$*" in *--console*) echo 'device console line' ;; esac
+  exit 0
+fi
 echo "xcrun $*" >> "$FAKE_XCODE_LOG"
 if [ "$2" = launch ]; then
   for a in "$@"; do bundle="$a"; done

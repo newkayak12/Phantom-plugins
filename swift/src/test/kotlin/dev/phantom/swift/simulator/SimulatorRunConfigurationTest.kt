@@ -8,6 +8,7 @@ import com.intellij.execution.runners.ExecutionEnvironmentBuilder
 import com.intellij.execution.util.ExecUtil
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import dev.phantom.swift.SwiftBundle
 import dev.phantom.swift.debug.SimulatorDapDescriptor
 import java.io.File
 import java.nio.file.Files
@@ -147,5 +148,74 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     val steps = log.readLines()
     assertEquals(steps.toString(), 1, steps.size)
     assertTrue(steps[0], steps[0].endsWith(" build"))
+  }
+
+  private fun runOnDevice(debug: List<String> = emptyList()) =
+    configuration("/work/App.xcodeproj").apply { options.physicalDevice = true }.commandLine(debug)
+      .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+
+  // A device is built for its id with automatic signing allowed to update profiles, installed and launched through
+  // devicectl with its console in the run console; nothing touches the simulator
+  fun testRunsOnADevice() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val output = ExecUtil.execAndGetOutput(
+      runOnDevice().withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path)),
+      60_000,
+    )
+    assertEquals(output.stderr, 0, output.exitCode)
+    assertTrue(output.stdout, output.stdout.contains("device console line"))
+    val steps = log.readLines()
+    assertTrue(steps[0], steps[0].startsWith("xcodebuild -project /work/App.xcodeproj -scheme My App -destination id=UDID-1 "))
+    assertTrue(steps[0], steps[0].endsWith(" build -allowProvisioningUpdates"))
+    assertTrue(steps[1], steps[1].endsWith(" -showBuildSettings"))
+    assertTrue(steps[2], steps[2].startsWith("xcrun devicectl device install app --device UDID-1 ") && steps[2].endsWith("/My App.app"))
+    assertEquals("xcrun devicectl device process launch --device UDID-1 --console --terminate-existing dev.example.app", steps[3])
+    assertEquals(steps.toString(), 4, steps.size)
+  }
+
+  // A devicectl without --console still launches the app and says why its output is missing
+  fun testDeviceWithoutConsoleSaysSo() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_DEVICECTL_NO_CONSOLE" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(output.stderr, 0, output.exitCode)
+    assertTrue(output.stderr, output.stderr.contains(SwiftBundle.message("device.noConsole")))
+    assertEquals("xcrun devicectl device process launch --device UDID-1 --terminate-existing dev.example.app", log.readLines().last())
+  }
+
+  // A signing failure stops the run and points to Signing & Capabilities in Xcode, where signing is set up
+  fun testDeviceSigningErrorPointsToXcode() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_XCODEBUILD_SIGNING_ERROR" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(65, output.exitCode)
+    assertTrue(output.stdout, output.stdout.contains("requires a development team"))
+    assertTrue(output.stderr, output.stderr.contains(SwiftBundle.message("device.error.signing")))
+    assertEquals(1, log.readLines().size)
+  }
+
+  // Debug on a device launches the app stopped, then lldb-dap selects the device and attaches to devicectl's process id
+  fun testDeviceDebugAttachesThroughLldbDeviceCommands() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val commands = File(bin, "attach.lldb")
+    val commandLine = runOnDevice(listOf(File(bin, "lldb-dap").path, commands.path))
+      .withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path))
+    val output = ExecUtil.execAndGetOutput(commandLine, 60_000)
+    assertEquals(output.stderr, 0, output.exitCode)
+    assertEquals("lldb-dap started", output.stdout.trim())
+    val lines = commands.readLines()
+    assertTrue(lines[0], lines[0].startsWith("target create \"") && lines[0].endsWith("/My App.app\""))
+    assertEquals(listOf("device select UDID-1", "device process attach --pid 5678"), lines.drop(1))
+    val launch = log.readLines().last()
+    assertTrue(launch, launch.startsWith("xcrun devicectl device process launch --device UDID-1 --start-stopped --terminate-existing --json-output "))
+    assertTrue(launch, launch.endsWith(" dev.example.app"))
   }
 }
