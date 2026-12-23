@@ -1,0 +1,5 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="JavaScript.JsonSchema">
+    <ProviderFactory implementation="dev.phantom.swift.xcode.XcodeGenSchemaProviderFactory"/>
+  </extensions>
+</idea-plugin>

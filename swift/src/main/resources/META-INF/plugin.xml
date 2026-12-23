@@ -12,6 +12,8 @@
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.redhat.devtools.lsp4ij</depends>
+  <!-- project.yml completion and validation from a JSON schema; YAML files reach it through the JSON plugin -->
+  <depends optional="true" config-file="swift-json.xml">com.intellij.modules.json</depends>
   <dependencies>
     <module name="intellij.platform.testRunner"/>
   </dependencies>
