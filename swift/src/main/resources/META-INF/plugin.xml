@@ -42,6 +42,7 @@
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmRunConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SimulatorTestConfigurationProducer"/>
     <runLineMarkerContributor language="Swift" implementationClass="dev.phantom.swift.run.SwiftTestRunLineMarkerContributor"/>
+    <fileEditorProvider implementation="dev.phantom.swift.assets.AssetSetEditorProvider"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
     <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.swift.simulator.SimulatorToolWindowFactory"/>
