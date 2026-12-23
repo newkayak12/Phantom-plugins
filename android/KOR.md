@@ -21,7 +21,8 @@ SDK 패키지 설치와 업데이트는 Android Studio나 `sdkmanager`로 합니
 
 Phantom의 Gradle 가져오기는 Android Gradle 플러그인을 알지 못하므로, Gradle 가져오기가 끝날 때마다(그리고
 **Tools | Android SDK 클래스패스 동기화**로) `build.gradle(.kts)`가 `com.android.application`이나
-`com.android.library`를 적용하는 모듈에 다음을 넣습니다.
+`com.android.library`를 적용하거나 `src/main/AndroidManifest.xml`이 있는(컨벤션 플러그인으로 설정한) 모듈에 다음을
+넣습니다.
 
 - 모듈 라이브러리 **Android SDK and generated classes**: `platforms/android-<compileSdk>/android.jar`(없으면 설치된
   가장 새 플랫폼)와 `build/intermediates`에 있는 debug 변형의 `R.jar`
@@ -33,7 +34,8 @@ Phantom의 Gradle 가져오기는 Android Gradle 플러그인을 알지 못하�
   선언한 의존성은 여느 Gradle 빌드처럼 내려받을 수 있습니다.
 
 `R`과 `BuildConfig`는 앱을 한 번 빌드(`assembleDebug`)하고 클래스패스를 동기화하면 해석됩니다. 프로젝트 하위 폴더의
-Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니다.
+Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니다. 모듈마다 무엇을 넣었는지는 `idea.log`에
+`dev.phantom.android` 범주의 INFO로 남습니다.
 
 ## Android 도구 창
 

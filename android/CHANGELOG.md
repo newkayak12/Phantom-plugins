@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.1.5 (2026-12-23)
+
+- Android 모듈을 빌드 파일의 플러그인 id뿐 아니라 `src/main/AndroidManifest.xml`로도 알아봐, 컨벤션 플러그인(build-logic)으로 Android Gradle 플러그인을 적용한 모듈도 소스 폴더와 클래스패스를 받는다. 소스 세트가 없는 모듈에는 모듈 폴더를 콘텐츠 루트로 넣고(`build` 제외), 어떤 모듈에 무엇을 넣었는지 idea.log(`dev.phantom.android`)에 남긴다. (#421)
+
 ## 0.1.4 (2026-12-22)
 
 - Kotlin 플러그인이 있으면 `@Composable` 함수 호출(`Text`, `Column`, `item {}` 등)을 Android Studio처럼 "Composable function call" 색으로 칠한다. 색은 Settings | Editor | Color Scheme | Compose에서 바꾼다. (#404)

@@ -44,6 +44,13 @@ object AndroidClasspath {
     "generated/ksp" to "kotlin",
   )
 
+  /**
+   * Whether [moduleDir] is an Android Gradle module: its build file names the Android Gradle plugin, or it has the main
+   * manifest, which also catches modules that apply the plugin through a convention plugin (build-logic).
+   */
+  fun isAndroidModule(moduleDir: Path): Boolean =
+    androidBuildFile(moduleDir) != null || moduleDir.resolve("src/main/AndroidManifest.xml").isRegularFile()
+
   /** The Android build file of [moduleDir], or null when the folder is not an Android Gradle module. */
   fun androidBuildFile(moduleDir: Path): Path? =
     BUILD_FILES.map(moduleDir::resolve).firstOrNull { it.isRegularFile() && ANDROID_PLUGIN.containsMatchIn(Files.readString(it)) }
