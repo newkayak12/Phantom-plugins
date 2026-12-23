@@ -9,7 +9,8 @@
   swift test. Uses the toolchain already installed (Xcode or swift.org): sourcekit-lsp and swift are found with
   xcrun, on the PATH, or in the toolchain directory set in Settings | Languages &amp; Frameworks | Swift.
   Asset catalog sets open with an image and color preview, Info.plist keys have Quick Documentation, and XcodeGen
-  project.yml gets completion and validation.
+  project.yml gets completion and validation. On macOS with Xcode, SwiftUI #Preview blocks of a package or an
+  Xcode project run live in an iOS Simulator inside the SwiftUI Preview tool window, and a save injects the edited file.
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
@@ -51,6 +52,9 @@
     <lang.documentationProvider language="XML" order="first" implementationClass="dev.phantom.swift.plist.PlistKeyDocumentationProvider"/>
     <fileEditorProvider implementation="dev.phantom.swift.assets.AssetSetEditorProvider"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
+    <toolWindow id="SwiftUI Preview" anchor="right" icon="AllIcons.Actions.Preview" doNotActivateOnStart="true"
+                factoryClass="dev.phantom.swift.preview.SwiftPreviewToolWindowFactory"/>
+    <codeInsight.lineMarkerProvider language="Swift" implementationClass="dev.phantom.swift.preview.SwiftPreviewLineMarkerProvider"/>
     <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.swift.simulator.SimulatorToolWindowFactory"/>
   </extensions>

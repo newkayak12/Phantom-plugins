@@ -52,8 +52,26 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   the second tab. `.plist` and `.entitlements` files open as XML, with Quick Documentation for common Info.plist and
   entitlement keys. XcodeGen's `project.yml` (with top-level `targets` or `include`) gets completion and validation
   of its top-level and target keys from a schema written for Phantom (needs the JSON and YAML plugins).
+- **SwiftUI Preview** (macOS, full Xcode): `#Preview { ... }` blocks and `PreviewProvider` types get a *Show
+  Preview* icon in the gutter, which opens the *SwiftUI Preview* tool window on that preview. It lists the previews of
+  the Swift file in the editor and the iOS simulators; the chosen preview runs live in the chosen simulator, and the
+  tool window shows its screen, about five frames a second. A click activates the control under it, a drag or the
+  scroll wheel scrolls. Works in a Swift package (files under `Sources/<target>`) and in an Xcode project or
+  workspace (the scheme named like the project, else the first). How it works: the scheme is built once with
+  `xcodebuild` for the simulator, into `.build/phantom-preview` next to the package or project, and the host app is
+  launched with a small Phantom agent library inserted (`DYLD_INSERT_LIBRARIES`): the project's own app, or for a
+  package an empty app. The previewed file is then compiled alone into a library, which `@testable import`s its
+  module, and the agent loads it and shows the preview, as InjectionIII does. Saving the file compiles and injects it
+  again in about a second; picking another preview of the file needs no compile. Saving another Swift file rebuilds
+  with `xcodebuild` (an app is relaunched). When the injected library does not load, or the app stops answering
+  (for example after a type's stored properties changed), the preview rebuilds and relaunches once. *Rebuild and
+  Relaunch* starts over; *Update on Save* (on by default) can be turned off. Compiler errors show in the tool window
+  against your file. Limits: simulator only; clicks use accessibility activation rather than real touches (public
+  tools cannot send touches to a simulator), so gestures, long presses and text input do not reach the app; the
+  screen is a sequence of `simctl io screenshot` frames, not a video stream; `@Previewable` state starts with its
+  initial value. With only the Command Line Tools selected, the tool window says that full Xcode is needed.
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 
-The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
-edit or start a run configuration.
+The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file,
+edit or start a run configuration, or show a SwiftUI preview.
