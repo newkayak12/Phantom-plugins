@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.1.6 (2026-12-23)
+
+- iOS Simulator 실행 구성에 "테스트 실행"이 생겨 xcodebuild test 결과(XCTest, swift-testing)를 테스트 트리에 보여 주고, 실패 위치(파일:줄)를 누르면 소스가 열린다. XCTestCase 클래스, test 메서드, @Test 함수 옆 실행 아이콘이 패키지에서는 swift test --filter, Xcode 프로젝트에서는 xcodebuild test -only-testing으로 그 테스트만 실행하고, 실패한 테스트만 다시 실행할 수 있다. (#412)
+
 ## 0.1.5 (2026-12-23)
 
 - iOS Simulator 실행 구성을 Debug로 실행하면 앱을 빌드·설치한 뒤 디버거를 기다리게 띄우고 툴체인의 lldb-dap을 붙여, .swift 파일의 중단점이 시뮬레이터 앱에서 멈춘다. 앱 콘솔 출력은 디버그 콘솔에 나온다. (#410)

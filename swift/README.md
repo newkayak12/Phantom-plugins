@@ -25,9 +25,16 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   with `simctl install` and launches it with `simctl launch --console-pty`, so its output shows in the run console.
   Its editor lists the schemes from `xcodebuild -list` (a scheme can still be typed) and has *Build only*, which stops
   after the build. Compiler errors, warnings and notes in the build output link to the file, line and column.
+  *Run tests* runs `xcodebuild test` instead (optionally `-only-testing` for some targets, classes or methods) and
+  shows the XCTest and swift-testing results in the test runner tree; failure locations link to the file and line.
   Debug on it builds and installs the same way, launches the app with `simctl launch --wait-for-debugger` and attaches
   the toolchain's `lldb-dap` to its process, so breakpoints in `.swift` files stop in the simulator app; the app's
   output shows in the debug console.
+- **Running tests from the editor**: `XCTestCase` subclasses, their `test...` methods and swift-testing `@Test`
+  functions get a run icon in the gutter. In a package it runs `swift test --filter`; in an Xcode project
+  `xcodebuild test -only-testing:<target>/<class>/<method>`, taking the file's folder as the test target and the scheme
+  and simulator from an existing *iOS Simulator* configuration (else the project name as scheme). *Rerun Failed Tests*
+  in the test tree runs only the failed tests (in Xcode projects: XCTest ones).
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 
