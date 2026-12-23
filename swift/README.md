@@ -39,6 +39,11 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   in the test tree runs only the failed tests (in Xcode projects: XCTest ones).
 - **Running executables from the editor**: `@main` and the first line of a `main.swift` in `Sources/<target>` of a
   package get a run icon that runs `swift run <target>` (the product is taken to have the target's name).
+- **Xcode project files**: the `Contents.json` of an asset catalog `.imageset`, `.colorset` or `.appiconset` opens
+  with a *Preview* tab showing its images (by idiom, size, scale and appearance) and color swatches; the text stays in
+  the second tab. `.plist` and `.entitlements` files open as XML, with Quick Documentation for common Info.plist and
+  entitlement keys. XcodeGen's `project.yml` (with top-level `targets` or `include`) gets completion and validation
+  of its top-level and target keys from a schema written for Phantom (needs the JSON and YAML plugins).
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 

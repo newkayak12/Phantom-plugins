@@ -35,6 +35,10 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   다시 실행*은 실패한 테스트만 다시 실행한다(Xcode 프로젝트에서는 XCTest 테스트만).
 - **편집기에서 실행 파일 실행**: 패키지 `Sources/<대상>` 안의 `@main`과 `main.swift` 첫 줄 옆 실행 아이콘이 `swift run <대상>`을
   실행한다(제품 이름이 대상 이름과 같다고 본다).
+- **Xcode 프로젝트 파일**: 에셋 카탈로그 `.imageset`, `.colorset`, `.appiconset`의 `Contents.json`을 열면 이미지(기기·크기·배율·외관별)와
+  색 견본을 보여 주는 *미리 보기* 탭이 나오고, 텍스트는 두 번째 탭에 남는다. `.plist`와 `.entitlements` 파일은 XML로 열리며, 자주 쓰는
+  Info.plist·권한 키에 빠른 문서가 나온다. XcodeGen `project.yml`(최상위에 `targets`나 `include`가 있는 것)은 Phantom용으로 작성한
+  스키마로 최상위·타깃 키를 자동완성하고 검사한다(JSON, YAML 플러그인 필요).
 - **툴체인**: `sourcekit-lsp`, `swift`, `lldb-dap`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
   `xcrun --find`, 그다음 PATH에서 찾는다.
 

@@ -2,6 +2,12 @@
 
 ## 미배포
 
+## 0.1.8 (2026-12-23)
+
+- 에셋 카탈로그의 .imageset, .colorset, .appiconset 안 Contents.json을 열면 이미지(기기·크기·배율·외관별)와 색 견본을 보여 주는 미리 보기 탭이 먼저 나오고, 텍스트 편집기는 두 번째 탭에 남는다. (#416)
+- Info.plist 같은 .plist와 .entitlements 파일이 XML로 열리고, 자주 쓰는 Info.plist·권한 키에 빠른 문서(Quick Documentation)가 나온다. (#416)
+- XcodeGen project.yml에서 최상위 키와 타깃 키를 자동완성하고, 모르는 키나 잘못된 타깃 종류를 표시한다. (#416)
+
 ## 0.1.7 (2026-12-23)
 
 - Swift 파일에서 SourceKit-LSP의 코드 접기와 함수 인자 정보(Parameter Info)를 쓸 수 있다. New | Swift File로 빈 Swift 파일, SwiftUI 뷰, XCTestCase를 만들고, 패키지 실행 대상의 @main이나 main.swift 옆 실행 아이콘이 그 대상의 swift run 실행 구성을 만든다. (#414)

@@ -8,6 +8,8 @@
   Package.swift, an .xcodeproj or an .xcworkspace, and SwiftPM run configurations for swift build, swift run and
   swift test. Uses the toolchain already installed (Xcode or swift.org): sourcekit-lsp and swift are found with
   xcrun, on the PATH, or in the toolchain directory set in Settings | Languages &amp; Frameworks | Swift.
+  Asset catalog sets open with an image and color preview, Info.plist keys have Quick Documentation, and XcodeGen
+  project.yml gets completion and validation.
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
