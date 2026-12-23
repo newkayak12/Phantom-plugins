@@ -1,7 +1,9 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.rust.run
 
+import com.intellij.execution.DefaultExecutionResult
 import com.intellij.execution.ExecutionException
+import com.intellij.execution.ExecutionResult
 import com.intellij.execution.Executor
 import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
@@ -15,6 +17,8 @@ import com.intellij.execution.process.KillableColoredProcessHandler
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.runners.ExecutionEnvironment
+import com.intellij.execution.runners.ProgramRunner
+import com.intellij.execution.testframework.sm.SMTestRunnerConnectionUtil
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.util.execution.ParametersListUtil
@@ -66,6 +70,18 @@ class CargoRunConfiguration(project: Project, factory: ConfigurationFactory, nam
     override fun startProcess(): ProcessHandler {
       val cargo = RustToolchain.find("cargo") ?: throw ExecutionException(RustBundle.message("run.error.noCargo"))
       return KillableColoredProcessHandler(commandLine(cargo)).also { ProcessTerminatedListener.attach(it) }
+    }
+
+    // cargo test shows its results in the test tree; build and run keep the plain console
+    override fun execute(executor: Executor, runner: ProgramRunner<*>): ExecutionResult {
+      if (options.command != CargoCommand.TEST) return super.execute(executor, runner)
+      val handler = startProcess()
+      val console = SMTestRunnerConnectionUtil.createAndAttachConsole(
+        CargoTestConsoleProperties.FRAMEWORK,
+        handler,
+        CargoTestConsoleProperties(this@CargoRunConfiguration, executor),
+      )
+      return DefaultExecutionResult(console, handler)
     }
   }
 }

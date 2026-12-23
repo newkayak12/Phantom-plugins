@@ -12,6 +12,9 @@
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.redhat.devtools.lsp4ij</depends>
+  <dependencies>
+    <module name="intellij.platform.testRunner"/>
+  </dependencies>
 
   <resource-bundle>messages.RustBundle</resource-bundle>
 
