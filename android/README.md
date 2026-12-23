@@ -17,6 +17,27 @@ The SDK is the first existing folder of:
 
 Install or update SDK packages with Android Studio or `sdkmanager`; the plugin downloads nothing.
 
+## Opening a project
+
+**File | New | Project from Existing Sources** lists **Android (Gradle)** under **Import project from external model**
+(with the Java plugin). It takes an Android project folder or its `settings.gradle(.kts)` or `build.gradle(.kts)`
+(a module's build file opens the whole build) and opens it as a Gradle project, so the Gradle import runs.
+
+## Setup banner
+
+In files of an Android module, a banner names the first step still missing and does it when clicked:
+
+1. no SDK found: **Set Android SDK...** opens **Settings | Tools | Android**;
+2. the SDK was found but Gradle cannot find it (no `sdk.dir` in `local.properties`, no `ANDROID_HOME` or
+   `ANDROID_SDK_ROOT`): **Write sdk.dir to local.properties** writes the found folder;
+3. the module has no **Android SDK and generated classes** library (a project imported before the plugin was
+   installed): **Sync Android SDK Classpath**;
+4. there is no `R.jar` yet: **Generate R and BuildConfig** runs `assembleDebug` of the module in the background
+   (cancellable) and syncs the classpath afterwards. Gradle may download what the build declares, as any Gradle build
+   does.
+
+The banner only reads files, when an editor opens; nothing runs until a link is clicked.
+
 ## Code insight
 
 Phantom's Gradle import does not understand the Android Gradle plugin, so after every Gradle import (and from
@@ -33,7 +54,8 @@ Phantom's Gradle import does not understand the Android Gradle plugin, so after 
   `debugCompileClasspath` through the Android Gradle plugin's artifact transforms. Gradle may download dependencies
   the build declares, as any Gradle build does.
 
-`R` and `BuildConfig` resolve once the app has been built (`assembleDebug`) and the classpath synced. Gradle builds
+`R` and `BuildConfig` resolve once the app has been built (`assembleDebug`, or the setup banner's **Generate R and
+BuildConfig**) and the classpath synced. Gradle builds
 in subfolders of the project each use their own `local.properties` and version catalog. What each module received is
 logged at INFO under `dev.phantom.android` in `idea.log`.
 
