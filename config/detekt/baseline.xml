@@ -3241,5 +3241,10 @@
     <ID>ThrowsCount:SwiftPreviewSession.kt:SwiftPreviewSession$private fun preview: PreviewResult</ID>
     <ID>TooManyFunctions:PreviewCommands.kt:PreviewCommands</ID>
     <ID>TooManyFunctions:SwiftPreviewSession.kt:SwiftPreviewSession</ID>
+    <ID>ComplexCondition:RustLexer.kt:RustLexer$e &lt; end &amp;&amp; isOperator(buffer[e]) &amp;&amp; !(buffer[e] == '/' &amp;&amp; (at(e + 1) == '/' || at(e + 1) == '*'))</ID>
+    <ID>CyclomaticComplexMethod:RustLexer.kt:RustLexer$private fun lexCode</ID>
+    <ID>CyclomaticComplexMethod:RustLexer.kt:RustLexer$private fun numberEnd: Int</ID>
+    <ID>CyclomaticComplexMethod:RustRunTargets.kt:RustRunTargets$fun binaryAt: Binary?</ID>
+    <ID>TooManyFunctions:RustLexer.kt:RustLexer : LexerBase</ID>
   </CurrentIssues>
 </SmellBaseline>

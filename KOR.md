@@ -115,6 +115,7 @@ Phantom은 아래 순서로 토큰을 찾고, 등록된 저장소의 `api.github
 | Phantom Local Shared Index | [local-shared-index](./local-shared-index/KOR.md) · [English](./local-shared-index/README.md) | 같은 프로젝트의 체크아웃 사이에서 이 컴퓨터의 인덱스 데이터를 재사용 (선택 설치), Phantom AI Integration 에이전트의 IDE 인덱스 도구에 답함 |
 | Phantom Language Server Client | [lsp4ij](./lsp4ij/KOR.md) · [English](./lsp4ij/README.md) | 언어 서버(LSP)·디버그 어댑터(DAP) 클라이언트, Red Hat LSP4IJ(EPL-2.0) 기반, Swift 플러그인의 바탕 |
 | Support for Swift | [swift](./swift/KOR.md) · [English](./swift/README.md) | SwiftPM·Xcode 프로젝트에서 SourceKit-LSP로 Swift 편집, SwiftPM build·run·test 실행 구성, iOS 시뮬레이터에서 실시간으로 도는 SwiftUI 미리 보기 |
+| Support for Rust | [rust](./rust/KOR.md) · [English](./rust/README.md) | rust-analyzer로 Rust 편집, 테스트 결과를 테스트 트리에 보여 주는 Cargo build·run·test 실행 구성, `fn main`과 테스트의 실행 아이콘 |
 | Phantom Settings Repository | [sync](./sync/KOR.md) · [English](./sync/README.md) | 타사 계정 대신 내가 가진 git 저장소로 Backup and Sync (번들) |
 | Phantom Theme | [theme](./theme/KOR.md) · [English](./theme/README.md) | Phantom의 기본 모양인 Phantom Dark와 Phantom Light (번들) |
 

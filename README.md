@@ -115,6 +115,7 @@ Public repositories need no token.
 | Phantom Local Shared Index | [local-shared-index](./local-shared-index/README.md) · [한국어](./local-shared-index/KOR.md) | Reuses index data between checkouts of the same project on this machine (optional install); answers the IDE index tools of Phantom AI Integration's agents |
 | Phantom Language Server Client | [lsp4ij](./lsp4ij/README.md) · [한국어](./lsp4ij/KOR.md) | Language server (LSP) and debug adapter (DAP) client, based on Red Hat's LSP4IJ (EPL-2.0); the base of the Swift plugin |
 | Support for Swift | [swift](./swift/README.md) · [한국어](./swift/KOR.md) | Swift editing with SourceKit-LSP in SwiftPM and Xcode projects; SwiftPM build, run and test configurations; live SwiftUI previews in the iOS Simulator |
+| Support for Rust | [rust](./rust/README.md) · [한국어](./rust/KOR.md) | Rust editing with rust-analyzer; Cargo build, run and test configurations with test results in the test tree; run icons on `fn main` and tests |
 | Phantom Settings Repository | [sync](./sync/README.md) · [한국어](./sync/KOR.md) | Backup and Sync to a git repository you own instead of a vendor account (bundled) |
 | Phantom Theme | [theme](./theme/README.md) · [한국어](./theme/KOR.md) | Phantom Dark and Phantom Light, the default look of Phantom (bundled) |
 
