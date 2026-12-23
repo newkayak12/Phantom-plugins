@@ -23,10 +23,12 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
 - **iOS Simulator** (macOS with Xcode): the *iOS Simulator* tool window (shown when the project or a subfolder up to three levels down has `Package.swift`, an `.xcodeproj` or an `.xcworkspace`) lists the simulators with Boot and Shut Down.
   The *iOS Simulator* run configuration builds a scheme with `xcodebuild` for the chosen simulator, installs the app
   with `simctl install` and launches it with `simctl launch --console-pty`, so its output shows in the run console.
+  Its editor lists the schemes from `xcodebuild -list` (a scheme can still be typed) and has *Build only*, which stops
+  after the build. Compiler errors, warnings and notes in the build output link to the file, line and column.
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 
 The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
-start a run configuration.
+edit or start a run configuration.
 
 Not yet: debugging an app on the simulator.

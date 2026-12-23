@@ -49,4 +49,22 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     assertTrue(steps[3], steps[3].startsWith("xcrun simctl install UDID-1 ") && steps[3].endsWith("/My App.app"))
     assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[4])
   }
+
+  // Build only stops after xcodebuild build: nothing is booted, installed or launched
+  fun testBuildOnlyStopsAfterTheBuild() {
+    if (!SystemInfo.isMac) return
+    val bin = Files.createTempDirectory("fakexcode").toFile()
+    val log = File(bin, "log")
+    for (name in listOf("xcodebuild", "xcrun")) {
+      File(bin, name).apply { writeText(SimulatorRunConfigurationTest::class.java.getResource("/fakexcode/" + name)!!.readText()); setExecutable(true) }
+    }
+    val commandLine = configuration("/work/App.xcodeproj").apply { options.buildOnly = true }.commandLine()
+      .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+      .withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path))
+    val output = ExecUtil.execAndGetOutput(commandLine, 60_000)
+    assertEquals(output.stderr, 0, output.exitCode)
+    val steps = log.readLines()
+    assertEquals(steps.toString(), 1, steps.size)
+    assertTrue(steps[0], steps[0].endsWith(" build"))
+  }
 }

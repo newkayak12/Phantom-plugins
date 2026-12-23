@@ -28,6 +28,9 @@ class SimulatorRunConfigurationOptions : RunConfigurationOptions() {
   var container by string()
   var scheme by string()
   var deviceUdid by string()
+
+  /** Only runs xcodebuild build, as Xcode's Product | Build: no install or launch. */
+  var buildOnly by property(false)
 }
 
 class SimulatorConfigurationType : SimpleConfigurationType(
@@ -70,13 +73,18 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
     }
     // The positional parameters carry the values, so that no name or path is read as shell syntax
     val script = javaClass.getResource("/simulator/run-app.sh")!!.readText()
-    return GeneralCommandLine("/bin/sh", "-c", script, "sh", options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container)
+    val buildOnly = if (options.buildOnly) "build-only" else ""
+    return GeneralCommandLine("/bin/sh", "-c", script, "sh", options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, buildOnly)
       .withWorkingDirectory(File(project.basePath.orEmpty()).toPath())
       .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
   }
 
   override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState =
     object : CommandLineState(environment) {
+      init {
+        addConsoleFilters(XcodebuildOutputFilter(project))
+      }
+
       override fun startProcess(): ProcessHandler = KillableColoredProcessHandler(commandLine()).also { ProcessTerminatedListener.attach(it) }
     }
 }
