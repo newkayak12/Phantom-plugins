@@ -1,0 +1,6 @@
+import XCTest
+
+final class ${NAME}: XCTestCase {
+    func testExample() throws {
+    }
+}
