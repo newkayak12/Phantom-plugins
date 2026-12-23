@@ -1778,10 +1778,10 @@
     {
       "id": "dev.phantom.swift",
       "name": "Support for Swift",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "swift",
       "description": "Swift with the toolchain on your machine, as VS Code's Swift extension does: .swift files highlighted and edited with SourceKit-LSP (completion, navigation, diagnostics, semantic highlighting) also in folders holding several projects; SwiftPM run configurations for swift build, run and test, with test results in the test tree; Xcode projects (also XcodeGen project.yml) set up with xcode-build-server on request; Debug of SwiftPM executables with lldb-dap; and on macOS with Xcode an iOS Simulator tool window (list, boot, shut down) and run configuration that builds a scheme picked from the project with xcodebuild (or only builds it), links build errors to the source, installs and launches the app with its console output.",
-      "descriptionKo": "VS Code의 Swift 확장처럼 컴퓨터에 설치된 툴체인으로 Swift를 지원합니다. 여러 프로젝트가 든 폴더에서도 .swift 파일을 색으로 구분하고 SourceKit-LSP로 편집하고(자동 완성, 이동, 진단, 의미 기반 하이라이팅), SwiftPM 실행 구성으로 swift build, run, test를 실행하고 테스트 결과를 트리로 보여 주며, Xcode 프로젝트(XcodeGen project.yml 포함)는 요청하면 xcode-build-server로 설정하고, SwiftPM 실행 파일을 lldb-dap으로 디버깅합니다. Xcode가 있는 macOS에서는 시뮬레이터 앱을 lldb-dap으로 디버깅하고, iOS Simulator 도구 창(목록, 부팅, 종료)과, 프로젝트에서 고른 스킴을 xcodebuild로 빌드해(빌드만 할 수도 있음) 빌드 오류를 소스로 연결하고 앱을 설치·실행하고 콘솔 출력을 보여 주는 실행 구성을 제공합니다.",
+      "descriptionKo": "VS Code의 Swift 확장처럼 컴퓨터에 설치된 툴체인으로 Swift를 지원합니다. 여러 프로젝트가 든 폴더에서도 .swift 파일을 색으로 구분하고 SourceKit-LSP로 편집하고(자동 완성, 이동, 진단, 의미 기반 하이라이팅), SwiftPM 실행 구성으로 swift build, run, test를 실행하고 테스트 결과를 트리로 보여 주며, Xcode 프로젝트(XcodeGen project.yml 포함)는 요청하면 xcode-build-server로 설정하고, SwiftPM 실행 파일을 lldb-dap으로 디버깅합니다. XCTest와 swift-testing 테스트 옆의 실행 아이콘으로 swift test 또는 xcodebuild test를 실행하고, Xcode가 있는 macOS에서는 시뮬레이터 앱을 lldb-dap으로 디버깅하고, iOS Simulator 도구 창(목록, 부팅, 종료)과, 프로젝트에서 고른 스킴을 xcodebuild로 빌드해(빌드만 할 수도 있음) 빌드 오류를 소스로 연결하고 앱을 설치·실행하고 콘솔 출력을 보여 주는 실행 구성을 제공합니다.",
       "vendor": "Phantom",
       "category": "Languages",
       "since": "262",
@@ -1790,7 +1790,7 @@
         "com.intellij.modules.lang",
         "dev.phantom.lsp4ij"
       ],
-      "download": "swift-0.1.5/swift-0.1.5.zip"
+      "download": "swift-0.1.6/swift-0.1.6.zip"
     },
     {
       "id": "dev.phantom.android",
