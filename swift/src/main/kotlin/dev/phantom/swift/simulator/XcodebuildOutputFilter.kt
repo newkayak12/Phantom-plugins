@@ -10,7 +10,8 @@ import com.intellij.ui.JBColor
 
 /**
  * Turns the compiler diagnostics xcodebuild prints (`/path/File.swift:12:5: error: message`, also warning and note) into
- * links that open the file at that line and column, as Xcode's issue navigator does.
+ * links that open the file at that line and column, as Xcode's issue navigator does. The test tree's failure messages end
+ * with `at /path/File.swift:12`, which links the same way.
  */
 class XcodebuildOutputFilter(private val project: Project) : Filter {
   override fun applyFilter(line: String, entireLength: Int): Filter.Result? {
@@ -26,11 +27,17 @@ class XcodebuildOutputFilter(private val project: Project) : Filter {
 
   companion object {
     private val PATTERN = Regex("""^(/[^:]+):(\d+):(?:(\d+):)? (error|warning|note): (.*)$""")
+    private val FAILURE_LOCATION = Regex("""(?<=^at )(/[^:]+):(\d+)(?::(\d+))?$""")
     private val ERROR_LINK = TextAttributes(JBColor.RED, null, JBColor.RED, EffectType.LINE_UNDERSCORE, 0)
 
     /** 1-based line and column (1 when xcodebuild gives none); null for any other line. */
     internal fun parse(line: String): Diagnostic? {
-      val match = PATTERN.find(line.trimEnd('\n', '\r')) ?: return null
+      val trimmed = line.trimEnd('\n', '\r')
+      FAILURE_LOCATION.find(trimmed)?.let { match ->
+        val groups = match.groupValues
+        return Diagnostic(groups[1], groups[2].toInt(), groups[3].toIntOrNull() ?: 1, "error", "", match.range.last + 1)
+      }
+      val match = PATTERN.find(trimmed) ?: return null
       val groups = match.groupValues
       // The link covers path:line:column, the part Xcode's own log makes clickable
       val locationEnd = (match.groups[3] ?: match.groups[2])!!.range.last + 1

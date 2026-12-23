@@ -1,0 +1,21 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project App.xcodeproj -scheme App -destination "platform=iOS Simulator,id=UDID-1" test
+
+Test Suite 'All tests' started at 2026-12-23 10:00:00.000.
+Test Suite 'AppTests.xctest' started at 2026-12-23 10:00:00.001.
+Test Suite 'AppTests' started at 2026-12-23 10:00:00.001.
+Test Case '-[AppTests.AppTests testExample]' started.
+Test Case '-[AppTests.AppTests testExample]' passed (0.004 seconds).
+Test Case '-[AppTests.AppTests testBroken]' started.
+/Users/dev/App/AppTests/AppTests.swift:14: error: -[AppTests.AppTests testBroken] : XCTAssertTrue failed - broken
+Test Case '-[AppTests.AppTests testBroken]' failed (0.012 seconds).
+Test Suite 'AppTests' failed at 2026-12-23 10:00:00.020.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.016 (0.019) seconds
+Test case '-[AppTests.ParallelTests testOne]' passed on 'Clone 1 of iPhone 16 - App (4242)' (0.002 seconds)
+Test case '-[AppTests.ParallelTests testTwo]' failed on 'Clone 1 of iPhone 16 - App (4242)' (0.003 seconds)
+Test Suite 'All tests' failed at 2026-12-23 10:00:00.030.
+
+Failing tests:
+	AppTests.testBroken()
+
+** TEST FAILED **

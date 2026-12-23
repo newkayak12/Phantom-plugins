@@ -2,17 +2,25 @@
 # Builds an Xcode scheme for a simulator, installs the app there and launches it with its console attached.
 # $1 scheme, $2 simulator UDID, $3 -project or -workspace (or empty), $4 its path, $5 "build-only" to stop after the build
 # or "debug" to start the app waiting for a debugger and then exec lldb-dap ($6) on stdout, after writing the LLDB command
-# that attaches to the app into $7. The working directory is the project.
+# that attaches to the app into $7, or "test" to run xcodebuild test with the -only-testing:<test> arguments from $6 on.
+# The working directory is the project.
 set -e
 derived="$PWD/.build/phantom-xcode"
 scheme="$1"
 udid="$2"
 mode="$5"
+kind="$3"
+container="$4"
+if [ "$mode" = test ]; then
+  shift 5
+  if [ -n "$kind" ]; then set -- "$kind" "$container" -scheme "$scheme" "$@"; else set -- -scheme "$scheme" "$@"; fi
+  exec xcodebuild "$@" -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$derived" test
+fi
 lldb_dap="$6"
 attach_commands="$7"
 # In debug mode stdout is lldb-dap's DAP channel: everything before it goes to stderr, which the debug console shows
 if [ "$mode" = debug ]; then exec 3>&1 1>&2; fi
-if [ -n "$3" ]; then set -- "$3" "$4" -scheme "$scheme"; else set -- -scheme "$scheme"; fi
+if [ -n "$kind" ]; then set -- "$kind" "$container" -scheme "$scheme"; else set -- -scheme "$scheme"; fi
 set -- "$@" -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$derived"
 xcodebuild "$@" build
 if [ "$mode" = build-only ]; then exit 0; fi

@@ -10,6 +10,7 @@ import com.intellij.execution.testframework.sm.ServiceMessageBuilder
  */
 class SwiftTestOutputParser {
   private val openSuites = mutableSetOf<String>()
+  private val startedTests = mutableSetOf<String>()
   private val failures = mutableMapOf<String, StringBuilder>()
 
   // swift-testing's "↳" detail lines belong to the issue line above them
@@ -27,17 +28,17 @@ class SwiftTestOutputParser {
 
   private fun parseXcTest(line: String): List<String>? {
     XC_CASE.matchEntire(line)?.let { match ->
-      val (suite, test) = xcTestName(match.groupValues[1])
+      val (module, suite, test) = xcTestName(match.groupValues[1])
       val id = "xctest:$suite/$test"
       val messages = mutableListOf<String>()
       if (openSuites.add(suite)) messages += message("testSuiteStarted", suite, "xctest:$suite", ROOT)
-      return when (val event = match.groupValues[2]) {
-        "started" -> messages + message("testStarted", test, id, "xctest:$suite")
-        else -> messages + finish(id, event, seconds(match.groupValues[3]))
-      }
+      // xcodebuild's parallel testing prints only the result line of a test, so a result can start the test too
+      if (startedTests.add(id)) messages += message("testStarted", test, id, "xctest:$suite", "$XCTEST_PROTOCOL$module/$suite/$test")
+      val event = match.groupValues[2]
+      return if (event == "started") messages else messages + finish(id, event, seconds(match.groupValues[3]))
     }
     XC_ISSUE.matchEntire(line)?.let { match ->
-      val (suite, test) = xcTestName(match.groupValues[3])
+      val (_, suite, test) = xcTestName(match.groupValues[3])
       failures.getOrPut("xctest:$suite/$test") { StringBuilder() }
         .appendLine(match.groupValues[4]).append("at ").append(match.groupValues[1]).append(':').append(match.groupValues[2]).append('\n')
       return emptyList()
@@ -62,12 +63,12 @@ class SwiftTestOutputParser {
     ST_SKIPPED.matchEntire(text)?.let { match ->
       val name = match.groupValues[1]
       val id = "st:$name"
-      return listOf(message("testStarted", displayName(name), id, ROOT)) + finish(id, "skipped", null, match.groupValues[2])
+      return listOf(message("testStarted", displayName(name), id, ROOT, SWIFT_TESTING_PROTOCOL + name)) + finish(id, "skipped", null, match.groupValues[2])
     }
     val match = ST_EVENT.matchEntire(text) ?: return null
     val id = "st:" + match.groupValues[1]
     return when (val event = match.groupValues[2]) {
-      "started" -> listOf(message("testStarted", displayName(match.groupValues[1]), id, ROOT))
+      "started" -> listOf(message("testStarted", displayName(match.groupValues[1]), id, ROOT, SWIFT_TESTING_PROTOCOL + match.groupValues[1]))
       else -> finish(id, event, seconds(match.groupValues[3]))
     }
   }
@@ -84,34 +85,44 @@ class SwiftTestOutputParser {
     return listOfNotNull(result?.node(id)?.toString(), finished.node(id).toString())
   }
 
-  private fun message(kind: String, name: String, id: String, parent: String) =
-    ServiceMessageBuilder(kind).addAttribute("name", name).node(id).addAttribute("parentNodeId", parent).toString()
+  private fun message(kind: String, name: String, id: String, parent: String, location: String? = null) =
+    ServiceMessageBuilder(kind).addAttribute("name", name).node(id).addAttribute("parentNodeId", parent)
+      .apply { location?.let { addAttribute("locationHint", it) } }.toString()
 
   private fun ServiceMessageBuilder.node(id: String) = addAttribute("nodeId", id)
 
-  private companion object {
-    const val ROOT = "0"
+  companion object {
+    /** Location of an XCTest test: `swift-xctest://<module>/<class>/<method>`, the module empty on Linux. */
+    const val XCTEST_PROTOCOL = "swift-xctest://"
+
+    /** Location of a swift-testing test: `swift-testing://<name as printed>`. */
+    const val SWIFT_TESTING_PROTOCOL = "swift-testing://"
+
+    private const val ROOT = "0"
     val ANSI = Regex("\u001B\\[[0-9;]*m")
 
-    // macOS: '-[Module.Class testName]'; Linux: 'Class.testName'
-    val XC_CASE = Regex("""Test Case '(.+)' (started|passed|failed|skipped)(?: at .*|\.| \((\d+(?:\.\d+)?) seconds\)\.?)""")
-    val XC_ISSUE = Regex("""(.+?):(\d+): (?:error: )?(-\[.+?]|\S+\.\S+) : (.*)""")
-    val XC_SUITE_END = Regex("""Test Suite '(.+)' (?:passed|failed) at .*""")
+    // macOS: '-[Module.Class testName]'; Linux: 'Class.testName'. xcodebuild's parallel testing prints
+    // "Test case '-[Module.Class testName]' passed on 'Clone 1 of iPhone 16' (0.001 seconds)".
+    private val XC_CASE =
+      Regex("""Test [Cc]ase '(.+)' (started|passed|failed|skipped)(?: on '[^']*')?(?: at .*|\.| \((\d+(?:\.\d+)?) seconds\)\.?)""")
+    private val XC_ISSUE = Regex("""(.+?):(\d+): (?:error: )?(-\[.+?]|\S+\.\S+) : (.*)""")
+    private val XC_SUITE_END = Regex("""Test Suite '(.+)' (?:passed|failed) at .*""")
 
-    val ST_EVENT = Regex("""Test (.+) (started|passed|failed)(?: after (\d+(?:\.\d+)?) seconds)?(?: with .*)?\.""")
-    val ST_ISSUE = Regex("""Test (.+) recorded an issue at (\S+): (.*)""")
-    val ST_SKIPPED = Regex("""Test (.+) skipped(?:: "(.*)")?\.?""")
+    private val ST_EVENT = Regex("""Test (.+) (started|passed|failed)(?: after (\d+(?:\.\d+)?) seconds)?(?: with .*)?\.""")
+    private val ST_ISSUE = Regex("""Test (.+) recorded an issue at (\S+): (.*)""")
+    private val ST_SKIPPED = Regex("""Test (.+) skipped(?:: "(.*)")?\.?""")
 
-    fun xcTestName(name: String): Pair<String, String> {
+    /** Module (empty when the name has none), class and test method. */
+    private fun xcTestName(name: String): Triple<String, String, String> {
       val bare = name.removePrefix("-[").removeSuffix("]")
       val separator = if (' ' in bare) ' ' else '.'
       val test = bare.substringAfterLast(separator)
-      val suite = bare.substringBeforeLast(separator).substringAfterLast('.')
-      return suite to test
+      val qualified = bare.substringBeforeLast(separator)
+      return Triple(qualified.substringBeforeLast('.', ""), qualified.substringAfterLast('.'), test)
     }
 
-    fun displayName(name: String) = name.removeSurrounding("\"")
+    private fun displayName(name: String) = name.removeSurrounding("\"")
 
-    fun seconds(value: String): Long? = value.toDoubleOrNull()?.let { (it * 1000).toLong() }
+    private fun seconds(value: String): Long? = value.toDoubleOrNull()?.let { (it * 1000).toLong() }
   }
 }
