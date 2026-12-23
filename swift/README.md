@@ -8,7 +8,9 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
 - **Editing**: `.swift` files are colored by the plugin's own lexer (keywords, strings with interpolation, raw and
   multi-line strings, nested comments, numbers, attributes, `#` directives; colors in **Settings | Editor | Color Scheme |
   Swift**), with brace matching and Comment Line/Block. SourceKit-LSP adds completion, navigation, hover, diagnostics,
-  rename, formatting and semantic highlighting. It starts once a Swift file is opened, also in a folder holding several
+  rename, semantic highlighting, code folding, the Structure view and breadcrumbs, inlay hints, parameter info and Call
+  Hierarchy. Reformat Code asks SourceKit-LSP, which formats with the toolchain's swift-format (and its
+  `.swift-format` file). **New | Swift File** creates an empty Swift file, a SwiftUI view or an `XCTestCase`. It starts once a Swift file is opened, also in a folder holding several
   projects: sourcekit-lsp uses the nearest `Package.swift` (or `compile_commands.json`) above each file.
 - **Xcode projects without Package.swift**: sourcekit-lsp needs a build server there. A `.swift` file in such a folder
   shows **Set Up Xcode Build Server**, which runs [xcode-build-server](https://github.com/SolaWing/xcode-build-server)
@@ -35,6 +37,8 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   `xcodebuild test -only-testing:<target>/<class>/<method>`, taking the file's folder as the test target and the scheme
   and simulator from an existing *iOS Simulator* configuration (else the project name as scheme). *Rerun Failed Tests*
   in the test tree runs only the failed tests (in Xcode projects: XCTest ones).
+- **Running executables from the editor**: `@main` and the first line of a `main.swift` in `Sources/<target>` of a
+  package get a run icon that runs `swift run <target>` (the product is taken to have the target's name).
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 

@@ -24,6 +24,14 @@
     <lang.syntaxHighlighterFactory language="Swift" implementationClass="dev.phantom.swift.lang.SwiftSyntaxHighlighterFactory"/>
     <lang.commenter language="Swift" implementationClass="dev.phantom.swift.lang.SwiftCommenter"/>
     <lang.braceMatcher language="Swift" implementationClass="dev.phantom.swift.lang.SwiftBraceMatcher"/>
+    <!-- LSP4IJ registers its folding (textDocument/foldingRange) and parameter info (textDocument/signatureHelp) only for
+         TEXT and textmate files; a language with its own parser registers them itself. Structure view, breadcrumbs,
+         inlay hints, call hierarchy and formatting already apply to any language mapped to a server. -->
+    <lang.foldingBuilder language="Swift" implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"/>
+    <codeInsight.parameterInfo language="Swift" implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
+    <internalFileTemplate name="Swift File"/>
+    <internalFileTemplate name="SwiftUI View"/>
+    <internalFileTemplate name="XCTestCase"/>
     <colorSettingsPage implementation="dev.phantom.swift.lang.SwiftColorSettingsPage"/>
     <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
@@ -31,12 +39,19 @@
     <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
     <configurationType implementation="dev.phantom.swift.simulator.SimulatorConfigurationType"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmTestConfigurationProducer"/>
+    <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmRunConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SimulatorTestConfigurationProducer"/>
     <runLineMarkerContributor language="Swift" implementationClass="dev.phantom.swift.run.SwiftTestRunLineMarkerContributor"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
     <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.swift.simulator.SimulatorToolWindowFactory"/>
   </extensions>
+
+  <actions>
+    <action id="Swift.NewFile" class="dev.phantom.swift.NewSwiftFileAction">
+      <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFromTemplate"/>
+    </action>
+  </actions>
 
   <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
     <server id="dev.phantom.swift.sourcekit-lsp" name="SourceKit-LSP" factoryClass="dev.phantom.swift.SourceKitLspFactory">

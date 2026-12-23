@@ -2,6 +2,10 @@
 
 ## 미배포
 
+## 0.1.7 (2026-12-23)
+
+- Swift 파일에서 SourceKit-LSP의 코드 접기와 함수 인자 정보(Parameter Info)를 쓸 수 있다. New | Swift File로 빈 Swift 파일, SwiftUI 뷰, XCTestCase를 만들고, 패키지 실행 대상의 @main이나 main.swift 옆 실행 아이콘이 그 대상의 swift run 실행 구성을 만든다. (#414)
+
 ## 0.1.6 (2026-12-23)
 
 - iOS Simulator 실행 구성에 "테스트 실행"이 생겨 xcodebuild test 결과(XCTest, swift-testing)를 테스트 트리에 보여 주고, 실패 위치(파일:줄)를 누르면 소스가 열린다. XCTestCase 클래스, test 메서드, @Test 함수 옆 실행 아이콘이 패키지에서는 swift test --filter, Xcode 프로젝트에서는 xcodebuild test -only-testing으로 그 테스트만 실행하고, 실패한 테스트만 다시 실행할 수 있다. (#412)

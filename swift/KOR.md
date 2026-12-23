@@ -7,7 +7,9 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
 
 - **편집**: `.swift` 파일은 플러그인의 렉서로 색칠한다(키워드, 보간·raw·여러 줄 문자열, 중첩 주석, 숫자, 속성, `#` 지시문.
   색은 **Settings | Editor | Color Scheme | Swift**). 괄호 짝 맞추기와 줄/블록 주석 처리도 된다. SourceKit-LSP로 자동완성,
-  이동, 호버, 진단, 이름 바꾸기, 포맷, 의미 기반 강조를 쓴다. Swift 파일을 열 때 시작하며, 여러 프로젝트를 담은 폴더에서도
+  이동, 호버, 진단, 이름 바꾸기, 의미 기반 강조, 코드 접기, 구조(Structure) 뷰와 브레드크럼, 인레이 힌트, 인자 정보, 호출 계층을
+  쓴다. Reformat Code는 SourceKit-LSP에 맡기며, SourceKit-LSP는 툴체인의 swift-format(과 `.swift-format` 파일)으로 포맷한다.
+  **New | Swift File**로 빈 Swift 파일, SwiftUI 뷰, `XCTestCase`를 만든다. Swift 파일을 열 때 시작하며, 여러 프로젝트를 담은 폴더에서도
   sourcekit-lsp가 파일마다 가장 가까운 상위 `Package.swift`(또는 `compile_commands.json`)를 쓴다.
 - **Package.swift 없는 Xcode 프로젝트**: sourcekit-lsp에 빌드 서버가 필요하다. 이런 폴더의 `.swift` 파일에
   **Xcode 빌드 서버 설정**이 나오며, 고른 스킴(`xcodebuild -list`에서 읽으므로 Xcode 필요)으로
@@ -31,6 +33,8 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   `xcodebuild test -only-testing:<대상>/<클래스>/<메서드>`로 실행한다. 테스트 대상은 파일이 있는 폴더 이름, 스킴과
   시뮬레이터는 기존 *iOS Simulator* 실행 구성에서 가져온다(없으면 프로젝트 이름을 스킴으로). 테스트 트리의 *실패한 테스트
   다시 실행*은 실패한 테스트만 다시 실행한다(Xcode 프로젝트에서는 XCTest 테스트만).
+- **편집기에서 실행 파일 실행**: 패키지 `Sources/<대상>` 안의 `@main`과 `main.swift` 첫 줄 옆 실행 아이콘이 `swift run <대상>`을
+  실행한다(제품 이름이 대상 이름과 같다고 본다).
 - **툴체인**: `sourcekit-lsp`, `swift`, `lldb-dap`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
   `xcrun --find`, 그다음 PATH에서 찾는다.
 
