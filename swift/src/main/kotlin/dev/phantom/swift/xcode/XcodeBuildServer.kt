@@ -11,11 +11,10 @@ import java.nio.file.Path
 
 /**
  * sourcekit-lsp has no build settings for a folder with only an .xcodeproj or .xcworkspace, so it offers no semantic
- * features there. xcode-build-server (github.com/SolaWing/xcode-build-server) answers sourcekit-lsp's build server
- * protocol from Xcode's build logs once `xcode-build-server config` has written buildServer.json next to the project.
+ * features there. The plugin builds a scheme once and writes the compiler commands to compile_commands.json
+ * ([CompileCommands]), which sourcekit-lsp reads. A buildServer.json left by xcode-build-server is respected as is.
  */
 object XcodeBuildServer {
-  const val TOOL = "xcode-build-server"
   const val CONFIG = "buildServer.json"
   private const val XCODEGEN = "xcodegen"
 
@@ -28,22 +27,20 @@ object XcodeBuildServer {
   // Homebrew's directories: an IDE started from the Dock may not have them on its PATH
   private val BREW_BINS = listOf("/opt/homebrew/bin", "/usr/local/bin")
 
-  /** Runs nothing; null when xcode-build-server is not installed. */
-  fun findTool(): File? = findInPath(TOOL)
-
   /** Runs nothing; null when xcodegen is not installed. */
-  fun findXcodeGen(): File? = findInPath(XCODEGEN)
-
-  private fun findInPath(name: String): File? =
-    PathEnvironmentVariableUtil.findInPath(name) ?: BREW_BINS.map { File(it, name) }.firstOrNull { it.canExecute() }
-
-  /** [folder] needs xcode-build-server; [generate] when it has only XcodeGen's project.yml and the .xcodeproj comes first. */
-  data class Setup(val folder: VirtualFile, val generate: Boolean)
+  fun findXcodeGen(): File? =
+    PathEnvironmentVariableUtil.findInPath(XCODEGEN) ?: BREW_BINS.map { File(it, XCODEGEN) }.firstOrNull { it.canExecute() }
 
   /**
-   * The nearest folder above [file], up to [root], with an .xcodeproj, .xcworkspace or project.yml and no buildServer.json.
-   * Null when [file] is in a Swift package's target folders (sourcekit-lsp reads Package.swift itself) or the project is
-   * already set up. A Package.swift whose targets do not hold [file] does not stop the walk, so an app that links a local
+   * [folder] needs compile_commands.json; [generate] when it has only XcodeGen's project.yml and the .xcodeproj comes
+   * first; [refresh] when the file exists but the project changed after it was written.
+   */
+  data class Setup(val folder: VirtualFile, val generate: Boolean, val refresh: Boolean = false)
+
+  /**
+   * The nearest folder above [file], up to [root], with an .xcodeproj, .xcworkspace or project.yml and neither
+   * buildServer.json nor an up-to-date compile_commands.json. Null when [file] is in a Swift package's target folders
+   * (sourcekit-lsp reads Package.swift itself) or the project is already set up. A Package.swift whose targets do not hold [file] does not stop the walk, so an app that links a local
    * package from a subfolder or a parent folder still gets the banner.
    */
   fun setupNeeded(file: VirtualFile, root: VirtualFile): Setup? {
@@ -53,12 +50,19 @@ object XcodeBuildServer {
       if (dir.findChild("Package.swift") != null && inPackageTarget(file, dir)) return null
       val xcodeProject = container(dir) != null
       if (xcodeProject || dir.findChild(XCODEGEN_SPEC) != null) {
-        return Setup(dir, generate = !xcodeProject).takeIf { dir.findChild(CONFIG) == null }
+        if (dir.findChild(CONFIG) != null) return null
+        val commands = dir.findChild(CompileCommands.FILE) ?: return Setup(dir, generate = !xcodeProject)
+        return Setup(dir, generate = false, refresh = true).takeIf { xcodeProject && changedAfter(dir, commands.timeStamp) }
       }
       dir = dir.parent
     }
     return null
   }
+
+  // Adding or removing files and changing build settings rewrites project.pbxproj; edits inside a .swift file do not
+  // change its compile command, so they need no refresh
+  private fun changedAfter(dir: VirtualFile, timeStamp: Long): Boolean =
+    dir.children.any { it.extension == "xcodeproj" && (it.findChild("project.pbxproj")?.timeStamp ?: 0) > timeStamp }
 
   private fun inPackageTarget(file: VirtualFile, packageDir: VirtualFile): Boolean =
     PACKAGE_TARGET_DIRS.any { name -> packageDir.findChild(name)?.let { VfsUtilCore.isAncestor(it, file, true) } == true }
@@ -79,9 +83,17 @@ object XcodeBuildServer {
   fun listCommand(dir: Path, container: String): GeneralCommandLine =
     GeneralCommandLine("xcodebuild", "-list", "-json", kind(container), container).withWorkingDirectory(dir)
 
-  /** Writes buildServer.json into [dir]. */
-  fun configCommand(tool: File, dir: Path, container: String, scheme: String): GeneralCommandLine =
-    GeneralCommandLine(tool.path, "config", kind(container), container, "-scheme", scheme).withWorkingDirectory(dir)
+  /**
+   * Builds [scheme] so xcodebuild prints every compiler command. A separate [derivedData] folder makes the first build
+   * a full one even when Xcode's own DerivedData is up to date, which would print no commands. Signing is off because
+   * only the commands matter; [destination] is null for a scheme that has no iOS Simulator destination (macOS).
+   */
+  fun buildCommand(dir: Path, container: String, scheme: String, destination: String?, derivedData: Path): GeneralCommandLine {
+    val args = mutableListOf("xcodebuild", kind(container), container, "-scheme", scheme)
+    if (destination != null) args += listOf("-destination", destination)
+    args += listOf("-derivedDataPath", derivedData.toString(), "CODE_SIGNING_ALLOWED=NO", "build")
+    return GeneralCommandLine(args).withWorkingDirectory(dir)
+  }
 
   /** `xcodebuild -list -json`: {"project": {"schemes": [...]}} or {"workspace": {"schemes": [...]}}. */
   fun parseSchemes(json: String): List<String> {
