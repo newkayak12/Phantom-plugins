@@ -6,6 +6,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImportListener
 import com.intellij.openapi.externalSystem.util.ExternalSystemApiUtil
 import com.intellij.openapi.module.Module
@@ -27,10 +28,13 @@ import kotlin.io.path.isRegularFile
  * Gives Android Gradle modules android.jar, their R classes and source folders after each Gradle import. Phantom's
  * Gradle import knows nothing of the Android Gradle plugin, so without this android.* and R do not resolve.
  */
+/** The idea.log category of what the Android sync did, so a missing source root or library can be traced. */
+internal val ANDROID_LOG = Logger.getInstance("dev.phantom.android")
+
 object AndroidClasspathSync {
   const val LIBRARY_NAME = "Android SDK and generated classes"
 
-  class Plan(val module: Module, val ownsSources: Boolean, val layout: AndroidModuleLayout, val gradleRoot: Path)
+  class Plan(val module: Module, val ownsSources: Boolean, val layout: AndroidModuleLayout, val gradleRoot: Path, val moduleDir: Path)
 
   /** Syncs the Android modules of the Gradle build at [importedPath], or of every build when it is null. */
   fun schedule(project: Project, importedPath: Path? = null) {
@@ -50,11 +54,13 @@ object AndroidClasspathSync {
       .filter { !it.isDisposed }
       .groupBy { ExternalSystemApiUtil.getExternalProjectPath(it) }
     return byDir.flatMap { (path, modules) ->
-      val dir = path?.let(Path::of) ?: return@flatMap emptyList()
-      val buildFile = AndroidClasspath.androidBuildFile(dir) ?: return@flatMap emptyList()
+      val dir = path?.let { Path.of(it).normalize() } ?: return@flatMap emptyList()
+      if (!AndroidClasspath.isAndroidModule(dir)) return@flatMap emptyList()
       val root = gradleRoot(dir)
       val catalog = AndroidClasspath.catalog(dir, root)?.toFile()?.readText()
-      val api = AndroidClasspath.compileSdk(buildFile.toFile().readText(), catalog)
+      // A module configured by a convention plugin has no compileSdk of its own; the newest platform is used then.
+      val buildFile = AndroidClasspath.androidBuildFile(dir)
+      val api = buildFile?.let { AndroidClasspath.compileSdk(it.toFile().readText(), catalog) }
       val sdk = AndroidSdk.resolve(
         AndroidSettings.getInstance().state.sdkPath,
         System::getenv,
@@ -64,7 +70,7 @@ object AndroidClasspathSync {
       val layout = AndroidClasspath.layout(dir, sdk?.let { AndroidClasspath.androidJar(it, api) })
       // A Gradle import with source sets makes <module>.main; without them only the holder module has the folder.
       val owner = modules.firstOrNull { it.name.endsWith(".main") } ?: modules.minBy { it.name.length }
-      modules.map { Plan(it, it == owner, layout, root) }
+      modules.map { Plan(it, it == owner, layout, root, dir) }
     }
   }
 
@@ -72,8 +78,16 @@ object AndroidClasspathSync {
     if (plan.module.isDisposed) return
     ModuleRootModificationUtil.updateModel(plan.module) { model ->
       replaceLibrary(model, LIBRARY_NAME, plan.layout.classes)
-      if (plan.ownsSources) addSourceFolders(model, plan.layout)
+      if (plan.ownsSources) addSourceFolders(model, plan.moduleDir, plan.layout)
     }
+    ANDROID_LOG.info(
+      "Android sync: module ${plan.module.name} (${plan.moduleDir}): classes ${plan.layout.classes}" +
+        if (plan.ownsSources) {
+          ", sources ${plan.layout.sources}, generated ${plan.layout.generatedSources}, tests ${plan.layout.testSources}"
+        } else {
+          ""
+        },
+    )
   }
 
   /** Replaces the module library [name] with one holding [classes], so a re-run leaves no duplicates. */
@@ -94,7 +108,14 @@ object AndroidClasspathSync {
     return if (path.isDirectory()) url else "jar" + url.removePrefix("file") + "!/"
   }
 
-  private fun addSourceFolders(model: ModifiableRootModel, layout: AndroidModuleLayout) {
+  private fun addSourceFolders(model: ModifiableRootModel, moduleDir: Path, layout: AndroidModuleLayout) {
+    // The Gradle import gives a module without Java source sets (the Android Gradle plugin adds none) a content root at
+    // the project folder or none at all; make sure there is one, with build/ excluded as Gradle would.
+    val moduleUrl = VfsUtilCore.pathToUrl(moduleDir.toString())
+    if (model.contentEntries.none { VfsUtilCore.isEqualOrAncestor(it.url, moduleUrl) }) {
+      VirtualFileManager.getInstance().refreshAndFindFileByUrl(moduleUrl)
+      model.addContentEntry(moduleUrl).addExcludeFolder(VfsUtilCore.pathToUrl(moduleDir.resolve("build").toString()))
+    }
     val existing = model.contentEntries.flatMap { it.sourceFolders.toList() }.map { it.url }.toSet()
     val roots = layout.sources.map { it to false } + layout.generatedSources.map { it to false } + layout.testSources.map { it to true }
     for ((dir, test) in roots) {

@@ -2,10 +2,15 @@
 package dev.phantom.android
 
 import com.intellij.openapi.application.WriteAction
+import com.intellij.openapi.externalSystem.ExternalSystemModulePropertyManager
+import com.intellij.openapi.externalSystem.model.ProjectSystemId
 import com.intellij.openapi.roots.LibraryOrderEntry
 import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.roots.OrderRootType
+import com.intellij.openapi.vfs.VfsUtil
+import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.testFramework.HeavyPlatformTestCase
+import com.intellij.testFramework.PsiTestUtil
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -90,7 +95,7 @@ class AndroidClasspathTest : HeavyPlatformTestCase() {
   fun testApplyAddsLibraryAndSourceFoldersOnce() {
     val app = recordedApp(dir.resolve("app"))
     val layout = AndroidClasspath.layout(app, fakeSdk(34).resolve("platforms/android-34/android.jar"))
-    repeat(2) { WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(AndroidClasspathSync.Plan(module, true, layout, app)) } }
+    repeat(2) { WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(AndroidClasspathSync.Plan(module, true, layout, app, app)) } }
 
     val roots = ModuleRootManager.getInstance(module)
     val libraries = roots.orderEntries().librariesOnly().classes().roots.size
@@ -101,6 +106,48 @@ class AndroidClasspathTest : HeavyPlatformTestCase() {
     val sourceUrls = roots.contentEntries.flatMap { it.sourceFolders.toList() }
     assertEquals(5, sourceUrls.size)
     assertEquals(listOf(app.resolve("src/test/kotlin").toString()), sourceUrls.filter { it.isTestSource }.map { it.file!!.path })
+  }
+
+  /**
+   * What Phantom's Gradle import leaves for an Android app module: a holder module linked to the Gradle project folder,
+   * with a content root there and no source folders, because the Android Gradle plugin adds no Java source sets. The app
+   * applies the plugin through a convention plugin, so only its manifest says it is an Android module.
+   */
+  fun testImportedModuleWithoutSourceSetsGetsSourceFolders() {
+    Files.writeString(dir.resolve("settings.gradle.kts"), "include(\":app\")\n")
+    val app = Files.createDirectories(dir.resolve("app"))
+    Files.writeString(app.resolve("build.gradle.kts"), "plugins { id(\"example.android.application\") }\n")
+    Files.createDirectories(app.resolve("src/main/kotlin"))
+    Files.writeString(app.resolve("src/main/AndroidManifest.xml"), "<manifest/>\n")
+    WriteAction.runAndWait<RuntimeException> {
+      ExternalSystemModulePropertyManager.getInstance(module).apply {
+        setExternalId(ProjectSystemId("GRADLE"))
+        setLinkedProjectPath(app.toString())
+        setRootProjectPath(dir.toString())
+      }
+    }
+    PsiTestUtil.addContentRoot(module, VfsUtil.findFile(app, true)!!)
+
+    val plan = AndroidClasspathSync.plans(project).single()
+    assertTrue(plan.ownsSources)
+    assertEquals(dir, plan.gradleRoot)
+    WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(plan) }
+
+    val entries = ModuleRootManager.getInstance(module).contentEntries
+    assertEquals(listOf(app.toString()), entries.map { it.file!!.path })
+    assertEquals(listOf(app.resolve("src/main/kotlin").toString()), entries.single().sourceFolders.map { it.file!!.path })
+  }
+
+  fun testModuleWithoutContentRootGetsModuleFolder() {
+    val app = recordedApp(dir.resolve("app"))
+    val layout = AndroidClasspath.layout(app, null)
+    WriteAction.runAndWait<RuntimeException> { AndroidClasspathSync.apply(AndroidClasspathSync.Plan(module, true, layout, app, app)) }
+
+    val roots = ModuleRootManager.getInstance(module)
+    val moduleRoot = roots.contentEntries.single { it.file?.path == app.toString() }
+    assertEquals(listOf(app.resolve("build").toString()), moduleRoot.excludeFolderUrls.map { VfsUtilCore.urlToPath(it) })
+    assertTrue(roots.sourceRoots.any { it.path == app.resolve("src/main/kotlin").toString() })
+    assertTrue(roots.sourceRoots.any { it.path == app.resolve("build/generated/source/buildConfig/debug").toString() })
   }
 
   private fun fakeSdk(vararg apis: Int): Path {

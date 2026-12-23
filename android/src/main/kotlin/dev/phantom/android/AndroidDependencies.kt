@@ -123,11 +123,14 @@ object AndroidDependencies {
         classesByDir[dir]?.let { module to it }
       }
     }
+    val matched = targets.map { ExternalSystemApiUtil.getExternalProjectPath(it.first)?.let { p -> Path.of(p).normalize() } }.toSet()
+    (classesByDir.keys - matched).forEach { ANDROID_LOG.info("Android dependencies: no module has the Gradle project folder $it") }
     if (targets.isEmpty()) return
     WriteAction.runAndWait<RuntimeException> {
       for ((module, classes) in targets) {
         if (module.isDisposed) continue
         ModuleRootModificationUtil.updateModel(module) { AndroidClasspathSync.replaceLibrary(it, LIBRARY_NAME, classes) }
+        ANDROID_LOG.info("Android dependencies: module ${module.name}: ${classes.size} classpath entries")
       }
     }
   }

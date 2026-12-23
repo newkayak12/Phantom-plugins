@@ -21,7 +21,7 @@ Install or update SDK packages with Android Studio or `sdkmanager`; the plugin d
 
 Phantom's Gradle import does not understand the Android Gradle plugin, so after every Gradle import (and from
 **Tools | Sync Android SDK Classpath**) each module whose `build.gradle(.kts)` applies `com.android.application` or
-`com.android.library` gets:
+`com.android.library`, or that has `src/main/AndroidManifest.xml` (a module configured by a convention plugin), gets:
 
 - a module library **Android SDK and generated classes** with `platforms/android-<compileSdk>/android.jar` (the
   newest installed platform when that one is missing) and the debug variant's `R.jar` from `build/intermediates`;
@@ -34,7 +34,8 @@ Phantom's Gradle import does not understand the Android Gradle plugin, so after 
   the build declares, as any Gradle build does.
 
 `R` and `BuildConfig` resolve once the app has been built (`assembleDebug`) and the classpath synced. Gradle builds
-in subfolders of the project each use their own `local.properties` and version catalog.
+in subfolders of the project each use their own `local.properties` and version catalog. What each module received is
+logged at INFO under `dev.phantom.android` in `idea.log`.
 
 ## Android tool window
 
