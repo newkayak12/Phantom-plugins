@@ -63,6 +63,7 @@ class SimulatorTestConfigurationProducer : LazyRunConfigurationProducer<Simulato
     configuration.options.container = container.path
     configuration.options.scheme = template?.options?.scheme ?: container.nameWithoutExtension
     configuration.options.deviceUdid = template?.options?.deviceUdid
+    configuration.options.physicalDevice = template?.options?.physicalDevice == true
     configuration.options.test = true
     configuration.options.onlyTesting = onlyTesting(context, test)
     configuration.name = test.displayName

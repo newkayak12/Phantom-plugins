@@ -40,6 +40,9 @@ class SimulatorRunConfigurationOptions : DAPRunConfigurationOptionsBase() {
   var scheme by string()
   var deviceUdid by string()
 
+  /** [deviceUdid] is a physical device: built with automatic signing as set in Xcode, run and debugged through devicectl. */
+  var physicalDevice by property(false)
+
   /** Only runs xcodebuild build, as Xcode's Product | Build: no install or launch. */
   var buildOnly by property(false)
 
