@@ -18,5 +18,9 @@
   <extensions defaultExtensionNs="com.intellij">
     <fileType name="Rust" language="Rust" extensions="rs" implementationClass="dev.phantom.rust.RustFileType" fieldName="INSTANCE"/>
     <lang.parserDefinition language="Rust" implementationClass="dev.phantom.rust.lang.RustParserDefinition"/>
+    <lang.syntaxHighlighterFactory language="Rust" implementationClass="dev.phantom.rust.lang.RustSyntaxHighlighterFactory"/>
+    <lang.commenter language="Rust" implementationClass="dev.phantom.rust.lang.RustCommenter"/>
+    <lang.braceMatcher language="Rust" implementationClass="dev.phantom.rust.lang.RustBraceMatcher"/>
+    <colorSettingsPage implementation="dev.phantom.rust.lang.RustColorSettingsPage"/>
   </extensions>
 </idea-plugin>
