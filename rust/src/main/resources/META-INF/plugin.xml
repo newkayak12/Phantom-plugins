@@ -22,5 +22,20 @@
     <lang.commenter language="Rust" implementationClass="dev.phantom.rust.lang.RustCommenter"/>
     <lang.braceMatcher language="Rust" implementationClass="dev.phantom.rust.lang.RustBraceMatcher"/>
     <colorSettingsPage implementation="dev.phantom.rust.lang.RustColorSettingsPage"/>
+    <!-- LSP4IJ registers its folding (textDocument/foldingRange) and parameter info (textDocument/signatureHelp) only for
+         TEXT and textmate files; a language with its own parser registers them itself. Inlay hints, formatting and the
+         structure view already apply to any language mapped to a server. -->
+    <lang.foldingBuilder language="Rust" implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"/>
+    <codeInsight.parameterInfo language="Rust" implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
+    <applicationService serviceImplementation="dev.phantom.rust.RustSettings"/>
+    <applicationConfigurable parentId="language" id="dev.phantom.rust" instance="dev.phantom.rust.RustConfigurable"
+                             key="settings.title"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
+    <server id="dev.phantom.rust.rust-analyzer" name="rust-analyzer" factoryClass="dev.phantom.rust.RustAnalyzerFactory">
+      <description><![CDATA[rust-analyzer of the installed Rust toolchain]]></description>
+    </server>
+    <fileTypeMapping fileType="Rust" serverId="dev.phantom.rust.rust-analyzer" languageId="rust"/>
   </extensions>
 </idea-plugin>
