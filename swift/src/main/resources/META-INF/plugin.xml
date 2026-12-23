@@ -8,10 +8,14 @@
   Package.swift, an .xcodeproj or an .xcworkspace, and SwiftPM run configurations for swift build, swift run and
   swift test. Uses the toolchain already installed (Xcode or swift.org): sourcekit-lsp and swift are found with
   xcrun, on the PATH, or in the toolchain directory set in Settings | Languages &amp; Frameworks | Swift.
+  Asset catalog sets open with an image and color preview, Info.plist keys have Quick Documentation, and XcodeGen
+  project.yml gets completion and validation.
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>com.redhat.devtools.lsp4ij</depends>
+  <!-- project.yml completion and validation from a JSON schema; YAML files reach it through the JSON plugin -->
+  <depends optional="true" config-file="swift-json.xml">com.intellij.modules.json</depends>
   <dependencies>
     <module name="intellij.platform.testRunner"/>
   </dependencies>
@@ -42,6 +46,10 @@
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmRunConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SimulatorTestConfigurationProducer"/>
     <runLineMarkerContributor language="Swift" implementationClass="dev.phantom.swift.run.SwiftTestRunLineMarkerContributor"/>
+    <!-- XML property lists: IntelliJ maps neither extension, so Info.plist and .entitlements opened as plain text -->
+    <fileType name="XML" extensions="plist;entitlements"/>
+    <lang.documentationProvider language="XML" order="first" implementationClass="dev.phantom.swift.plist.PlistKeyDocumentationProvider"/>
+    <fileEditorProvider implementation="dev.phantom.swift.assets.AssetSetEditorProvider"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
     <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
                 factoryClass="dev.phantom.swift.simulator.SimulatorToolWindowFactory"/>

@@ -1,0 +1,294 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "XcodeGen project spec",
+  "description": "Top-level keys of an XcodeGen project.yml (github.com/yonaskolb/XcodeGen, docs/ProjectSpec.md). Written for Phantom; it checks the common keys only.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the generated project."
+    },
+    "include": {
+      "description": "Other spec files merged into this one.",
+      "type": [
+        "array",
+        "string"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "description": "Project options: bundleIdPrefix, deploymentTarget, createIntermediateGroups and more.",
+      "properties": {
+        "bundleIdPrefix": {
+          "type": "string",
+          "description": "Prefix of PRODUCT_BUNDLE_IDENTIFIER for targets without one."
+        },
+        "deploymentTarget": {
+          "type": "object",
+          "description": "Minimum OS version per platform."
+        },
+        "xcodeVersion": {
+          "type": "string"
+        },
+        "developmentLanguage": {
+          "type": "string"
+        },
+        "createIntermediateGroups": {
+          "type": "boolean"
+        },
+        "generateEmptyDirectories": {
+          "type": "boolean"
+        },
+        "groupSortPosition": {
+          "type": "string"
+        },
+        "minimumXcodeGenVersion": {
+          "type": "string"
+        },
+        "usesTabs": {
+          "type": "boolean"
+        },
+        "indentWidth": {
+          "type": "integer"
+        },
+        "tabWidth": {
+          "type": "integer"
+        }
+      }
+    },
+    "configs": {
+      "type": "object",
+      "description": "Build configurations and their type (debug or release).",
+      "additionalProperties": {
+        "enum": [
+          "debug",
+          "release",
+          "Debug",
+          "Release"
+        ]
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Project build settings."
+    },
+    "settingGroups": {
+      "type": "object",
+      "description": "Named groups of build settings that targets reuse."
+    },
+    "configFiles": {
+      "type": "object",
+      "description": "An .xcconfig file per configuration."
+    },
+    "attributes": {
+      "type": "object",
+      "description": "PBXProject attributes."
+    },
+    "packages": {
+      "type": "object",
+      "description": "Swift packages: url with a version requirement, or path for a local package.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "majorVersion": {
+            "type": "string"
+          },
+          "minorVersion": {
+            "type": "string"
+          },
+          "exactVersion": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "projectReferences": {
+      "type": "object",
+      "description": "Other Xcode projects this project references."
+    },
+    "fileGroups": {
+      "type": "array",
+      "description": "Folders added to the project without belonging to a target."
+    },
+    "targets": {
+      "type": "object",
+      "description": "Targets of the project, by name.",
+      "additionalProperties": {
+        "$ref": "#/definitions/target"
+      }
+    },
+    "targetTemplates": {
+      "type": "object",
+      "description": "Target fragments that targets apply with templates."
+    },
+    "aggregateTargets": {
+      "type": "object",
+      "description": "Targets that only build other targets."
+    },
+    "schemes": {
+      "type": "object",
+      "description": "Schemes, by name."
+    },
+    "schemeTemplates": {
+      "type": "object",
+      "description": "Scheme fragments that schemes apply with templates."
+    }
+  },
+  "definitions": {
+    "target": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Product type.",
+          "enum": [
+            "application",
+            "application.on-demand-install-capable",
+            "application.messages",
+            "application.watchapp",
+            "application.watchapp2",
+            "application.watchapp2-container",
+            "app-extension",
+            "app-extension.intents-service",
+            "app-extension.messages",
+            "app-extension.messages-sticker-pack",
+            "bundle",
+            "bundle.ocunit-test",
+            "bundle.ui-testing",
+            "bundle.unit-test",
+            "extensionkit-extension",
+            "framework",
+            "instruments-package",
+            "library.dynamic",
+            "library.static",
+            "framework.static",
+            "tool",
+            "tv-app-extension",
+            "watchkit-extension",
+            "watchkit2-extension",
+            "xcode-extension",
+            "driver-extension",
+            "system-extension",
+            "xpc-service",
+            ""
+          ]
+        },
+        "platform": {
+          "description": "Target platform, or a list to make one target per platform.",
+          "anyOf": [
+            {
+              "enum": [
+                "iOS",
+                "macOS",
+                "tvOS",
+                "watchOS",
+                "visionOS",
+                "auto"
+              ]
+            },
+            {
+              "type": "array"
+            }
+          ]
+        },
+        "supportedDestinations": {
+          "type": "array"
+        },
+        "deploymentTarget": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "sources": {
+          "description": "Source paths or objects with path, excludes, buildPhase and more.",
+          "type": [
+            "array",
+            "string"
+          ]
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "target, framework, sdk, package or carthage dependencies."
+        },
+        "settings": {
+          "type": "object"
+        },
+        "configFiles": {
+          "type": "object"
+        },
+        "info": {
+          "type": "object",
+          "description": "Generates an Info.plist at path with these properties."
+        },
+        "entitlements": {
+          "type": "object",
+          "description": "Generates an .entitlements file at path with these properties."
+        },
+        "templates": {
+          "type": "array"
+        },
+        "templateAttributes": {
+          "type": "object"
+        },
+        "scheme": {
+          "type": "object"
+        },
+        "preBuildScripts": {
+          "type": "array"
+        },
+        "postCompileScripts": {
+          "type": "array"
+        },
+        "postBuildScripts": {
+          "type": "array"
+        },
+        "buildRules": {
+          "type": "array"
+        },
+        "attributes": {
+          "type": "object"
+        },
+        "productName": {
+          "type": "string"
+        },
+        "transitivelyLinkDependencies": {
+          "type": "boolean"
+        },
+        "directlyEmbedCarthageDependencies": {
+          "type": "boolean"
+        },
+        "requiresObjCLinking": {
+          "type": "boolean"
+        },
+        "legacy": {
+          "type": "object"
+        },
+        "buildToolPlugins": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}
