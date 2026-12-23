@@ -72,6 +72,8 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
   // The debug session attaches lldb-dap through the LLDB commands file that the script writes, as LSP4IJ reads these
   // arguments before the script has the app's process id
   fun testDebugAttachesThroughTheCommandsFile() {
+    // Off macOS no runner takes Debug (canRun), so the environment builder has none to build with
+    if (!SystemInfo.isMac) return
     val run = configuration(null)
     val environment = ExecutionEnvironmentBuilder.create(project, DefaultDebugExecutor.getDebugExecutorInstance(), run).build()
     val descriptor = run.debugAdapterServer!!.factory.createDebugAdapterDescriptor(run.options, environment) as SimulatorDapDescriptor
