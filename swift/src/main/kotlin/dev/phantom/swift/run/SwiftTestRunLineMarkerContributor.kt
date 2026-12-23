@@ -5,8 +5,15 @@ import com.intellij.execution.lineMarker.RunLineMarkerContributor
 import com.intellij.icons.AllIcons
 import com.intellij.psi.PsiElement
 
-/** Run icons on XCTestCase classes, their test methods and swift-testing @Test functions, as Xcode's test diamonds. */
+/**
+ * Run icons on XCTestCase classes, their test methods and swift-testing @Test functions, as Xcode's test diamonds, and
+ * on the `@main` or main.swift of a package's executable target.
+ */
 class SwiftTestRunLineMarkerContributor : RunLineMarkerContributor() {
   override fun getInfo(element: PsiElement): Info? =
-    SwiftTestDeclarations.at(element)?.let { withExecutorActions(AllIcons.RunConfigurations.TestState.Run) }
+    if (SwiftTestDeclarations.at(element) != null || SwiftExecutableTargets.at(element) != null) {
+      withExecutorActions(AllIcons.RunConfigurations.TestState.Run)
+    } else {
+      null
+    }
 }

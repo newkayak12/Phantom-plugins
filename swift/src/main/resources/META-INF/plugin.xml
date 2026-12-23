@@ -39,6 +39,7 @@
     <configurationType implementation="dev.phantom.swift.run.SwiftPmConfigurationType"/>
     <configurationType implementation="dev.phantom.swift.simulator.SimulatorConfigurationType"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmTestConfigurationProducer"/>
+    <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmRunConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SimulatorTestConfigurationProducer"/>
     <runLineMarkerContributor language="Swift" implementationClass="dev.phantom.swift.run.SwiftTestRunLineMarkerContributor"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
