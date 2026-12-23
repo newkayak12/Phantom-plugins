@@ -42,6 +42,9 @@
     <runConfigurationProducer implementation="dev.phantom.swift.run.SwiftPmRunConfigurationProducer"/>
     <runConfigurationProducer implementation="dev.phantom.swift.run.SimulatorTestConfigurationProducer"/>
     <runLineMarkerContributor language="Swift" implementationClass="dev.phantom.swift.run.SwiftTestRunLineMarkerContributor"/>
+    <!-- XML property lists: IntelliJ maps neither extension, so Info.plist and .entitlements opened as plain text -->
+    <fileType name="XML" extensions="plist;entitlements"/>
+    <lang.documentationProvider language="XML" order="first" implementationClass="dev.phantom.swift.plist.PlistKeyDocumentationProvider"/>
     <fileEditorProvider implementation="dev.phantom.swift.assets.AssetSetEditorProvider"/>
     <editorNotificationProvider implementation="dev.phantom.swift.xcode.XcodeBuildServerNotificationProvider"/>
     <toolWindow id="iOS Simulator" anchor="right" secondary="true" icon="AllIcons.Nodes.Deploy" doNotActivateOnStart="true"
