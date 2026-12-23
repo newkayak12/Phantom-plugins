@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Builds an Xcode scheme for a simulator, installs the app there and launches it with its console attached.
 # $1 scheme, $2 simulator UDID, $3 -project or -workspace (or empty), $4 its path, $5 "build-only" to stop after the build. The working directory is the project.
 set -e
