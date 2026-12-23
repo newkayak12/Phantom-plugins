@@ -24,6 +24,11 @@
     <lang.syntaxHighlighterFactory language="Swift" implementationClass="dev.phantom.swift.lang.SwiftSyntaxHighlighterFactory"/>
     <lang.commenter language="Swift" implementationClass="dev.phantom.swift.lang.SwiftCommenter"/>
     <lang.braceMatcher language="Swift" implementationClass="dev.phantom.swift.lang.SwiftBraceMatcher"/>
+    <!-- LSP4IJ registers its folding (textDocument/foldingRange) and parameter info (textDocument/signatureHelp) only for
+         TEXT and textmate files; a language with its own parser registers them itself. Structure view, breadcrumbs,
+         inlay hints, call hierarchy and formatting already apply to any language mapped to a server. -->
+    <lang.foldingBuilder language="Swift" implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"/>
+    <codeInsight.parameterInfo language="Swift" implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
     <colorSettingsPage implementation="dev.phantom.swift.lang.SwiftColorSettingsPage"/>
     <applicationService serviceImplementation="dev.phantom.swift.SwiftSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.swift" instance="dev.phantom.swift.SwiftConfigurable"
