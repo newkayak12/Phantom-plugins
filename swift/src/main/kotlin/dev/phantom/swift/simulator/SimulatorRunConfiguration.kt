@@ -1,7 +1,12 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.swift.simulator
 
+import com.intellij.execution.DefaultExecutionResult
+import com.intellij.execution.ExecutionResult
 import com.intellij.execution.Executor
+import com.intellij.execution.runners.ProgramRunner
+import com.intellij.execution.testframework.sm.SMTestRunnerConnectionUtil
+import dev.phantom.swift.run.SwiftTestConsoleProperties
 import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.GeneralCommandLine
@@ -37,6 +42,12 @@ class SimulatorRunConfigurationOptions : DAPRunConfigurationOptionsBase() {
 
   /** Only runs xcodebuild build, as Xcode's Product | Build: no install or launch. */
   var buildOnly by property(false)
+
+  /** Runs xcodebuild test instead, with the results in the test tree. */
+  var test by property(false)
+
+  /** Space-separated -only-testing values (Target, Target/Class or Target/Class/method); empty: all tests of the scheme. */
+  var onlyTesting by string()
 }
 
 class SimulatorConfigurationType : SimpleConfigurationType(
@@ -66,7 +77,7 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
 
   // LSP4IJ's debug runner takes only Debug, and only of a run that launches the app; Run stays with the platform's runner
   override fun canRun(executorId: String): Boolean =
-    executorId == DefaultDebugExecutor.EXECUTOR_ID && SystemInfo.isMac && !options.buildOnly
+    executorId == DefaultDebugExecutor.EXECUTOR_ID && SystemInfo.isMac && !options.buildOnly && !options.test
 
   override fun checkConfiguration() {
     val error = when {
@@ -89,11 +100,13 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
     // The positional parameters carry the values, so that no name or path is read as shell syntax
     val script = javaClass.getResource("/simulator/run-app.sh")!!.readText()
     val mode = when {
+      options.test -> "test"
       options.buildOnly -> "build-only"
       debug.isNotEmpty() -> "debug"
       else -> ""
     }
-    val arguments = listOf(options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, mode) + debug
+    val onlyTesting = if (options.test) options.onlyTesting.orEmpty().split(' ').filter { it.isNotBlank() }.map { "-only-testing:$it" } else emptyList()
+    val arguments = listOf(options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, mode) + debug + onlyTesting
     return GeneralCommandLine(listOf("/bin/sh", "-c", script, "sh") + arguments)
       .withWorkingDirectory(File(project.basePath.orEmpty()).toPath())
       .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
@@ -106,5 +119,14 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
       }
 
       override fun startProcess(): ProcessHandler = KillableColoredProcessHandler(commandLine()).also { ProcessTerminatedListener.attach(it) }
+
+      // xcodebuild test shows its results in the test tree, as Xcode's test navigator
+      override fun execute(executor: Executor, runner: ProgramRunner<*>): ExecutionResult {
+        if (!options.test) return super.execute(executor, runner)
+        val handler = startProcess()
+        val properties = SwiftTestConsoleProperties(this@SimulatorRunConfiguration, executor)
+        val console = SMTestRunnerConnectionUtil.createAndAttachConsole(SwiftTestConsoleProperties.FRAMEWORK, handler, properties)
+        return DefaultExecutionResult(console, handler)
+      }
     }
 }

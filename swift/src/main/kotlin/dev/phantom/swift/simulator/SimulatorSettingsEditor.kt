@@ -12,6 +12,7 @@ import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBCheckBox
+import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import dev.phantom.swift.SwiftBundle
@@ -28,6 +29,8 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
   // Editable: xcodebuild -list needs Xcode, and a scheme can still be typed when it finds none
   private val scheme = ComboBox<String>().apply { isEditable = true }
   private val buildOnly = JBCheckBox(SwiftBundle.message("simulator.run.buildOnly"))
+  private val test = JBCheckBox(SwiftBundle.message("simulator.run.test"))
+  private val onlyTesting = JBTextField()
   private val device = ComboBox<SimDevice>().apply {
     renderer = SimpleListCellRenderer.create("") { it.name + " (" + it.runtime + ")" }
   }
@@ -37,6 +40,8 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     container.text = configuration.options.container.orEmpty()
     scheme.selectedItem = configuration.options.scheme.orEmpty()
     buildOnly.isSelected = configuration.options.buildOnly
+    test.isSelected = configuration.options.test
+    onlyTesting.text = configuration.options.onlyTesting.orEmpty()
     savedUdid = configuration.options.deviceUdid
     loadDevices()
     loadSchemes()
@@ -46,6 +51,8 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     configuration.options.container = container.text.trim().ifEmpty { null }
     configuration.options.scheme = (scheme.editor.item as? String ?: scheme.selectedItem as? String)?.trim()?.ifEmpty { null }
     configuration.options.buildOnly = buildOnly.isSelected
+    configuration.options.test = test.isSelected
+    configuration.options.onlyTesting = onlyTesting.text.trim().ifEmpty { null }
     configuration.options.deviceUdid = (device.selectedItem as? SimDevice)?.udid ?: savedUdid
   }
 
@@ -54,6 +61,10 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     row(SwiftBundle.message("simulator.run.scheme")) { cell(scheme).align(AlignX.FILL) }
     row(SwiftBundle.message("simulator.run.device")) { cell(device).align(AlignX.FILL) }
     row { cell(buildOnly) }
+    row { cell(test) }
+    row(SwiftBundle.message("simulator.run.onlyTesting")) {
+      cell(onlyTesting).align(AlignX.FILL).comment(SwiftBundle.message("simulator.run.onlyTesting.comment"))
+    }
   }
 
   // The user opened this editor: simctl runs off the EDT

@@ -12,6 +12,8 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.ui.UIUtil
 import dev.phantom.swift.SwiftToolchain
+import dev.phantom.swift.simulator.SimulatorConfigurationType
+import dev.phantom.swift.simulator.SimulatorRunConfiguration
 import java.io.File
 import java.nio.file.Files
 
@@ -62,6 +64,34 @@ class SwiftTestOutputParserTest : BasePlatformTestCase() {
     val message = suite.find("testFail").errorMessage.orEmpty()
     assertTrue(message, message.contains("bad sum") && message.contains("XTests.swift:5"))
     assertTrue(suite.find("testSkip").isIgnored)
+  }
+
+  // xcodebuild test: Module.Class names, file:line failures, and parallel testing's result lines without a started line
+  fun testXcodebuildTestRecorded() {
+    val root = tree(recorded("xcodebuild-test.txt"))
+    val suite = root.find("AppTests")
+    assertTrue(suite.find("testExample").isPassed)
+    val broken = suite.find("testBroken")
+    assertEquals("swift-xctest://AppTests/AppTests/testBroken", broken.locationUrl)
+    val message = broken.errorMessage.orEmpty()
+    assertTrue(message, message.contains("broken") && message.contains("at /Users/dev/App/AppTests/AppTests.swift:14"))
+    val parallel = root.find("ParallelTests")
+    assertTrue(parallel.find("testOne").isPassed)
+    assertTrue(parallel.find("testTwo").isDefect)
+  }
+
+  // Rerun Failed Tests: swift test --filter for SwiftPM, -only-testing for xcodebuild (XCTest names only)
+  fun testRerunFilters() {
+    val swiftPm = ConfigurationTypeUtil.findConfigurationType(SwiftPmConfigurationType::class.java).configurationFactories.single()
+      .createTemplateConfiguration(project) as SwiftPmRunConfiguration
+    val locations = listOf("swift-xctest://AppTests/AppTests/testBroken", "swift-xctest:///XTests/testFail", "swift-testing://wrong()")
+    assertTrue(SwiftTestConsoleProperties.filterTo(swiftPm, locations))
+    assertEquals("AppTests/testBroken$|XTests/testFail$|wrong\\(\\)", swiftPm.options.product)
+    val simulator = ConfigurationTypeUtil.findConfigurationType(SimulatorConfigurationType::class.java).configurationFactories.single()
+      .createTemplateConfiguration(project) as SimulatorRunConfiguration
+    assertTrue(SwiftTestConsoleProperties.filterTo(simulator, locations))
+    assertEquals("AppTests/AppTests/testBroken", simulator.options.onlyTesting)
+    assertFalse(SwiftTestConsoleProperties.filterTo(simulator, listOf("swift-testing://wrong()")))
   }
 
   fun testLinuxXcTestNames() {

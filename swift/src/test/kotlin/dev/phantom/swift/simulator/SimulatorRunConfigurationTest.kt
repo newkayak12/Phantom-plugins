@@ -105,6 +105,32 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     assertEquals("xcrun simctl launch --wait-for-debugger --console-pty --terminate-running-process UDID-1 dev.example.app", steps.last())
   }
 
+  // Test runs xcodebuild test with the -only-testing values and nothing else; Debug is not offered
+  fun testTestRunsXcodebuildTest() {
+    assertFalse(configuration(null).apply { options.test = true }.canRun(DefaultDebugExecutor.EXECUTOR_ID))
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val commandLine = configuration("/work/App.xcodeproj").apply {
+      options.test = true
+      options.onlyTesting = "AppTests/MathTests/testAdd  AppTests/Other"
+    }.commandLine()
+      .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+      .withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path))
+    val output = ExecUtil.execAndGetOutput(commandLine, 60_000)
+    assertEquals(output.stderr, 0, output.exitCode)
+    val steps = log.readLines()
+    assertEquals(steps.toString(), 1, steps.size)
+    assertTrue(
+      steps[0],
+      steps[0].startsWith(
+        "xcodebuild -project /work/App.xcodeproj -scheme My App -only-testing:AppTests/MathTests/testAdd -only-testing:AppTests/Other " +
+          "-destination platform=iOS Simulator,id=UDID-1 -derivedDataPath ",
+      ),
+    )
+    assertTrue(steps[0], steps[0].endsWith(" test"))
+  }
+
   // Build only stops after xcodebuild build: nothing is booted, installed or launched
   fun testBuildOnlyStopsAfterTheBuild() {
     if (!SystemInfo.isMac) return

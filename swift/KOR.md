@@ -22,8 +22,15 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   `simctl launch --console-pty`로 실행해 앱 출력을 실행 콘솔에 보여 준다.
   편집 화면에서 `xcodebuild -list`로 찾은 스킴을 고르고(직접 입력도 가능), *빌드만 하기*로 설치·실행 없이 빌드만 할 수 있다.
   빌드 출력의 컴파일러 오류·경고·노트는 파일의 해당 줄과 열로 가는 링크가 된다.
+  *테스트 실행*을 켜면 대신 `xcodebuild test`(필요하면 대상·클래스·메서드를 `-only-testing`으로 지정)를 실행해 XCTest와
+  swift-testing 결과를 테스트 트리에 보여 주며, 실패 위치는 파일의 해당 줄로 가는 링크가 된다.
   Debug로 실행하면 같은 방식으로 빌드·설치한 뒤 `simctl launch --wait-for-debugger`로 앱을 띄우고 툴체인의 `lldb-dap`을
   앱 프로세스에 붙여, `.swift` 파일의 중단점이 시뮬레이터 앱에서 멈춘다. 앱 출력은 디버그 콘솔에 나온다.
+- **편집기에서 테스트 실행**: `XCTestCase` 하위 클래스, 그 `test...` 메서드, swift-testing `@Test` 함수 옆에 실행
+  아이콘이 나온다. 패키지에서는 `swift test --filter`, Xcode 프로젝트에서는
+  `xcodebuild test -only-testing:<대상>/<클래스>/<메서드>`로 실행한다. 테스트 대상은 파일이 있는 폴더 이름, 스킴과
+  시뮬레이터는 기존 *iOS Simulator* 실행 구성에서 가져온다(없으면 프로젝트 이름을 스킴으로). 테스트 트리의 *실패한 테스트
+  다시 실행*은 실패한 테스트만 다시 실행한다(Xcode 프로젝트에서는 XCTest 테스트만).
 - **툴체인**: `sourcekit-lsp`, `swift`, `lldb-dap`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
   `xcrun --find`, 그다음 PATH에서 찾는다.
 
