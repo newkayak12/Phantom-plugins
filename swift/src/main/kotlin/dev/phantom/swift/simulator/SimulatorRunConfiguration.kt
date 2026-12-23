@@ -6,24 +6,30 @@ import com.intellij.execution.configurations.CommandLineState
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.configurations.RunConfiguration
-import com.intellij.execution.configurations.RunConfigurationBase
-import com.intellij.execution.configurations.RunConfigurationOptions
 import com.intellij.execution.configurations.RunProfileState
 import com.intellij.execution.configurations.RuntimeConfigurationError
 import com.intellij.execution.configurations.SimpleConfigurationType
 import com.intellij.execution.process.KillableColoredProcessHandler
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessTerminatedListener
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NotNullLazyValue
 import com.intellij.openapi.util.SystemInfo
+import com.redhat.devtools.lsp4ij.dap.DebugAdapterManager
+import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationBase
+import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationOptionsBase
+import com.redhat.devtools.lsp4ij.dap.definitions.DebugAdapterServerDefinition
 import dev.phantom.swift.SwiftBundle
+import dev.phantom.swift.debug.LldbDapDescriptorFactory
 import java.io.File
 
-class SimulatorRunConfigurationOptions : RunConfigurationOptions() {
+// A DAP options base, so that LSP4IJ's debug session takes these options for the simulator lldb-dap descriptor
+class SimulatorRunConfigurationOptions : DAPRunConfigurationOptionsBase() {
   /** An .xcodeproj or .xcworkspace; empty: the one xcodebuild finds in the project directory. */
   var container by string()
   var scheme by string()
@@ -46,13 +52,21 @@ class SimulatorConfigurationType : SimpleConfigurationType(
 
 /**
  * Builds a scheme with xcodebuild for the chosen simulator, boots it, installs the app with simctl and launches it with
- * --console-pty, so the app's stdout and stderr show in the run console until it exits or the run is stopped.
+ * --console-pty, so the app's stdout and stderr show in the run console until it exits or the run is stopped. Debug does
+ * the same, but launches the app waiting for a debugger and attaches lldb-dap to it (see [dev.phantom.swift.debug.SimulatorDapDescriptor]).
  */
 class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory, name: String) :
-  RunConfigurationBase<SimulatorRunConfigurationOptions>(project, factory, name) {
+  DAPRunConfigurationBase<SimulatorRunConfigurationOptions>(project, factory, name) {
   public override fun getOptions(): SimulatorRunConfigurationOptions = super.getOptions() as SimulatorRunConfigurationOptions
 
   override fun getConfigurationEditor(): SettingsEditor<out RunConfiguration> = SimulatorSettingsEditor(project)
+
+  public override fun getDebugAdapterServer(): DebugAdapterServerDefinition? =
+    DebugAdapterManager.getInstance().getDebugAdapterServerById(LldbDapDescriptorFactory.ID)
+
+  // LSP4IJ's debug runner takes only Debug, and only of a run that launches the app; Run stays with the platform's runner
+  override fun canRun(executorId: String): Boolean =
+    executorId == DefaultDebugExecutor.EXECUTOR_ID && SystemInfo.isMac && !options.buildOnly
 
   override fun checkConfiguration() {
     val error = when {
@@ -64,7 +78,8 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
     throw RuntimeConfigurationError(SwiftBundle.message(error))
   }
 
-  internal fun commandLine(): GeneralCommandLine {
+  /** [debug]: lldb-dap and the file for the LLDB attach command, to start the app under the debugger instead of running it. */
+  internal fun commandLine(debug: List<String> = emptyList()): GeneralCommandLine {
     val container = options.container?.trim().orEmpty()
     val kind = when {
       container.endsWith(".xcworkspace") -> "-workspace"
@@ -73,14 +88,19 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
     }
     // The positional parameters carry the values, so that no name or path is read as shell syntax
     val script = javaClass.getResource("/simulator/run-app.sh")!!.readText()
-    val buildOnly = if (options.buildOnly) "build-only" else ""
-    return GeneralCommandLine("/bin/sh", "-c", script, "sh", options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, buildOnly)
+    val mode = when {
+      options.buildOnly -> "build-only"
+      debug.isNotEmpty() -> "debug"
+      else -> ""
+    }
+    val arguments = listOf(options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, mode) + debug
+    return GeneralCommandLine(listOf("/bin/sh", "-c", script, "sh") + arguments)
       .withWorkingDirectory(File(project.basePath.orEmpty()).toPath())
       .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
   }
 
-  override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState =
-    object : CommandLineState(environment) {
+  override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState? =
+    if (executor.id != DefaultRunExecutor.EXECUTOR_ID) super.getState(executor, environment) else object : CommandLineState(environment) {
       init {
         addConsoleFilters(XcodebuildOutputFilter(project))
       }

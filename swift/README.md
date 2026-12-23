@@ -25,10 +25,11 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   with `simctl install` and launches it with `simctl launch --console-pty`, so its output shows in the run console.
   Its editor lists the schemes from `xcodebuild -list` (a scheme can still be typed) and has *Build only*, which stops
   after the build. Compiler errors, warnings and notes in the build output link to the file, line and column.
+  Debug on it builds and installs the same way, launches the app with `simctl launch --wait-for-debugger` and attaches
+  the toolchain's `lldb-dap` to its process, so breakpoints in `.swift` files stop in the simulator app; the app's
+  output shows in the debug console.
 - **Toolchain**: `sourcekit-lsp`, `swift` and `lldb-dap` come from the directory set in **Settings | Languages & Frameworks | Swift**,
   else from `xcrun --find` on macOS, else from the PATH.
 
 The plugin has no startup activity and makes no network requests; the tools run only when you open a Swift file or
 edit or start a run configuration.
-
-Not yet: debugging an app on the simulator.
