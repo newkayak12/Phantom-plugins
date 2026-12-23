@@ -28,6 +28,12 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   swift-testing 결과를 테스트 트리에 보여 주며, 실패 위치는 파일의 해당 줄로 가는 링크가 된다.
   Debug로 실행하면 같은 방식으로 빌드·설치한 뒤 `simctl launch --wait-for-debugger`로 앱을 띄우고 툴체인의 `lldb-dap`을
   앱 프로세스에 붙여, `.swift` 파일의 중단점이 시뮬레이터 앱에서 멈춘다. 앱 출력은 디버그 콘솔에 나온다.
+- **iOS 기기**(Xcode 15 이상, Debug는 Xcode 16 이상): `xcrun devicectl list devices`로 찾은 페어링된 iOS 기기가 실행 구성의
+  실행 대상 목록에 시뮬레이터 다음으로 나오고, *iOS Simulator* 도구 창의 읽기 전용 *기기* 구역에도 나온다. 기기에서는
+  Xcode에 설정된 서명 그대로 `xcodebuild -destination id=<UDID> -allowProvisioningUpdates`로 빌드하고(Phantom은 서명 설정을
+  바꾸지 않으며, 서명에 실패하면 Xcode의 *Signing & Capabilities*를 열라고 안내한다) `devicectl device install app`으로
+  설치한 뒤 `devicectl device process launch --console`로 실행해 앱 출력을 실행 콘솔에 보여 준다. Debug는 `--start-stopped`로
+  앱을 띄우고 LLDB의 `device select`·`device process attach`로 `lldb-dap`을 붙인다. 디버그 중에는 앱 출력이 나오지 않는다.
 - **편집기에서 테스트 실행**: `XCTestCase` 하위 클래스, 그 `test...` 메서드, swift-testing `@Test` 함수 옆에 실행
   아이콘이 나온다. 패키지에서는 `swift test --filter`, Xcode 프로젝트에서는
   `xcodebuild test -only-testing:<대상>/<클래스>/<메서드>`로 실행한다. 테스트 대상은 파일이 있는 폴더 이름, 스킴과

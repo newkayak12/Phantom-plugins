@@ -32,6 +32,14 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
   Debug on it builds and installs the same way, launches the app with `simctl launch --wait-for-debugger` and attaches
   the toolchain's `lldb-dap` to its process, so breakpoints in `.swift` files stop in the simulator app; the app's
   output shows in the debug console.
+- **iOS devices** (Xcode 15 or later; Debug needs Xcode 16): paired iOS devices from `xcrun devicectl list devices`
+  appear in the run configuration's destination list after the simulators and in a read-only *Devices* section of the
+  *iOS Simulator* tool window. On a device the app is built with `xcodebuild -destination id=<UDID>
+  -allowProvisioningUpdates` using the signing set up in Xcode (Phantom never changes it; a signing failure says to
+  open *Signing & Capabilities* in Xcode), installed with `devicectl device install app` and launched with
+  `devicectl device process launch --console`, so its output shows in the run console. Debug launches it with
+  `--start-stopped` and attaches `lldb-dap` with LLDB's `device select` and `device process attach`; the app's
+  output does not show while debugging.
 - **Running tests from the editor**: `XCTestCase` subclasses, their `test...` methods and swift-testing `@Test`
   functions get a run icon in the gutter. In a package it runs `swift test --filter`; in an Xcode project
   `xcodebuild test -only-testing:<target>/<class>/<method>`, taking the file's folder as the test target and the scheme
