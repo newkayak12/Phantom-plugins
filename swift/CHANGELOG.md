@@ -2,6 +2,8 @@
 
 ## 미배포
 
+- Package.swift, .xcodeproj, .xcworkspace가 있는 폴더를 Swift 프로젝트로 알린다. Phantom의 File > New > Project from Existing Sources 목록에 Swift가 나타나고, 고르면 폴더 열기와 같게 연다.
+
 ## 0.2.0 (2026-12-23)
 
 - macOS(전체 Xcode)에서 #Preview와 PreviewProvider 옆 여백 아이콘이 SwiftUI Preview 도구 창을 열고, 고른 미리 보기를 고른 iOS 시뮬레이터에서 실행해 화면을 보여 준다. 클릭과 스크롤이 앱에 전달된다. Swift 패키지와 Xcode 프로젝트·워크스페이스를 지원한다. (#420)
