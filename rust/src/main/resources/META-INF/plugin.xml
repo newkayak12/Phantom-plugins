@@ -30,6 +30,7 @@
     <applicationService serviceImplementation="dev.phantom.rust.RustSettings"/>
     <applicationConfigurable parentId="language" id="dev.phantom.rust" instance="dev.phantom.rust.RustConfigurable"
                              key="settings.title"/>
+    <configurationType implementation="dev.phantom.rust.run.CargoConfigurationType"/>
   </extensions>
 
   <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
