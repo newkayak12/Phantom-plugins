@@ -2,6 +2,8 @@
 
 ## 미배포
 
+## 0.1.6 (2026-12-24)
+
 - Android 모듈의 파일에 아직 빠진 설정 단계를 배너로 보여 주고 누르면 처리한다: SDK가 없으면 설정을 열고, Gradle이 SDK를 못 찾으면 찾은 SDK를 `local.properties`의 `sdk.dir`에 쓰고, 클래스패스가 없으면 동기화하고, `R.jar`가 없으면 `assembleDebug`를 백그라운드에서 돌린 뒤 동기화한다. (#431)
 - Project from Existing Sources의 Import project from external model에 "Android (Gradle)"가 나와, Android 프로젝트 폴더나 Gradle 설정·빌드 파일을 Gradle 프로젝트로 연다(Java 플러그인이 있을 때). (#431)
 
