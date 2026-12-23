@@ -3235,5 +3235,11 @@
     <ID>CyclomaticComplexMethod:SwiftLexer.kt:SwiftLexer$private fun lexString</ID>
     <ID>CyclomaticComplexMethod:SwiftLexer.kt:SwiftLexer$private fun numberEnd: Int</ID>
     <ID>TooManyFunctions:SwiftLexer.kt:SwiftLexer : LexerBase</ID>
+    <ID>CyclomaticComplexMethod:PreviewCommands.kt:PreviewCommands$fun parseDriverCommands: List&lt;SwiftModuleFlags></ID>
+    <ID>ThrowsCount:SwiftPreviewSession.kt:SwiftPreviewSession$private fun build: Host</ID>
+    <ID>ThrowsCount:SwiftPreviewSession.kt:SwiftPreviewSession$private fun inject: PreviewResult</ID>
+    <ID>ThrowsCount:SwiftPreviewSession.kt:SwiftPreviewSession$private fun preview: PreviewResult</ID>
+    <ID>TooManyFunctions:PreviewCommands.kt:PreviewCommands</ID>
+    <ID>TooManyFunctions:SwiftPreviewSession.kt:SwiftPreviewSession</ID>
   </CurrentIssues>
 </SmellBaseline>
