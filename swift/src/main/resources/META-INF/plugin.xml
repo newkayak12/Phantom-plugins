@@ -21,6 +21,11 @@
     <module name="intellij.platform.testRunner"/>
   </dependencies>
 
+  <!-- Lists Swift in Project from Existing Sources where the Java plugin is installed -->
+  <content>
+    <module name="phantom.swift.projectImport"/>
+  </content>
+
   <resource-bundle>messages.SwiftBundle</resource-bundle>
 
   <extensions defaultExtensionNs="com.intellij">

@@ -2,7 +2,7 @@
 
 ## 미배포
 
-- Package.swift, .xcodeproj, .xcworkspace가 있는 폴더를 Swift 프로젝트로 알린다. Phantom의 File > New > Project from Existing Sources 목록에 Swift가 나타나고, 고르면 폴더 열기와 같게 연다. (#424)
+- Package.swift, .xcodeproj, .xcworkspace가 있는 폴더를 Swift 프로젝트로 알린다. Java 플러그인이 설치된 Phantom에서는 File > New > Project from Existing Sources > Import project from external model 목록에 Swift가 나타나고, 고르면 File > Open과 같게 폴더를 연다. (#424)
 
 ## 0.2.0 (2026-12-23)
 
