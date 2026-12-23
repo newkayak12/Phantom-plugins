@@ -1,5 +1,7 @@
 <idea-plugin>
   <extensions defaultExtensionNs="com.intellij">
     <programRunner implementation="dev.phantom.android.AndroidDebugRunner"/>
+    <!-- The projectImportProvider extension point and its classes are in the Java plugin -->
+    <projectImportProvider implementation="dev.phantom.android.AndroidProjectImportProvider"/>
   </extensions>
 </idea-plugin>
