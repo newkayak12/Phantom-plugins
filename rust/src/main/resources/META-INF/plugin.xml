@@ -1,0 +1,22 @@
+<idea-plugin>
+  <id>dev.phantom.rust</id>
+  <name>Support for Rust</name>
+  <vendor url="https://github.com/newkayak12/Phantom-plugins">Phantom</vendor>
+  <category>Languages</category>
+  <description><![CDATA[
+  Rust editing through rust-analyzer (completion, navigation, hover, diagnostics, rename, inlay hints, formatting with
+  rustfmt) and Cargo run configurations for cargo build, cargo run and cargo test, with run icons on fn main and tests.
+  Uses the Rust toolchain already installed with rustup: rust-analyzer and cargo are found in the directory set in
+  Settings | Languages &amp;amp; Frameworks | Rust, in ~/.cargo/bin, or on the PATH. Installs and downloads nothing.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.redhat.devtools.lsp4ij</depends>
+
+  <resource-bundle>messages.RustBundle</resource-bundle>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="Rust" language="Rust" extensions="rs" implementationClass="dev.phantom.rust.RustFileType" fieldName="INSTANCE"/>
+    <lang.parserDefinition language="Rust" implementationClass="dev.phantom.rust.lang.RustParserDefinition"/>
+  </extensions>
+</idea-plugin>
