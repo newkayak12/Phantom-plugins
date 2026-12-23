@@ -17,13 +17,16 @@ import com.intellij.ui.CollectionListModel
 import com.intellij.ui.ColoredListCellRenderer
 import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.SimpleTextAttributes
+import com.intellij.ui.TitledSeparator
 import com.intellij.ui.components.JBList
 import com.intellij.ui.content.ContentFactory
 import dev.phantom.swift.SwiftBundle
 import dev.phantom.swift.SwiftProjects
+import com.intellij.ui.components.panels.VerticalLayout
 import javax.swing.JList
+import javax.swing.JPanel
 
-/** Simulators of the installed Xcode, with Boot and Shutdown. Only on macOS, in a Swift project. */
+/** Simulators of the installed Xcode, with Boot and Shutdown, and the connected devices. Only on macOS, in a Swift project. */
 class SimulatorToolWindowFactory : ToolWindowFactory {
   override suspend fun isApplicableAsync(project: Project): Boolean = SystemInfo.isMac && SwiftProjects.isSwiftProject(project)
 
@@ -36,19 +39,32 @@ class SimulatorToolWindowFactory : ToolWindowFactory {
 
 internal class SimulatorPanel : SimpleToolWindowPanel(true, true) {
   val model = CollectionListModel<SimDevice>()
+  val deviceModel = CollectionListModel<SimDevice>()
+  private val renderer = object : ColoredListCellRenderer<SimDevice>() {
+    override fun customizeCellRenderer(list: JList<out SimDevice>, value: SimDevice, index: Int, selected: Boolean, hasFocus: Boolean) {
+      icon = if (value.physical) AllIcons.Nodes.Deploy else if (value.booted) AllIcons.Actions.Execute else AllIcons.Nodes.EmptyNode
+      append(value.name)
+      append("  " + value.runtime + "  " + value.state, SimpleTextAttributes.GRAYED_ATTRIBUTES)
+    }
+  }
   private val list = JBList(model).apply {
     emptyText.text = SwiftBundle.message("simulator.empty")
-    cellRenderer = object : ColoredListCellRenderer<SimDevice>() {
-      override fun customizeCellRenderer(list: JList<out SimDevice>, value: SimDevice, index: Int, selected: Boolean, hasFocus: Boolean) {
-        icon = if (value.booted) AllIcons.Actions.Execute else AllIcons.Nodes.EmptyNode
-        append(value.name)
-        append("  " + value.runtime + "  " + value.state, SimpleTextAttributes.GRAYED_ATTRIBUTES)
-      }
-    }
+    cellRenderer = renderer
+  }
+
+  // Read-only: devices are chosen in the run configuration, and Xcode's Devices window manages pairing
+  private val deviceList = JBList(deviceModel).apply {
+    emptyText.text = SwiftBundle.message("device.empty")
+    cellRenderer = renderer
   }
 
   init {
-    setContent(ScrollPaneFactory.createScrollPane(list))
+    val lists = JPanel(VerticalLayout(0)).apply {
+      add(list)
+      add(TitledSeparator(SwiftBundle.message("device.section")))
+      add(deviceList)
+    }
+    setContent(ScrollPaneFactory.createScrollPane(lists))
     val actions = DefaultActionGroup(
       action("simulator.refresh", AllIcons.Actions.Refresh, { true }) { },
       action("simulator.boot", AllIcons.Actions.Execute, { !it.booted }) { Simctl.boot(it!!.udid) },
@@ -72,7 +88,7 @@ internal class SimulatorPanel : SimpleToolWindowPanel(true, true) {
       }
     }
 
-  /** Runs [before] (a simctl command) and lists the devices again, off the EDT. Errors show as the list's empty text. */
+  /** Runs [before] (a simctl command) and lists simulators and devices again, off the EDT. Errors show as the lists' empty text. */
   fun refresh(before: () -> Unit = {}) {
     list.setPaintBusy(true)
     ApplicationManager.getApplication().executeOnPooledThread {
@@ -80,10 +96,13 @@ internal class SimulatorPanel : SimpleToolWindowPanel(true, true) {
         before()
         Simctl.devices()
       }
+      val devices = runCatching { Devicectl.devices() }
       ApplicationManager.getApplication().invokeLater({
         list.setPaintBusy(false)
         model.replaceAll(result.getOrDefault(emptyList()))
         list.emptyText.text = result.exceptionOrNull()?.message ?: SwiftBundle.message("simulator.empty")
+        deviceModel.replaceAll(devices.getOrDefault(emptyList()))
+        deviceList.emptyText.text = devices.exceptionOrNull()?.message ?: SwiftBundle.message("device.empty")
       }, ModalityState.any())
     }
   }

@@ -40,6 +40,9 @@ class SimulatorRunConfigurationOptions : DAPRunConfigurationOptionsBase() {
   var scheme by string()
   var deviceUdid by string()
 
+  /** [deviceUdid] is a physical device: built with automatic signing as set in Xcode, run and debugged through devicectl. */
+  var physicalDevice by property(false)
+
   /** Only runs xcodebuild build, as Xcode's Product | Build: no install or launch. */
   var buildOnly by property(false)
 
@@ -62,7 +65,7 @@ class SimulatorConfigurationType : SimpleConfigurationType(
 }
 
 /**
- * Builds a scheme with xcodebuild for the chosen simulator, boots it, installs the app with simctl and launches it with
+ * Builds a scheme with xcodebuild for the chosen simulator (a connected device: see run-app.sh), boots it, installs the app with simctl and launches it with
  * --console-pty, so the app's stdout and stderr show in the run console until it exits or the run is stopped. Debug does
  * the same, but launches the app waiting for a debugger and attaches lldb-dap to it (see [dev.phantom.swift.debug.SimulatorDapDescriptor]).
  */
@@ -106,10 +109,17 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
       else -> ""
     }
     val onlyTesting = if (options.test) options.onlyTesting.orEmpty().split(' ').filter { it.isNotBlank() }.map { "-only-testing:$it" } else emptyList()
-    val arguments = listOf(options.scheme.orEmpty(), options.deviceUdid.orEmpty(), kind, container, mode) + debug + onlyTesting
+    val destination = (if (options.physicalDevice) "device:" else "") + options.deviceUdid.orEmpty()
+    val arguments = listOf(options.scheme.orEmpty(), destination, kind, container, mode) + debug + onlyTesting
     return GeneralCommandLine(listOf("/bin/sh", "-c", script, "sh") + arguments)
       .withWorkingDirectory(File(project.basePath.orEmpty()).toPath())
       .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
+      .withEnvironment(
+        mapOf(
+          "PHANTOM_SIGNING_HELP" to SwiftBundle.message("device.error.signing"),
+          "PHANTOM_NO_CONSOLE" to SwiftBundle.message("device.noConsole"),
+        ),
+      )
   }
 
   override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState? =

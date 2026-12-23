@@ -7,7 +7,8 @@ import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.execution.util.ExecUtil
 import dev.phantom.swift.SwiftBundle
 
-data class SimDevice(val udid: String, val name: String, val runtime: String, val state: String) {
+/** A simulator, or with [physical] a connected device from [Devicectl], whose [state] is then its transport (wired, localNetwork). */
+data class SimDevice(val udid: String, val name: String, val runtime: String, val state: String, val physical: Boolean = false) {
   val booted: Boolean get() = state == "Booted"
 }
 

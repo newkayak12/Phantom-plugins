@@ -32,9 +32,12 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
   private val test = JBCheckBox(SwiftBundle.message("simulator.run.test"))
   private val onlyTesting = JBTextField()
   private val device = ComboBox<SimDevice>().apply {
-    renderer = SimpleListCellRenderer.create("") { it.name + " (" + it.runtime + ")" }
+    renderer = SimpleListCellRenderer.create("") {
+      if (it.physical) SwiftBundle.message("device.destination", it.name, it.runtime) else it.name + " (" + it.runtime + ")"
+    }
   }
   private var savedUdid: String? = null
+  private var savedPhysical = false
 
   override fun resetEditorFrom(configuration: SimulatorRunConfiguration) {
     container.text = configuration.options.container.orEmpty()
@@ -43,6 +46,7 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     test.isSelected = configuration.options.test
     onlyTesting.text = configuration.options.onlyTesting.orEmpty()
     savedUdid = configuration.options.deviceUdid
+    savedPhysical = configuration.options.physicalDevice
     loadDevices()
     loadSchemes()
   }
@@ -53,7 +57,9 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     configuration.options.buildOnly = buildOnly.isSelected
     configuration.options.test = test.isSelected
     configuration.options.onlyTesting = onlyTesting.text.trim().ifEmpty { null }
-    configuration.options.deviceUdid = (device.selectedItem as? SimDevice)?.udid ?: savedUdid
+    val selected = device.selectedItem as? SimDevice
+    configuration.options.deviceUdid = selected?.udid ?: savedUdid
+    configuration.options.physicalDevice = selected?.physical ?: savedPhysical
   }
 
   override fun createEditor(): JComponent = panel {
@@ -67,10 +73,10 @@ class SimulatorSettingsEditor(private val project: Project) : SettingsEditor<Sim
     }
   }
 
-  // The user opened this editor: simctl runs off the EDT
+  // The user opened this editor: simctl and devicectl run off the EDT. Simulators first, then connected devices, as Xcode's destination menu
   private fun loadDevices() {
     ApplicationManager.getApplication().executeOnPooledThread {
-      val devices = runCatching { Simctl.devices() }.getOrDefault(emptyList())
+      val devices = runCatching { Simctl.devices() }.getOrDefault(emptyList()) + runCatching { Devicectl.devices() }.getOrDefault(emptyList())
       ApplicationManager.getApplication().invokeLater({
         device.removeAllItems()
         devices.forEach(device::addItem)

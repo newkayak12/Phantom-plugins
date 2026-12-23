@@ -1,0 +1,42 @@
+{
+  "info" : {
+    "arguments" : [ "devicectl", "list", "devices", "--json-output", "/tmp/devices.json" ],
+    "commandType" : "devicectl.list.devices",
+    "outcome" : "success",
+    "version" : "397.21"
+  },
+  "result" : {
+    "devices" : [
+      {
+        "connectionProperties" : { "pairingState" : "paired", "transportType" : "wired", "tunnelState" : "disconnected" },
+        "deviceProperties" : { "ddiServicesAvailable" : false, "name" : "Test iPhone", "osBuildUpdate" : "22C152", "osVersionNumber" : "18.2" },
+        "hardwareProperties" : { "deviceType" : "iPhone", "marketingName" : "iPhone 15", "platform" : "iOS", "udid" : "00008120-000A1B2C3D4E5F60" },
+        "identifier" : "6F1E2D3C-4B5A-4968-8776-655443322110"
+      },
+      {
+        "connectionProperties" : { "pairingState" : "paired", "transportType" : "localNetwork", "tunnelState" : "connected" },
+        "deviceProperties" : { "name" : "Test iPad", "osVersionNumber" : "17.6.1" },
+        "hardwareProperties" : { "deviceType" : "iPad", "marketingName" : "iPad Air", "platform" : "iOS", "udid" : "00008103-0011223344556677" },
+        "identifier" : "1A2B3C4D-5E6F-4071-8293-A4B5C6D7E8F9"
+      },
+      {
+        "connectionProperties" : { "pairingState" : "paired", "tunnelState" : "unavailable" },
+        "deviceProperties" : { "name" : "Drawer iPhone", "osVersionNumber" : "16.7" },
+        "hardwareProperties" : { "platform" : "iOS", "udid" : "00008030-0099887766554433" },
+        "identifier" : "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE"
+      },
+      {
+        "connectionProperties" : { "pairingState" : "unpaired", "transportType" : "wired", "tunnelState" : "disconnected" },
+        "deviceProperties" : { "name" : "New iPhone" },
+        "hardwareProperties" : { "platform" : "iOS", "udid" : "00008140-0001020304050607" },
+        "identifier" : "BBBBBBBB-CCCC-4DDD-8EEE-FFFFFFFFFFFF"
+      },
+      {
+        "connectionProperties" : { "pairingState" : "paired", "transportType" : "localNetwork", "tunnelState" : "disconnected" },
+        "deviceProperties" : { "name" : "Watch", "osVersionNumber" : "11.2" },
+        "hardwareProperties" : { "platform" : "watchOS", "udid" : "00008301-0A0B0C0D0E0F1011" },
+        "identifier" : "CCCCCCCC-DDDD-4EEE-8FFF-000000000000"
+      }
+    ]
+  }
+}
