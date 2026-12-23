@@ -22,9 +22,9 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   `simctl launch --console-pty`로 실행해 앱 출력을 실행 콘솔에 보여 준다.
   편집 화면에서 `xcodebuild -list`로 찾은 스킴을 고르고(직접 입력도 가능), *빌드만 하기*로 설치·실행 없이 빌드만 할 수 있다.
   빌드 출력의 컴파일러 오류·경고·노트는 파일의 해당 줄과 열로 가는 링크가 된다.
+  Debug로 실행하면 같은 방식으로 빌드·설치한 뒤 `simctl launch --wait-for-debugger`로 앱을 띄우고 툴체인의 `lldb-dap`을
+  앱 프로세스에 붙여, `.swift` 파일의 중단점이 시뮬레이터 앱에서 멈춘다. 앱 출력은 디버그 콘솔에 나온다.
 - **툴체인**: `sourcekit-lsp`, `swift`, `lldb-dap`는 **Settings | Languages & Frameworks | Swift**에 지정한 디렉터리, 없으면 macOS의
   `xcrun --find`, 그다음 PATH에서 찾는다.
 
 시작 작업이 없고 네트워크 요청도 하지 않는다. 도구는 Swift 파일을 열거나 실행 구성을 편집하거나 시작할 때만 실행된다.
-
-아직 없음: 시뮬레이터 앱 디버깅.

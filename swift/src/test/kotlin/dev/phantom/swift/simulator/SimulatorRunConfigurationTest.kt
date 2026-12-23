@@ -2,9 +2,13 @@
 package dev.phantom.swift.simulator
 
 import com.intellij.execution.configurations.ConfigurationTypeUtil
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
+import com.intellij.execution.runners.ExecutionEnvironmentBuilder
 import com.intellij.execution.util.ExecUtil
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import dev.phantom.swift.debug.SimulatorDapDescriptor
 import java.io.File
 import java.nio.file.Files
 
@@ -48,6 +52,55 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     assertEquals("xcrun simctl boot UDID-1", steps[2])
     assertTrue(steps[3], steps[3].startsWith("xcrun simctl install UDID-1 ") && steps[3].endsWith("/My App.app"))
     assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[4])
+  }
+
+  private fun fakeXcode(): File {
+    val bin = Files.createTempDirectory("fakexcode").toFile()
+    for (name in listOf("xcodebuild", "xcrun", "lldb-dap")) {
+      File(bin, name).apply { writeText(SimulatorRunConfigurationTest::class.java.getResource("/fakexcode/" + name)!!.readText()); setExecutable(true) }
+    }
+    return bin
+  }
+
+  // Debug is offered only when the app is launched, and the platform's runner keeps Run
+  fun testOnlyALaunchIsDebugged() {
+    assertFalse(configuration(null).canRun(DefaultRunExecutor.EXECUTOR_ID))
+    assertEquals(SystemInfo.isMac, configuration(null).canRun(DefaultDebugExecutor.EXECUTOR_ID))
+    assertFalse(configuration(null).apply { options.buildOnly = true }.canRun(DefaultDebugExecutor.EXECUTOR_ID))
+  }
+
+  // The debug session attaches lldb-dap through the LLDB commands file that the script writes, as LSP4IJ reads these
+  // arguments before the script has the app's process id
+  fun testDebugAttachesThroughTheCommandsFile() {
+    val run = configuration(null)
+    val environment = ExecutionEnvironmentBuilder.create(project, DefaultDebugExecutor.getDebugExecutorInstance(), run).build()
+    val descriptor = run.debugAdapterServer!!.factory.createDebugAdapterDescriptor(run.options, environment) as SimulatorDapDescriptor
+    val parameters = descriptor.dapParameters
+    assertEquals("attach", parameters["request"])
+    assertEquals("swift", parameters["type"])
+    val commands = parameters["attachCommands"] as List<*>
+    assertEquals(1, commands.size)
+    assertTrue(commands[0].toString(), commands[0].toString().startsWith("command source -s 1 \"") && commands[0].toString().endsWith(".lldb\""))
+    assertTrue(descriptor.isServerStartedForAttach)
+  }
+
+  // Debug launches the app waiting for the debugger, writes the attach command with simctl's process id, and execs
+  // lldb-dap on stdout; the build and the app's console go to stderr, which the debug console shows
+  fun testDebugLaunchesWaitingAndExecsLldbDap() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val commands = File(bin, "attach.lldb")
+    val commandLine = configuration("/work/App.xcodeproj").commandLine(listOf(File(bin, "lldb-dap").path, commands.path))
+      .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+      .withEnvironment(mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path))
+    val output = ExecUtil.execAndGetOutput(commandLine, 60_000)
+    assertEquals(output.stderr, 0, output.exitCode)
+    assertEquals("lldb-dap started", output.stdout.trim())
+    assertTrue(output.stderr, output.stderr.contains("app console line"))
+    assertEquals("process attach --pid 4321", commands.readText().trim())
+    val steps = log.readLines()
+    assertEquals("xcrun simctl launch --wait-for-debugger --console-pty --terminate-running-process UDID-1 dev.example.app", steps.last())
   }
 
   // Build only stops after xcodebuild build: nothing is booted, installed or launched

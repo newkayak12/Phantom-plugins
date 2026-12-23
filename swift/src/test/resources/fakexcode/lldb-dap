@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for lldb-dap: its stdout is the DAP channel
+echo 'lldb-dap started'

@@ -10,20 +10,24 @@ import com.redhat.devtools.lsp4ij.dap.descriptors.DebugAdapterDescriptor
 import com.redhat.devtools.lsp4ij.dap.descriptors.DebugAdapterDescriptorFactory
 import com.redhat.devtools.lsp4ij.dap.descriptors.DefaultDebugAdapterDescriptor
 import dev.phantom.swift.run.SwiftPmRunConfigurationOptions
+import dev.phantom.swift.simulator.SimulatorRunConfiguration
 
-/** lldb-dap of the installed toolchain as an LSP4IJ debug adapter, for SwiftPM run configurations. */
+/** lldb-dap of the installed toolchain as an LSP4IJ debug adapter, for SwiftPM and iOS Simulator run configurations. */
 class LldbDapDescriptorFactory : DebugAdapterDescriptorFactory() {
   override fun createDebugAdapterDescriptor(options: RunConfigurationOptions, environment: ExecutionEnvironment): DebugAdapterDescriptor =
-    if (options is SwiftPmRunConfigurationOptions) {
-      LldbDapDescriptor(options, environment, serverDefinition)
-    } else {
-      DefaultDebugAdapterDescriptor(options, environment, serverDefinition)
+    when (val profile = environment.runProfile) {
+      is SimulatorRunConfiguration -> SimulatorDapDescriptor(profile, environment, serverDefinition)
+      else -> if (options is SwiftPmRunConfigurationOptions) {
+        LldbDapDescriptor(options, environment, serverDefinition)
+      } else {
+        DefaultDebugAdapterDescriptor(options, environment, serverDefinition)
+      }
     }
 
   // Breakpoints in Swift files belong to this debug adapter
   override fun isDebuggableFile(file: VirtualFile, project: Project): Boolean = file.extension == "swift"
 
-  // A Swift file is debugged through a SwiftPM run configuration, not LSP4IJ's generic "debug this file" one
+  // A Swift file is debugged through a SwiftPM or iOS Simulator run configuration, not LSP4IJ's generic "debug this file" one
   override fun prepareConfiguration(configuration: RunConfiguration, file: VirtualFile, project: Project): Boolean = false
 
   companion object {
