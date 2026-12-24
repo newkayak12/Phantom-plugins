@@ -47,5 +47,21 @@ object CargoProjects {
     return null
   }
 
+  /** The [[bin]] tables of a Cargo.toml that set a path: that path, relative to the package, to the binary's name. */
+  fun binaryPaths(manifest: String): Map<String, String> {
+    val binaries = mutableListOf<MutableMap<String, String>>()
+    var inBinary = false
+    for (line in manifest.lineSequence().map { it.trim() }) {
+      if (line.startsWith("[")) {
+        inBinary = line.startsWith("[[bin]]")
+        if (inBinary) binaries += mutableMapOf<String, String>()
+      } else if (inBinary) {
+        BINARY_ENTRY.matchEntire(line)?.let { binaries.last()[it.groupValues[1]] = it.groupValues[2] }
+      }
+    }
+    return binaries.filter { "path" in it && "name" in it }.associate { it.getValue("path").removePrefix("./") to it.getValue("name") }
+  }
+
+  private val BINARY_ENTRY = Regex("""(name|path)\s*=\s*["']([^"']+)["'].*""")
   private val NAME = Regex("""name\s*=\s*["']([^"']+)["'].*""")
 }

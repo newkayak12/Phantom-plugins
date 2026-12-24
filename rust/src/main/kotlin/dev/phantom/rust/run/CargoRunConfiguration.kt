@@ -64,6 +64,9 @@ class CargoRunConfiguration(project: Project, factory: ConfigurationFactory, nam
       .withParameters(parameters)
       .withWorkingDirectory(File(directory()).toPath())
       .withParentEnvironmentType(GeneralCommandLine.ParentEnvironmentType.CONSOLE)
+      // cargo prints "Running <test binary>" to stderr and the tests print to stdout; read apart, the lines lose their
+      // order and tests land under the wrong binary in the test tree
+      .withRedirectErrorStream(options.command == CargoCommand.TEST)
   }
 
   override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState = object : CommandLineState(environment) {

@@ -14,12 +14,23 @@ class CargoTestOutputParser {
   private val failed = mutableListOf<Pair<String, String>>()
   private val output = mutableMapOf<String, StringBuilder>()
   private var collecting: StringBuilder? = null
+  private var running: String? = null
 
   fun parse(rawLine: String): List<String> {
     val line = ANSI.replace(rawLine, "").trimEnd()
     val trimmed = line.trim()
     SUITE.matchEntire(trimmed)?.let { return startSuite(it.groupValues[1].ifEmpty { it.groupValues[2] }) }
     TEST.matchEntire(line)?.let { return test(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
+    RESULT.matchEntire(line)?.let { result ->
+      running?.let {
+        running = null
+        return test(it, result.groupValues[1], result.groupValues[2])
+      }
+    }
+    TEST_START.matchEntire(line)?.let {
+      running = it.groupValues[1]
+      return emptyList()
+    }
     OUTPUT_START.matchEntire(line)?.let {
       collecting = output.getOrPut(it.groupValues[1]) { StringBuilder() }
       return emptyList()
@@ -69,6 +80,7 @@ class CargoTestOutputParser {
     failed.clear()
     output.clear()
     collecting = null
+    running = null
     suite = null
     return messages + ServiceMessageBuilder.testSuiteFinished(id).node(id).toString()
   }
@@ -89,7 +101,13 @@ class CargoTestOutputParser {
 
     // "Running unittests src/lib.rs (target/debug/deps/x-1a2b)", "Running tests/it.rs (...)", "Doc-tests x"
     private val SUITE = Regex("""Running (?:unittests )?(.+?)(?: \(.*\))?|Doc-tests (.+)""")
-    private val TEST = Regex("""test (.+?) \.\.\. (ok|FAILED|ignored)(?:, (.*))?""")
+
+    // "test tests::a - should panic ... ok": the mode is not part of the name, and the output block's header lacks it
+    private val TEST = Regex("""test (.+?)(?: - (?:should panic|compile fail|compile))? \.\.\. (ok|FAILED|ignored)(?:, (.*))?""")
+
+    // With --nocapture --test-threads=1 a test's output comes between its name and its result
+    private val TEST_START = Regex("""test (.+?)(?: - should panic)? \.\.\. .*""")
+    private val RESULT = Regex("""(ok|FAILED|ignored)(?:, (.*))?""")
     private val OUTPUT_START = Regex("""---- (.+?) std(?:out|err) ----""")
   }
 }

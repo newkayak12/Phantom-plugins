@@ -7,6 +7,7 @@ import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.execution.configurations.ConfigurationTypeUtil
 import com.intellij.openapi.util.Ref
 import com.intellij.psi.PsiElement
+import com.intellij.util.execution.ParametersListUtil
 
 private fun cargoFactory(): ConfigurationFactory = ConfigurationTypeUtil.findConfigurationType(CargoConfigurationType::class.java)
 
@@ -37,13 +38,18 @@ class CargoTestConfigurationProducer : LazyRunConfigurationProducer<CargoRunConf
     val test = context.psiLocation?.let(RustRunTargets::testAt) ?: return false
     configuration.options.command = CargoCommand.TEST
     configuration.options.directory = test.directory.path
-    configuration.options.testFilter = test.path
+    configuration.options.testFilter = test.filter
+    if (test.exact) configuration.options.arguments = withExact(configuration.options.arguments.orEmpty())
     configuration.name = test.path
     return true
   }
 
   override fun isConfigurationFromContext(configuration: CargoRunConfiguration, context: ConfigurationContext): Boolean {
     val test = context.psiLocation?.let(RustRunTargets::testAt) ?: return false
-    return configuration.options.command == CargoCommand.TEST && configuration.directory() == test.directory.path && configuration.options.testFilter == test.path
+    return configuration.options.command == CargoCommand.TEST && configuration.directory() == test.directory.path && configuration.options.testFilter == test.filter
   }
+
+  // --exact is an option of the test binary, so it goes after `--`; the template may already have arguments
+  private fun withExact(arguments: String): String =
+    if ("--" in ParametersListUtil.parse(arguments)) "$arguments --exact" else "$arguments -- --exact".trim()
 }
