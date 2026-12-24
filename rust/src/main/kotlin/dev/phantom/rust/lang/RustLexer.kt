@@ -94,6 +94,8 @@ class RustLexer : LexerBase() {
       c == 'b' && at(p + 1) == '\'' && charEnd(p + 1) > 0 -> token(T.CHAR, charEnd(p + 1))
       c == '\'' -> lexQuote(p)
       c == '#' && (at(p + 1) == '[' || at(p + 1) == '!' && at(p + 2) == '[') -> token(T.ATTRIBUTE, attributeEnd(p))
+      // Interpolation in quote!: #name, #(#fields),*
+      c == '#' -> token(T.OPERATOR, p + 1)
       c == 'r' && at(p + 1) == '#' && isIdentifierStart(at(p + 2)) -> token(T.IDENTIFIER, identifierEnd(p + 2))
       isIdentifierStart(c) -> {
         val e = identifierEnd(p)
@@ -180,22 +182,36 @@ class RustLexer : LexerBase() {
     token(if (doc) T.DOC_COMMENT else T.BLOCK_COMMENT, e)
   }
 
-  // #[...] and #![...] up to the matching bracket; brackets inside string literals do not count
+  // #[...] and #![...] up to the matching bracket; brackets inside literals and line comments do not count
   private fun attributeEnd(p: Int): Int {
     var depth = 0
     var e = p
     while (e < end) {
-      when (buffer[e]) {
-        '[' -> depth++
-        ']' -> if (--depth == 0) return e + 1
-        '"' -> {
-          e++
-          while (e < end && buffer[e] != '"') e += if (buffer[e] == '\\') 2 else 1
+      val skipped = literalOrCommentEnd(e)
+      when {
+        skipped > e -> {
+          e = skipped
+          continue
         }
+        buffer[e] == '[' -> depth++
+        buffer[e] == ']' -> if (--depth == 0) return e + 1
       }
       e++
     }
     return end
+  }
+
+  /** The end of the string, char or line comment that starts at [p], or [p] when none does. */
+  private fun literalOrCommentEnd(p: Int): Int = when (buffer[p]) {
+    '"' -> {
+      var e = p + 1
+      while (e < end && buffer[e] != '"') e += if (buffer[e] == '\\') 2 else 1
+      minOf(e + 1, end)
+    }
+    'r' -> if (!isIdentifierPart(at(p - 1)) && isRawStart(p + 1)) rawStringEnd(p + 1) else p
+    '\'' -> maxOf(charEnd(p), p)
+    '/' -> if (at(p + 1) == '/') run(p) { it != '\n' } else p
+    else -> p
   }
 
   private fun operatorEnd(p: Int): Int {

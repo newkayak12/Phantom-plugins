@@ -15,8 +15,9 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   테스트 필터(test), 추가 인수와 함께 실행한다. 편집 화면을 열면 `cargo metadata --format-version 1 --no-deps`에서 워크스페이스의
   패키지와 바이너리 목록을 읽는다. `cargo test` 결과는 테스트 바이너리마다 한 노드로 테스트 트리에 나오며, 실패한 테스트에는
   캡처된 출력과 panic 메시지가 붙는다.
-- **실행 아이콘**: `src/main.rs`, `src/bin/<이름>.rs`, `src/bin/<이름>/main.rs`의 `fn main`은 `cargo run --bin <이름>`을,
+- **실행 아이콘**: `src/main.rs`, `src/bin/<이름>.rs`, `src/bin/<이름>/main.rs`, `[[bin]]`의 `path` 파일의 `fn main`은 `cargo run --bin <이름>`을,
   `#[test]` 함수(`#[tokio::test]` 등 포함)와 테스트 모듈은 `cargo test <경로>`(예: `net::client::tests::connects`)를 실행한다.
+  테스트 하나는 `--exact`로 실행한다.
 - **도구**: rust-analyzer와 cargo는 **Settings | Languages & Frameworks | Rust**에 지정한 디렉터리, 없으면 `~/.cargo/bin`,
   그다음 PATH에서 찾는다. 플러그인은 아무것도 설치하거나 내려받지 않으며, rust-analyzer가 없으면
   `rustup component add rust-analyzer`를 안내한다.

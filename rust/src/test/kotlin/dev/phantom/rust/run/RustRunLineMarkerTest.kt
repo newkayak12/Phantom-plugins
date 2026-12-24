@@ -39,6 +39,17 @@ class RustRunLineMarkerTest : BasePlatformTestCase() {
     assertEquals("server", configurationAt("main").options.bin)
   }
 
+  fun testBinariesNamedInTheManifest() {
+    myFixture.addFileToProject(
+      "named/Cargo.toml",
+      "[package]\nname = \"named\"\n[[bin]]\nname = \"custom\"\npath = \"src/main.rs\"\n[[bin]]\nname = \"cli\"\npath = \"src/cli/entry.rs\"\n",
+    )
+    open("named/src/main.rs", "fn main() {}\n")
+    assertEquals("custom", configurationAt("main").options.bin)
+    open("named/src/cli/entry.rs", "fn main() {}\n")
+    assertEquals("cli", configurationAt("main").options.bin)
+  }
+
   fun testTestsAndTestModulesFilterByPath() {
     open(
       "app/src/net/client.rs",
@@ -71,12 +82,36 @@ class RustRunLineMarkerTest : BasePlatformTestCase() {
     assertEquals(CargoCommand.TEST, configuration.options.command)
     assertEquals("net::client::tests::connects", configuration.options.testFilter)
     assertEquals("net::client::tests::inner::panics", configurationAt("panics").options.testFilter)
-    assertEquals("net::client::tests", configurationAt("tests {").options.testFilter)
+    // One test runs with --exact, so connects does not also run connects_async; a module runs everything below it
+    assertEquals("-- --exact", configuration.options.arguments)
+    assertEquals("net::client::tests::", configurationAt("tests {").options.testFilter)
+    assertNull(configurationAt("tests {").options.arguments)
+  }
+
+  // Each case is a test below the function's path (adds::case_1), which --exact would not find
+  fun testParameterizedTestsRunAllCases() {
+    open("app/tests/cases.rs", "#[rstest]\n#[case(1)]\n#[tokio::test]\nasync fn adds(#[case] n: u32) {}\n")
+    val options = configurationAt("adds").options
+    assertEquals("adds", options.testFilter)
+    assertNull(options.arguments)
   }
 
   fun testIntegrationTestHasNoModulePrefix() {
     open("app/tests/api.rs", "#[test]\nfn works() {}\n")
     assertEquals("works", configurationAt("works").options.testFilter)
+  }
+
+  // The paths cargo test prints for these files; with --exact a wrong one would run nothing
+  fun testModulesOfMultiFileTargets() {
+    fun filter(path: String): String? {
+      open(path, "#[test]\nfn works() {}\n")
+      return configurationAt("works").options.testFilter
+    }
+    myFixture.addFileToProject("app/src/bin/tool/main.rs", "mod sub;\nfn main() {}\n")
+    assertEquals("works", filter("app/tests/api/main.rs"))
+    assertEquals("foo::works", filter("app/tests/api/foo.rs"))
+    assertEquals("common::works", filter("app/tests/common/mod.rs"))
+    assertEquals("sub::works", filter("app/src/bin/tool/sub.rs"))
   }
 
   // Outside a Cargo package, and fn main in a library file, have nothing to run

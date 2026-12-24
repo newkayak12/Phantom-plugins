@@ -39,6 +39,33 @@ class CargoTestOutputParserTest : TestCase() {
     assertEquals(expected.joinToString("\n"), messages.joinToString("\n") { it.removePrefix("##teamcity[").removeSuffix("]") })
   }
 
+  // libtest adds the mode to the result line only, so the output block has to be found without it
+  fun testFailedShouldPanicTestKeepsItsOutput() {
+    val messages = parse(
+      """
+      test tests::must_panic - should panic ... FAILED
+
+      failures:
+
+      ---- tests::must_panic stdout ----
+      note: test did not panic as expected at src/lib.rs:5:30
+
+      failures:
+          tests::must_panic
+
+      test result: FAILED. 0 passed; 1 failed
+      """.trimIndent(),
+    )
+    val failure = messages.single { it.contains("testFailed") }
+    assertTrue(failure, failure.contains("name='tests::must_panic'"))
+    assertTrue(failure, failure.contains("test did not panic as expected"))
+  }
+
+  fun testOutputBetweenNameAndResult() {
+    val messages = parse("test noisy ... noise\nmore\nok\ntest quiet ... ok\ntest result: ok. 2 passed")
+    assertEquals(listOf("noisy", "quiet"), messages.filter { it.contains("testFinished") }.map { it.substringAfter("name='").substringBefore("'") })
+  }
+
   // Test lines without a "Running" line before them, as when the output is cut, still get a suite
   fun testTestsWithoutSuiteLine() {
     val messages = parse("test a ... ok\ntest result: ok. 1 passed")

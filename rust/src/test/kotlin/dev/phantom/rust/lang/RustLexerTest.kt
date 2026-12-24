@@ -168,6 +168,37 @@ class RustLexerTest : LexerTestCase() {
     """,
   )
 
+  fun testQuoteInterpolationIsNoBadCharacter() = check(
+    "#name #(#f),* &#ty",
+    """
+    OPERATOR '#'
+    IDENTIFIER 'name'
+    OPERATOR '#'
+    LPAREN '('
+    OPERATOR '#'
+    IDENTIFIER 'f'
+    RPAREN ')'
+    COMMA ','
+    OPERATOR '*'
+    OPERATOR '&'
+    OPERATOR '#'
+    IDENTIFIER 'ty'
+    """,
+  )
+
+  // A quote in a char, a raw string or a comment opens no string that would run past the attribute
+  fun testAttributesWithQuotesAndBracketsInLiterals() = check(
+    "#[a('\"')]\n#[b = r#\"say \"hi ]\"#]\n#[c(\n  // 5\" ]\n  d)]\nfn",
+    """
+    ATTRIBUTE '#[a('"')]'
+    ATTRIBUTE '#[b = r#"say "hi ]"#]'
+    ATTRIBUTE '#[c(
+      // 5" ]
+      d)]'
+    KEYWORD 'fn'
+    """,
+  )
+
   fun testAttributesAreOneToken() = check(
     "#![allow(dead_code)]\n#[cfg(test)]\n#[doc = \"a ] b\"]\nmod tests {}",
     """

@@ -70,4 +70,21 @@ class CargoRunConfigurationTest : BasePlatformTestCase() {
     assertEquals(output.stderr, 0, output.exitCode)
     assertTrue(output.stdout, output.stdout.contains("hello from cargo"))
   }
+
+  // cargo names each test binary on stderr and the tests report on stdout; the test tree needs them in one ordered stream
+  fun testRealTestRunKeepsBinariesAndTestsInOrder() {
+    val cargo = RustToolchain.find("cargo", null, File(System.getProperty("user.home"), ".cargo/bin")) { null } ?: return
+    val dir = Files.createTempDirectory("cargo").toFile()
+    File(dir, "Cargo.toml").writeText("[package]\nname = \"hello\"\nversion = \"0.1.0\"\nedition = \"2021\"\n")
+    File(dir, "src").mkdirs()
+    File(dir, "src/lib.rs").writeText("#[test]\nfn inner() {}\n")
+    File(dir, "tests").mkdirs()
+    File(dir, "tests/api.rs").writeText("#[test]\nfn outer() {}\n")
+    val output = ExecUtil.execAndGetOutput(configuration(CargoCommand.TEST) { directory = dir.path }.commandLine(cargo), 300_000)
+    assertEquals(output.stdout, 0, output.exitCode)
+    val parser = CargoTestOutputParser()
+    val messages = output.stdout.lines().flatMap(parser::parse).filter { it.contains("testStarted") || it.contains("testSuiteStarted") }
+    val names = messages.map { it.substringAfter("name='").substringBefore("'") }
+    assertEquals(listOf("src/lib.rs", "inner", "tests/api.rs", "outer", "hello"), names)
+  }
 }
