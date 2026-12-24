@@ -1840,11 +1840,11 @@
         "build.gradle.kts",
         "settings.gradle.kts"
       ],
-      "version": "262.261222.0-IJ",
+      "version": "262.261223.0-IJ",
       "vendor": "Phantom",
-      "since": "262.261222",
+      "since": "262.261223",
       "until": "262.*",
-      "download": "kotlin-262.261222/Kotlin-262.261222.zip"
+      "download": "kotlin-262.261223/Kotlin-262.261223.zip"
     },
     {
       "id": "org.jetbrains.idea.maven",
@@ -1857,11 +1857,11 @@
       "detectFiles": [
         "pom.xml"
       ],
-      "version": "262.261222.0",
+      "version": "262.261223.0",
       "vendor": "Phantom",
-      "since": "262.261222",
+      "since": "262.261223",
       "until": "262.*",
-      "download": "maven-262.261222/Maven-262.261222.zip"
+      "download": "maven-262.261223/Maven-262.261223.zip"
     }
   ]
 }
