@@ -131,7 +131,7 @@ dependencies {
     bundledPlugin("org.toml.lang")
     bundledPlugin("org.jetbrains.idea.reposearch")
     // The upstream tests import Java projects (intellij.gradle.tests depends on the Java plugin); the plugin itself doesn't
-    testBundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java", test = true)
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
     testFramework(TestFrameworkType.JUnit5, providers.gradleProperty("platformTestBuild"))
   }

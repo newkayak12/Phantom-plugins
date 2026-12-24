@@ -10,7 +10,7 @@ dependencies {
   intellijPlatform {
     // common builds on the Maven plugin's model module
     // phantom-compat.yml: Phantom publishes Maven as a plugin of its own; -PmavenPlugin=<Maven plugin zip or dir> takes it from there
-    providers.gradleProperty("mavenPlugin").orNull?.let { localPlugin(it) } ?: bundledPlugin("org.jetbrains.idea.maven")
+    providers.gradleProperty("mavenPlugin").orNull?.let { localPlugin(it) } ?: phantomPlugin(project, "org.jetbrains.idea.maven")
     bundledModule("intellij.platform.externalSystem")
     testFramework(TestFrameworkType.JUnit5, providers.gradleProperty("platformTestBuild"))
   }

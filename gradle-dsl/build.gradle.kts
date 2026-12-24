@@ -39,7 +39,7 @@ val fromRepository = providers.gradleProperty("platformFromRepository").isPresen
 
 // The Kotlin script parser (intellij.android.gradle.dsl.kotlin) compiles against the Kotlin plugin's own jars, taken
 // from the IntelliJ Community build Phantom is forked from: Phantom no longer bundles Kotlin, so the installed Phantom
-// has none, and bundledPlugin("org.jetbrains.kotlin") doesn't resolve against IntelliJ Community 262.10968.63 either
+// has none, and phantomPlugin(project, "org.jetbrains.kotlin") doesn't resolve against IntelliJ Community 262.10968.63 either
 // (the Gradle plugin's IDE layout index leaves the Kotlin plugin out). Compile only: at runtime the module uses whatever
 // Kotlin plugin is installed, and switches off without one. Against IntelliJ Community the tests get that Kotlin plugin
 // (lib and kotlinc) as a test plugin, so the Kotlin script variants run; against the installed Phantom (no Kotlin)
@@ -67,10 +67,10 @@ dependencies {
   compileOnly(kotlinCompileJars)
   testCompileOnly(kotlinCompileJars)
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
-    bundledPlugin("com.intellij.gradle")
+    phantomPlugin(project, "com.intellij.java")
+    phantomPlugin(project, "com.intellij.gradle")
     // What the optional parser modules build on (each switches off without its dependency)
-    bundledPlugin("org.intellij.groovy")
+    phantomPlugin(project, "org.intellij.groovy")
     bundledModule("intellij.toml.core")
     // The installed Phantom's TOML is Phantom TOML, which its module alone brings in (bundledPlugin("org.toml.lang")
     // resolves the alias to an artifact the Gradle plugin doesn't create); IntelliJ Community's needs the plugin
