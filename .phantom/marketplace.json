@@ -1795,7 +1795,7 @@
     {
       "id": "dev.phantom.rust",
       "name": "Support for Rust",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "rust",
       "description": "Rust with the toolchain on your machine: .rs files highlighted by the plugin and edited with rust-analyzer (completion, navigation, hover, diagnostics, rename, inlay hints, rustfmt formatting); Cargo run configurations for cargo build, run and test, with cargo test results in the test tree; run icons on fn main and tests; Cargo projects open from Cargo.toml and appear in Import Project. Installs nothing.",
       "descriptionKo": "내 컴퓨터의 Rust 툴체인을 사용합니다: .rs 파일을 자체 렉서로 색칠하고 rust-analyzer로 자동완성, 이동, 호버, 진단, 이름 바꾸기, 인레이 힌트, rustfmt 포맷을 제공합니다. Cargo 실행 구성으로 cargo build, run, test를 실행하고 cargo test 결과를 테스트 트리에 보여 주며, fn main과 테스트 옆에 실행 아이콘을 둡니다. Cargo.toml로 프로젝트를 열고 Import Project에서도 고를 수 있습니다. 아무것도 설치하지 않습니다.",
@@ -1807,7 +1807,7 @@
         "com.intellij.modules.lang",
         "dev.phantom.lsp4ij"
       ],
-      "download": "rust-0.1.0/rust-0.1.0.zip"
+      "download": "rust-0.1.1/rust-0.1.1.zip"
     },
     {
       "id": "dev.phantom.android",
