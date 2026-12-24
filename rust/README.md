@@ -21,7 +21,7 @@ Requires the Phantom Language Server Client plugin (`lsp4ij`).
   the first test binary with a matching test in lldb-dap, with breakpoints, stepping and readable `String`, `Vec` and other
   std values from the toolchain's own LLDB formatters. macOS has lldb-dap in Xcode or its Command Line Tools; on Linux it
   comes with LLVM and has to be on the PATH. Not on Windows.
-- **Run icons**: `fn main` in `src/main.rs`, `src/bin/<name>.rs` `src/bin/<name>/main.rs` and the
+- **Run icons**: `fn main` in `src/main.rs`, `src/bin/<name>.rs`, `src/bin/<name>/main.rs` and the
   `path` of a `[[bin]]` table runs `cargo run --bin <name>`; `#[test]` functions (also `#[tokio::test]` and similar) and test modules run
   `cargo test <path>`, such as `net::client::tests::connects`, a single
   test with `--exact`.
