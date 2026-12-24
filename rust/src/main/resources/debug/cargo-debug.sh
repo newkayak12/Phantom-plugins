@@ -1,3 +1,4 @@
+#!/bin/sh
 # Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 # Builds with cargo, writes the LLDB commands that launch what was built, and becomes lldb-dap. Run by CargoDapDescriptor:
 #   cargo-debug.sh <commands file> <run|test> <test filter> <--exact or empty> <LLDB command setting the arguments>
