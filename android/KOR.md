@@ -17,6 +17,26 @@
 
 SDK 패키지 설치와 업데이트는 Android Studio나 `sdkmanager`로 합니다. 플러그인은 아무것도 내려받지 않습니다.
 
+## 프로젝트 열기
+
+**File | New | Project from Existing Sources**의 **Import project from external model**에 **Android (Gradle)**이
+나옵니다(Java 플러그인이 있을 때). Android 프로젝트 폴더나 그 `settings.gradle(.kts)`, `build.gradle(.kts)`(모듈의 빌드
+파일이면 빌드 전체)를 Gradle 프로젝트로 열어 Gradle 가져오기가 돌아갑니다.
+
+## 설정 배너
+
+Android 모듈의 파일을 열면 아직 빠진 첫 단계를 배너로 알려 주고, 누르면 그 단계를 합니다.
+
+1. SDK를 찾지 못함: **Android SDK 설정...**이 **Settings | Tools | Android**를 엽니다.
+2. SDK는 찾았지만 Gradle이 찾지 못함(`local.properties`에 `sdk.dir`이 없고 `ANDROID_HOME`, `ANDROID_SDK_ROOT`도
+   없음): **local.properties에 sdk.dir 쓰기**가 찾은 폴더를 씁니다.
+3. 모듈에 **Android SDK and generated classes** 라이브러리가 없음(플러그인 설치 전에 가져온 프로젝트):
+   **Android SDK 클래스패스 동기화**
+4. 아직 `R.jar`가 없음: **R과 BuildConfig 생성**이 모듈의 `assembleDebug`를 백그라운드에서(취소 가능) 돌리고 끝나면
+   클래스패스를 동기화합니다. 빌드가 선언한 것은 여느 Gradle 빌드처럼 내려받을 수 있습니다.
+
+배너는 편집기가 열릴 때 파일만 읽고, 링크를 누르기 전에는 아무것도 실행하지 않습니다.
+
 ## 코드 분석
 
 Phantom의 Gradle 가져오기는 Android Gradle 플러그인을 알지 못하므로, Gradle 가져오기가 끝날 때마다(그리고
@@ -33,7 +53,7 @@ Phantom의 Gradle 가져오기는 Android Gradle 플러그인을 알지 못하�
   init 스크립트와 함께 실행해 Android Gradle 플러그인의 아티팩트 변환으로 `debugCompileClasspath`를 해석합니다. 빌드가
   선언한 의존성은 여느 Gradle 빌드처럼 내려받을 수 있습니다.
 
-`R`과 `BuildConfig`는 앱을 한 번 빌드(`assembleDebug`)하고 클래스패스를 동기화하면 해석됩니다. 프로젝트 하위 폴더의
+`R`과 `BuildConfig`는 앱을 한 번 빌드(`assembleDebug`나 설정 배너의 **R과 BuildConfig 생성**)하고 클래스패스를 동기화하면 해석됩니다. 프로젝트 하위 폴더의
 Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니다. 모듈마다 무엇을 넣었는지는 `idea.log`에
 `dev.phantom.android` 범주의 INFO로 남습니다.
 

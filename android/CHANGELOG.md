@@ -2,6 +2,11 @@
 
 ## 미배포
 
+## 0.1.6 (2026-12-24)
+
+- Android 모듈의 파일에 아직 빠진 설정 단계를 배너로 보여 주고 누르면 처리한다: SDK가 없으면 설정을 열고, Gradle이 SDK를 못 찾으면 찾은 SDK를 `local.properties`의 `sdk.dir`에 쓰고, 클래스패스가 없으면 동기화하고, `R.jar`가 없으면 `assembleDebug`를 백그라운드에서 돌린 뒤 동기화한다. (#431)
+- Project from Existing Sources의 Import project from external model에 "Android (Gradle)"가 나와, Android 프로젝트 폴더나 Gradle 설정·빌드 파일을 Gradle 프로젝트로 연다(Java 플러그인이 있을 때). (#431)
+
 ## 0.1.5 (2026-12-23)
 
 - Android 모듈을 빌드 파일의 플러그인 id뿐 아니라 `src/main/AndroidManifest.xml`로도 알아봐, 컨벤션 플러그인(build-logic)으로 Android Gradle 플러그인을 적용한 모듈도 소스 폴더와 클래스패스를 받는다. 소스 세트가 없는 모듈에는 모듈 폴더를 콘텐츠 루트로 넣고(`build` 제외), 어떤 모듈에 무엇을 넣었는지 idea.log(`dev.phantom.android`)에 남긴다. (#421)

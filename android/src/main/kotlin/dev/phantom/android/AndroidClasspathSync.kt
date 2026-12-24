@@ -18,6 +18,7 @@ import com.intellij.openapi.roots.ModuleRootModificationUtil
 import com.intellij.openapi.roots.OrderRootType
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.ui.EditorNotifications
 import com.intellij.util.concurrency.AppExecutorUtil
 import org.jetbrains.jps.model.java.JavaSourceRootType
 import java.nio.file.Path
@@ -44,6 +45,8 @@ object AndroidClasspathSync {
       .finishOnUiThread(ModalityState.nonModal()) { plans ->
         WriteAction.run<RuntimeException> { plans.forEach(::apply) }
         AndroidDependencies.schedule(project, plans.map { it.gradleRoot }.distinct())
+        // The setup banner reads the module libraries just written.
+        EditorNotifications.getInstance(project).updateAllNotifications()
       }
       .expireWith(project)
       .submit(AppExecutorUtil.getAppExecutorService())
@@ -133,7 +136,7 @@ object AndroidClasspathSync {
     entry.excludeFolderUrls.any { VfsUtilCore.isEqualOrAncestor(it, url) }
 
   /** The folder of the Gradle build holding [moduleDir], where local.properties and the settings file are. */
-  private fun gradleRoot(moduleDir: Path): Path =
+  fun gradleRoot(moduleDir: Path): Path =
     generateSequence(moduleDir) { it.parent }.firstOrNull { dir ->
       listOf("settings.gradle.kts", "settings.gradle").any { dir.resolve(it).isRegularFile() }
     } ?: moduleDir
