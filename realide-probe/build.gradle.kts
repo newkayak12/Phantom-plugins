@@ -4,3 +4,10 @@ plugins {
 }
 
 version = "0.0.1"
+
+// The lsi scenario looks up classes (PsiShortNamesCache), which the Java plugin provides
+dependencies {
+  intellijPlatform {
+    bundledPlugin("com.intellij.java")
+  }
+}
