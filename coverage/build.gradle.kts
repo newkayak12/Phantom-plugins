@@ -31,9 +31,9 @@ val rtJar by tasks.registering(Jar::class) {
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
-    bundledPlugin("JUnit")
-    bundledPlugin("TestNG-J")
+    phantomPlugin(project, "com.intellij.java")
+    phantomPlugin(project, "JUnit")
+    phantomPlugin(project, "TestNG-J")
     bundledModule("intellij.platform.coverage")
     bundledModule("intellij.platform.coverage.agent")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))

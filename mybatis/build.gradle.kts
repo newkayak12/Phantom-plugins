@@ -8,7 +8,7 @@ version = "0.3.9"
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
     // Phantom Database Console: its SQL is injected by language id; the optional phantom.mybatis.db module uses its API
     localPlugin(project(":db"))

@@ -14,7 +14,7 @@ dependencies {
     bundledPlugin("com.intellij.modules.json")
     bundledModule("intellij.json.backend")
     // Optional: Project from Existing Sources (ProjectImportProvider, in the Java plugin's intellij.java.ui module)
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     // tests only: YAML files and the inspection that checks them against their JSON schema
     bundledPlugin("org.jetbrains.plugins.yaml")
     bundledModule("intellij.yaml.backend")

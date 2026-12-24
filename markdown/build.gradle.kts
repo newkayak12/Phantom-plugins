@@ -15,7 +15,7 @@ sourceSets {
 dependencies {
   intellijPlatform {
     // What the optional modules build on (each switches off without its dependency)
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("com.intellij.modules.json")
     bundledPlugin("com.intellij.platform.images")
     bundledPlugin("org.toml.lang")

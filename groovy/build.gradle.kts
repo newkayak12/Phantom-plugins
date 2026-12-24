@@ -47,6 +47,12 @@ fun platformJars(vararg dirs: String) = files(provider {
   dirs.flatMap { dir -> platformPath.get().resolve(dir).toFile().walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }.toList() }
 })
 fun platformFile(path: String) = files(provider { platformPath.get().resolve(path).toFile() })
+// Java and JUnit are installed plugins in Phantom from 262.261126 on, see phantomPlugin
+fun pluginFile(id: String, bundledName: String, path: String) =
+  files(provider { phantomPluginDirectory(project, id, platformPath.get(), bundledName).resolve(path) })
+fun pluginJars(id: String, bundledName: String) = files(provider {
+  phantomPluginDirectory(project, id, platformPath.get(), bundledName).resolve("lib").walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }.toList()
+})
 
 fun rtJar(name: String, sourceSet: String) = tasks.register<Jar>("${sourceSet}Jar") {
   archiveFileName = name
@@ -93,10 +99,15 @@ tasks.jar {
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("com.intellij.properties")
     bundledPlugin("com.intellij.copyright")
-    bundledPlugin("JUnit")
+    phantomPlugin(project, "JUnit")
+    // An installed JUnit plugin does not bring the platform module its run configurations extend, as the bundled one does
+    if (!phantomBundles(project, "JUnit")) {
+      bundledModule("intellij.platform.smRunner")
+      bundledModule("intellij.platform.testRunner")
+    }
     bundledPlugin("Git4Idea")
     bundledPlugin("intellij.structuralSearch.plugin")
     bundledModule("intellij.platform.langInjection")
@@ -117,7 +128,7 @@ dependencies {
   }
   // localPlugin doesn't put the Groovy Scripting libraries on the compile classpath: the same Groovy, compile only
   compileOnly("org.codehaus.groovy:groovy:3.0.25") { isTransitive = false }
-  compileOnly(platformFile("plugins/java/lib/ecj/eclipse.jar"))
+  compileOnly(pluginFile("com.intellij.java", "java", "lib/ecj/eclipse.jar"))
   implementation(files(jpsJar, rtJar, constantsRtJar, rtClassLoaderJar, spockRtJar))
 
   "constantsRtCompileOnly"(platformFile("lib/annotations.jar"))
@@ -126,7 +137,7 @@ dependencies {
   "rtCompileOnly"("org.codehaus.groovy:groovy:3.0.25") { isTransitive = false }
   "rtClassLoaderCompileOnly"(platformFile("lib/annotations.jar"))
   "rtClassLoaderCompileOnly"(platformFile("lib/util_rt.jar"))
-  "spockRtCompileOnly"(platformFile("plugins/junit/lib/junit-rt.jar"))
+  "spockRtCompileOnly"(pluginFile("JUnit", "junit", "lib/junit-rt.jar"))
   "spockRtCompileOnly"("org.spockframework:spock-core:2.1-groovy-3.0") { isTransitive = false }
   "spockRtCompileOnly"("org.junit.platform:junit-platform-engine:1.8.1") { isTransitive = false }
   "spockRtCompileOnly"("junit:junit:4.13.2")
@@ -134,7 +145,7 @@ dependencies {
   // The JPS builder compiles against the platform's and the Java plugin's JPS classes (and ECJ, for Greclipse), which the
   // build process has
   "jpsCompileOnly"(files(constantsRtJar))
-  "jpsCompileOnly"(platformJars("lib", "plugins/java/lib"))
+  "jpsCompileOnly"(platformJars("lib") + pluginJars("com.intellij.java", "java"))
 
   // groovy-uast-tests build on the UAST test framework, published on its own
   testImplementation("com.jetbrains.intellij.platform:uast-test-framework:262.10968.63") { isTransitive = false }
