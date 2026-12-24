@@ -28,6 +28,16 @@ class RustToolchainTest : TestCase() {
     assertNull(RustToolchain.find("cargo", null, cargoBin) { null })
   }
 
+  // rustup's proxy for a component that is not installed is executable, prints an error and exits with 1
+  fun testAProxyWithoutItsComponentDoesNotRun() {
+    val cargoBin = Files.createTempDirectory("cargo-bin").toFile()
+    val proxy = tool(cargoBin, "rust-analyzer").apply { writeText("#!/bin/sh\necho \"error: Unknown binary\" >&2\nexit 1\n") }
+    val installed = tool(Files.createTempDirectory("path").toFile(), "rust-analyzer")
+    assertEquals(listOf(proxy, installed), RustToolchain.candidates("rust-analyzer", null, cargoBin) { listOf(proxy, installed) })
+    assertFalse(RustToolchain.runs(proxy, null))
+    assertTrue(RustToolchain.runs(installed, null))
+  }
+
   fun testCommandLinePutsTheToolDirectoryFirstOnPath() {
     val cargoBin = Files.createTempDirectory("cargo-bin").toFile()
     val path = RustToolchain.commandLine(tool(cargoBin, "cargo")).environment["PATH"].orEmpty()
@@ -46,6 +56,25 @@ class RustToolchainTest : TestCase() {
 
     manifest("Cargo.toml")
     assertEquals(emptyList<String>(), CargoProjects.linkedManifests(root))
+  }
+
+  fun testBinaryPaths() {
+    val manifest = """
+      [package]
+      name = "app"
+      [[bin]]
+      name = "custom"
+      path = "./src/main.rs"
+      [[bin]] # without a path cargo looks in src/bin
+      name = "tool"
+      [[bin]]
+      path = 'src/cli/entry.rs' # path first
+      name = 'cli'
+      [lib]
+      name = "core"
+      path = "src/core.rs"
+    """.trimIndent()
+    assertEquals(mapOf("src/main.rs" to "custom", "src/cli/entry.rs" to "cli"), CargoProjects.binaryPaths(manifest))
   }
 
   fun testPackageName() {

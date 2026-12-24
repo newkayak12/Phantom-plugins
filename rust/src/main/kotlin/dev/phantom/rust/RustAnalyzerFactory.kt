@@ -16,8 +16,8 @@ import com.redhat.devtools.lsp4ij.server.StreamConnectionProvider
  */
 class RustAnalyzerFactory : LanguageServerFactory {
   override fun createConnectionProvider(project: Project): StreamConnectionProvider {
-    val server = RustToolchain.find("rust-analyzer") ?: throw CannotStartServerException(RustBundle.message("lsp.notFound"), null)
     val root = project.guessProjectDir()?.toNioPath()
+    val server = RustToolchain.findWorking("rust-analyzer", root) ?: throw CannotStartServerException(RustBundle.message("lsp.notFound"), null)
     val commandLine = RustToolchain.commandLine(server).withWorkingDirectory(root)
     val linked = root?.let(CargoProjects::linkedManifests).orEmpty()
     return object : OSProcessStreamConnectionProvider(commandLine) {
