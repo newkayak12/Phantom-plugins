@@ -44,12 +44,17 @@ tasks.named<Test>("test") {
   }
 }
 
-// Real-IDE probe: ./gradlew -PrealIde -PplatformFromRepository=true --no-configuration-cache :local-shared-index:runIdeProbe
-// [-PprobeOut=dir]; not part of CI or the zip. Reports: build/realide/lsi/{first,second}/report.json.
+// Real-IDE probe: ./gradlew -PrealIde --no-configuration-cache :local-shared-index:runIdeProbe [-PprobeOut=dir]
+// [-PplatformFromRepository=true]; not part of CI or the zip. Reports: build/realide/lsi/{first,second}/report.json.
 // It opens checkout "first" of a generated Java project (indexing it and filling the cache), then a clone of it, "second",
 // in the same sandbox, and runs the lsi scenario in each; the second run checks that lookups answer from aliased data.
-// The installed Phantom bundles no Java plugin, so the run needs the IntelliJ Community platform (-PplatformFromRepository).
 if (providers.gradleProperty("realIde").isPresent) {
+  // Since Phantom 262.261126 Java is the plugin Support for Java (dev.phantom.java, alias com.intellij.java), installed
+  // into the user's plugin directory instead of bundled; against such a Phantom the probe takes the installed copy.
+  val phantomJavaPlugin: String? = providers.gradleProperty("phantomJavaPlugin")
+    .orElse(System.getProperty("user.home") + "/Library/Application Support/Phantom/PhantomIDEA/plugins/java").get()
+    .takeIf { !providers.gradleProperty("platformFromRepository").isPresent && !file(providers.gradleProperty("phantomIde").get() + "/Contents/plugins/java").isDirectory && file(it).isDirectory }
+
   val probeOut = providers.gradleProperty("probeOut").orElse(layout.buildDirectory.dir("realide/lsi").map { it.asFile.absolutePath })
   val fixtures = layout.buildDirectory.dir("realide-fixtures")
   val probeDependency = project.dependencies.project(":realide-probe")
@@ -94,7 +99,12 @@ if (providers.gradleProperty("realIde").isPresent) {
         // One sandbox (same suffix) for both runs: the second checkout borrows what the first one indexed into its system
         // directory, which a per-task sandbox would not share.
         sandboxDirectory = layout.buildDirectory.dir("realide-sandbox")
-        prepareSandboxTask { sandboxSuffix = "_lsiProbe" }
+        prepareSandboxTask {
+          sandboxSuffix = "_lsiProbe"
+          // localPlugin() on an unpacked plugin directory copies its files into plugins/ itself, not into plugins/java
+          val javaPlugin = phantomJavaPlugin
+          if (javaPlugin != null) doLast { File(javaPlugin).copyRecursively(defaultDestinationDirectory.get().asFile.resolve("java"), true) }
+        }
         plugins {
           localPlugin(probeDependency)
         }
@@ -113,8 +123,8 @@ if (providers.gradleProperty("realIde").isPresent) {
             "-Dphantom.probe.lsi.words=probeword0",
             "-Dphantom.localsharedindex.stubs=true",
             "-Dphantom.probe.lsi.aliased=${checkout == "second"}",
-            // The plugin's since-build is a Phantom build; IntelliJ Community 262 numbers its builds lower
-            "-Didea.ignore.plugin.compatibility=true",
+            // On IntelliJ Community: the plugin's since-build is a Phantom build, and IntelliJ Community 262 numbers its builds lower
+            "-Didea.ignore.plugin.compatibility=${providers.gradleProperty("platformFromRepository").isPresent}",
             "-Didea.trust.all.projects=true",
             "-Dide.trust.all.projects=true",
             "-Djb.consents.confirmation.enabled=false",
