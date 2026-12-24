@@ -2,7 +2,9 @@
 
 ## 미배포
 
-- `cargo run`과 `cargo test`를 lldb-dap로 디버그한다. 중단점에서 멈추고 `String`, `Vec` 값을 읽기 쉽게 보여 준다(macOS, Linux).
+## 0.1.2 (2026-12-24)
+
+- `cargo run`과 `cargo test`를 lldb-dap로 디버그한다. 중단점에서 멈추고 `String`, `Vec` 값을 읽기 쉽게 보여 준다(macOS, Linux). (#437)
 
 ## 0.1.1 (2026-12-24)
 
