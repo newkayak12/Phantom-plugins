@@ -37,6 +37,10 @@ val platformPath = provider { project.extensions.getByType<IntelliJPlatformExten
 fun platformJars(vararg dirs: String) = files(provider {
   dirs.flatMap { dir -> platformPath.get().resolve(dir).toFile().walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }.toList() }
 })
+// Java is an installed plugin in Phantom from 262.261126 on, see phantomPlugin
+fun pluginJars(id: String, bundledName: String) = files(provider {
+  phantomPluginDirectory(project, id, platformPath.get(), bundledName).resolve("lib").walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }.toList()
+})
 
 // Ant, which the JPS builder's resource filtering uses (ChainingFilterTransformer, GradleResourceFileProcessor). The
 // build process has no Ant of its own, so IntelliJ packs it into gradle-jps.jar (CommunityStandaloneJpsBuilder); so
@@ -127,8 +131,9 @@ tasks.withType<PrepareSandboxTask>().configureEach {
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
-    bundledModule("intellij.platform.jps.build")
+    phantomPlugin(project, "com.intellij.java")
+    // Part of the Java plugin's lib/modules where Phantom installs Java instead of bundling it
+    if (phantomBundles(project, "com.intellij.java")) bundledModule("intellij.platform.jps.build")
     bundledModule("intellij.platform.smRunner")
     bundledModule("intellij.platform.testRunner")
     bundledModule("intellij.libraries.xstream")
@@ -136,10 +141,10 @@ dependencies {
     // What the optional content modules build on (each switches off without it)
     bundledPlugin("com.intellij.properties")
     bundledPlugin("org.toml.lang")
-    bundledPlugin("Coverage")
+    phantomPlugin(project, "Coverage")
     // phantom-compat.yml: Phantom publishes Maven as a plugin of its own; -PmavenPlugin=<Maven plugin zip or dir> takes it
     // from there (as repository-search does)
-    providers.gradleProperty("mavenPlugin").orNull?.let { localPlugin(it) } ?: bundledPlugin("org.jetbrains.idea.maven")
+    providers.gradleProperty("mavenPlugin").orNull?.let { localPlugin(it) } ?: phantomPlugin(project, "org.jetbrains.idea.maven")
     bundledPlugin("org.jetbrains.idea.reposearch")
     localPlugin(project(":groovy"))
     // What gradle-core and groovy depend on; a local plugin's own local plugins don't come with it
@@ -159,7 +164,7 @@ dependencies {
 
   // The JPS builder compiles against the platform's and the Java plugin's JPS classes, which the build process has, and
   // the Gradle API it reads build output models with
-  "jpsCompileOnly"(platformJars("lib", "plugins/java/lib"))
+  "jpsCompileOnly"(platformJars("lib") + pluginJars("com.intellij.java", "java"))
   "jpsCompileOnly"(gradleApi) { isTransitive = false }
   "jpsCompileOnly"(ant) { isTransitive = false }
   jpsAnt(ant)
