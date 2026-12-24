@@ -1,5 +1,9 @@
 # Support for Swift 변경 이력
 
+## 미배포
+
+- 툴체인 디렉터리를 바꾸면 SourceKit-LSP가 바로 다시 시작한다.
+
 ## 0.2.2 (2026-12-24)
 
 - Package.swift 없는 Xcode 프로젝트의 배너가 "코드 인사이트 설정"으로 바뀌어, xcode-build-server 없이 고른 스킴을 한 번 빌드해 compile_commands.json을 쓰고 SourceKit-LSP 기능(완성, 이동, 진단)을 켠다. 프로젝트 파일이 바뀌면 "코드 인사이트 새로 고침"을 제안한다. 이미 buildServer.json이 있는 프로젝트는 그대로 둔다. (#425)
