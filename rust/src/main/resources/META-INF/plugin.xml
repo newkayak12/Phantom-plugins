@@ -48,5 +48,6 @@
       <description><![CDATA[rust-analyzer of the installed Rust toolchain]]></description>
     </server>
     <fileTypeMapping fileType="Rust" serverId="dev.phantom.rust.rust-analyzer" languageId="rust"/>
+    <debugAdapterServer id="dev.phantom.rust.lldb-dap" name="Rust (lldb-dap)" factoryClass="dev.phantom.rust.debug.CargoDapDescriptorFactory"/>
   </extensions>
 </idea-plugin>

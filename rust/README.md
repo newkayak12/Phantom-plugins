@@ -17,6 +17,10 @@ Requires the Phantom Language Server Client plugin (`lsp4ij`).
   packages and binaries, read from `cargo metadata --format-version 1 --no-deps` when you open it. `cargo test`
   results show in the test runner tree, one node per test binary, with the captured output and panic message of a
   failed test.
+- **Debugging**: Debug on a `cargo run` or `cargo test` configuration, or from a run icon, builds and starts the binary or
+  the first test binary with a matching test in lldb-dap, with breakpoints, stepping and readable `String`, `Vec` and other
+  std values from the toolchain's own LLDB formatters. macOS has lldb-dap in Xcode or its Command Line Tools; on Linux it
+  comes with LLVM and has to be on the PATH. Not on Windows.
 - **Run icons**: `fn main` in `src/main.rs`, `src/bin/<name>.rs` `src/bin/<name>/main.rs` and the
   `path` of a `[[bin]]` table runs `cargo run --bin <name>`; `#[test]` functions (also `#[tokio::test]` and similar) and test modules run
   `cargo test <path>`, such as `net::client::tests::connects`, a single
@@ -25,4 +29,4 @@ Requires the Phantom Language Server Client plugin (`lsp4ij`).
   else from `~/.cargo/bin`, else from the PATH. The plugin installs and downloads nothing: without rust-analyzer it
   says to run `rustup component add rust-analyzer`.
 
-Not yet: debugging (lldb-dap), Rerun Failed Tests, and opening a test's source from the test tree.
+Not yet: Rerun Failed Tests, and opening a test's source from the test tree.
