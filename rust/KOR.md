@@ -15,6 +15,10 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   테스트 필터(test), 추가 인수와 함께 실행한다. 편집 화면을 열면 `cargo metadata --format-version 1 --no-deps`에서 워크스페이스의
   패키지와 바이너리 목록을 읽는다. `cargo test` 결과는 테스트 바이너리마다 한 노드로 테스트 트리에 나오며, 실패한 테스트에는
   캡처된 출력과 panic 메시지가 붙는다.
+- **디버깅**: `cargo run`이나 `cargo test` 실행 구성 또는 실행 아이콘에서 Debug를 고르면 빌드한 뒤 바이너리나 필터에 맞는 테스트가
+  있는 첫 테스트 바이너리를 lldb-dap로 실행한다. 중단점과 단계 실행을 쓸 수 있고, `String`, `Vec` 같은 std 값은 툴체인의 LLDB
+  포매터로 읽기 쉽게 나온다. macOS에서는 Xcode나 Command Line Tools에 lldb-dap가 있고, Linux에서는 LLVM의 것을 PATH에 두어야
+  한다. Windows에서는 쓸 수 없다.
 - **실행 아이콘**: `src/main.rs`, `src/bin/<이름>.rs`, `src/bin/<이름>/main.rs`, `[[bin]]`의 `path` 파일의 `fn main`은 `cargo run --bin <이름>`을,
   `#[test]` 함수(`#[tokio::test]` 등 포함)와 테스트 모듈은 `cargo test <경로>`(예: `net::client::tests::connects`)를 실행한다.
   테스트 하나는 `--exact`로 실행한다.
@@ -22,4 +26,4 @@ Phantom Language Server Client 플러그인(`lsp4ij`)이 필요하다.
   그다음 PATH에서 찾는다. 플러그인은 아무것도 설치하거나 내려받지 않으며, rust-analyzer가 없으면
   `rustup component add rust-analyzer`를 안내한다.
 
-아직 없음: 디버깅(lldb-dap), 실패한 테스트 다시 실행, 테스트 트리에서 소스로 이동.
+아직 없음: 실패한 테스트 다시 실행, 테스트 트리에서 소스로 이동.

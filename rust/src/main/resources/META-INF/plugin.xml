@@ -5,7 +5,7 @@
   <category>Languages</category>
   <description><![CDATA[
   Rust editing through rust-analyzer (completion, navigation, hover, diagnostics, rename, inlay hints, formatting with
-  rustfmt) and Cargo run configurations for cargo build, cargo run and cargo test, with run icons on fn main and tests.
+  rustfmt) and Cargo run configurations for cargo build, cargo run and cargo test, with run icons on fn main and tests and debugging through lldb-dap.
   Uses the Rust toolchain already installed with rustup: rust-analyzer and cargo are found in the directory set in
   Settings | Languages &amp;amp; Frameworks | Rust, in ~/.cargo/bin, or on the PATH. Installs and downloads nothing.
   ]]></description>
@@ -48,5 +48,6 @@
       <description><![CDATA[rust-analyzer of the installed Rust toolchain]]></description>
     </server>
     <fileTypeMapping fileType="Rust" serverId="dev.phantom.rust.rust-analyzer" languageId="rust"/>
+    <debugAdapterServer id="dev.phantom.rust.lldb-dap" name="Rust (lldb-dap)" factoryClass="dev.phantom.rust.debug.CargoDapDescriptorFactory"/>
   </extensions>
 </idea-plugin>
