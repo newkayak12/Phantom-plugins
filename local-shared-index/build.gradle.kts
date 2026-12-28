@@ -49,11 +49,9 @@ tasks.named<Test>("test") {
 // It opens checkout "first" of a generated Java project (indexing it and filling the cache), then a clone of it, "second",
 // in the same sandbox, and runs the lsi scenario in each; the second run checks that lookups answer from aliased data.
 if (providers.gradleProperty("realIde").isPresent) {
-  // Since Phantom 262.261126 Java is the plugin Support for Java (dev.phantom.java, alias com.intellij.java), installed
-  // into the user's plugin directory instead of bundled; against such a Phantom the probe takes the installed copy.
-  val phantomJavaPlugin: String? = providers.gradleProperty("phantomJavaPlugin")
-    .orElse(System.getProperty("user.home") + "/Library/Application Support/Phantom/PhantomIDEA/plugins/java").get()
-    .takeIf { !providers.gradleProperty("platformFromRepository").isPresent && !file(providers.gradleProperty("phantomIde").get() + "/Contents/plugins/java").isDirectory && file(it).isDirectory }
+  // Against a Phantom that installs Java instead of bundling it, the sandbox gets the installed copy
+  val phantomJavaPlugin: File? = if (phantomBundles(project, "com.intellij.java")) null else
+    phantomPluginDirectory(project, "com.intellij.java", file(providers.gradleProperty("phantomIde").get()).toPath(), "java")
 
   val probeOut = providers.gradleProperty("probeOut").orElse(layout.buildDirectory.dir("realide/lsi").map { it.asFile.absolutePath })
   val fixtures = layout.buildDirectory.dir("realide-fixtures")
@@ -103,7 +101,7 @@ if (providers.gradleProperty("realIde").isPresent) {
           sandboxSuffix = "_lsiProbe"
           // localPlugin() on an unpacked plugin directory copies its files into plugins/ itself, not into plugins/java
           val javaPlugin = phantomJavaPlugin
-          if (javaPlugin != null) doLast { File(javaPlugin).copyRecursively(defaultDestinationDirectory.get().asFile.resolve("java"), true) }
+          if (javaPlugin != null) doLast { javaPlugin.copyRecursively(defaultDestinationDirectory.get().asFile.resolve("java"), true) }
         }
         plugins {
           localPlugin(probeDependency)
