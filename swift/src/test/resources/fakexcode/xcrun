@@ -3,6 +3,15 @@
 # a console line
 # xcrun devicectl: launch --help names --console unless FAKE_DEVICECTL_NO_CONSOLE is set, a --json-output file gets
 # the launched process id, and --console prints a console line
+case "$*" in
+  'simctl install '*|'devicectl device install '*)
+    if [ -n "$FAKE_XCRUN_INSTALL_ERROR" ]; then
+      echo "xcrun $*" >> "$FAKE_XCODE_LOG"
+      echo 'installation rejected' >&2
+      exit 42
+    fi
+    ;;
+esac
 if [ "$1" = devicectl ]; then
   case "$*" in *--help*)
     if [ -z "$FAKE_DEVICECTL_NO_CONSOLE" ]; then echo '  --console    Attach the application console'; fi

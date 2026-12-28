@@ -154,6 +154,69 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     configuration("/work/App.xcodeproj").apply { options.physicalDevice = true }.commandLine(debug)
       .withWorkingDirectory(Files.createTempDirectory("iosproject"))
 
+  fun testLibrarySchemeReportsNoAppBeforeInstallingOnDevice() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_XCODEBUILD_LIBRARY" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(1, output.exitCode)
+    assertEquals(SwiftBundle.message("simulator.error.noApp", "My App"), output.stderr.trim())
+    val steps = log.readLines()
+    assertEquals(2, steps.size)
+    assertTrue(steps[0], steps[0].endsWith(" build -allowProvisioningUpdates"))
+    assertTrue(steps[1], steps[1].endsWith(" -showBuildSettings"))
+  }
+
+  fun testInstallFailureReportsStageAndStopsBeforeLaunch() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_XCRUN_INSTALL_ERROR" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(42, output.exitCode)
+    assertEquals(listOf("installation rejected", SwiftBundle.message("simulator.error.install")), output.stderr.trim().lines())
+    assertTrue(log.readLines().last().startsWith("xcrun devicectl device install app "))
+  }
+
+  fun testFindsNestedContainerOnlyWhenUnambiguous() {
+    val root = Files.createTempDirectory("iosproject").toFile()
+    try {
+      val app = File(root, "ios/App.xcodeproj").apply { mkdirs() }
+      assertEquals(app, SimulatorSchemes.findContainer(root))
+      File(root, "ios/Other.xcodeproj").mkdirs()
+      assertNull(SimulatorSchemes.findContainer(root))
+      val workspace = File(root, "ios/Apps.xcworkspace").apply { mkdirs() }
+      assertEquals(workspace, SimulatorSchemes.findContainer(root))
+    }
+    finally {
+      root.deleteRecursively()
+    }
+  }
+
+  fun testOnlyAUniqueKnownAppSchemeIsSuggested() {
+    val container = Files.createTempDirectory("xcodeproject").toFile()
+    try {
+      val schemes = File(container, "xcshareddata/xcschemes").apply { mkdirs() }
+      for ((name, product) in mapOf("App" to "App.app", "Kit" to "Kit.framework")) {
+        File(schemes, "$name.xcscheme").writeText(
+          """<Scheme><BuildAction><BuildActionEntries><BuildActionEntry>
+            |<BuildableReference BuildableName="$product"/>
+            |</BuildActionEntry></BuildActionEntries></BuildAction></Scheme>""".trimMargin(),
+        )
+      }
+      val products = listOf("Kit", "App", "Generated").associateWith { SimulatorSchemes.product(container, it) }
+      assertEquals(SimulatorSchemes.Product.NON_APP, products["Kit"])
+      assertEquals(SimulatorSchemes.Product.UNKNOWN, products["Generated"])
+      assertEquals("App", SimulatorSchemes.defaultScheme(products))
+      assertNull(SimulatorSchemes.defaultScheme(products + ("Other" to SimulatorSchemes.Product.APP)))
+      assertNull(SimulatorSchemes.defaultScheme(products - "App"))
+    }
+    finally {
+      container.deleteRecursively()
+    }
+  }
+
   // A device is built for its id with automatic signing allowed to update profiles, installed and launched through
   // devicectl with its console in the run console; nothing touches the simulator
   fun testRunsOnADevice() {

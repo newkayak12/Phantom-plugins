@@ -118,6 +118,9 @@ class SimulatorRunConfiguration(project: Project, factory: ConfigurationFactory,
         mapOf(
           "PHANTOM_SIGNING_HELP" to SwiftBundle.message("device.error.signing"),
           "PHANTOM_NO_CONSOLE" to SwiftBundle.message("device.noConsole"),
+          "PHANTOM_NO_APP" to SwiftBundle.message("simulator.error.noApp", options.scheme.orEmpty()),
+          "PHANTOM_APP_METADATA_FAILED" to SwiftBundle.message("simulator.error.appMetadata"),
+          "PHANTOM_INSTALL_FAILED" to SwiftBundle.message("simulator.error.install"),
         ),
       )
   }
