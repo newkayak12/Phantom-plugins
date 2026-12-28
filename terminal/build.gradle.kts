@@ -61,7 +61,7 @@ dependencies {
     bundledPlugin("com.jetbrains.sh")
     bundledModule("intellij.sh.core")
     // What the intellij.java.terminal.* modules build on (they switch off without Java)
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     testFramework(TestFrameworkType.JUnit5, providers.gradleProperty("platformTestBuild"))
   }
   // Some tests are JUnit Jupiter; the rest are JUnit 4, run by the vintage engine

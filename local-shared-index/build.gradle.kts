@@ -25,8 +25,8 @@ dependencies {
   intellijPlatform {
     // CodeSmellDetector, the file analysis of the agent index queries
     bundledModule("intellij.platform.vcs.impl")
-    testBundledPlugin("com.intellij.java")
-    if (kotlinBundled) testBundledPlugin("org.jetbrains.kotlin")
+    phantomPlugin(project, "com.intellij.java", test = true)
+    if (kotlinBundled) phantomPlugin(project, "org.jetbrains.kotlin", test = true)
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }
 }

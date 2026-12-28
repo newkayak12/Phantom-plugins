@@ -27,7 +27,7 @@ dependencies {
     bundledModule("intellij.platform.structureView")
     bundledModule("intellij.spellchecker")
     // Java for the tests on Java sources, Grazie only for the spellchecker test
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("tanvd.grazi")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
     // Benchmark, for the performance tests

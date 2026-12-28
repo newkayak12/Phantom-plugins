@@ -8,7 +8,7 @@ version = "0.1.4"
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledModule("intellij.platform.structureView")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }

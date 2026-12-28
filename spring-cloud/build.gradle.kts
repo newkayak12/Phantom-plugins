@@ -8,7 +8,7 @@ version = "0.2.2"
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("org.jetbrains.plugins.yaml")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }

@@ -8,8 +8,8 @@ version = "0.2.6"
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
-    bundledPlugin("com.intellij.gradle")
+    phantomPlugin(project, "com.intellij.java")
+    phantomPlugin(project, "com.intellij.gradle")
     // Phantom's Gradle plugin depends on the alias com.intellij.groovy.scripting (Phantom Groovy Scripting), whose artifact
     // the Gradle plugin creates only when it is asked for directly
     if (!providers.gradleProperty("platformFromRepository").isPresent) bundledPlugin("com.intellij.groovy.scripting")

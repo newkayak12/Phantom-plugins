@@ -66,7 +66,7 @@ val testLanguages = listOf(
 dependencies {
   intellijPlatform {
     // What the language modules build on (each switches off without its dependency)
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("com.intellij.properties")
     bundledPlugin("com.intellij.modules.json")
     bundledPlugin("org.jetbrains.plugins.yaml")

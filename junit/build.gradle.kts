@@ -45,10 +45,10 @@ val rt6Jar by tasks.registering(Jar::class) {
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("com.intellij.properties") // junit-properties.xml, optional
     bundledPlugin("intellij.testRunner.plugin") // SMRunnerConsolePropertiesProvider (intellij.platform.smRunner)
-    testBundledPlugin("org.intellij.groovy") // groovy-tests (GroovyJUnitDetectionTest, GroovyJUnit3NamingConventionInspectionTest)
+    phantomPlugin(project, "org.intellij.groovy", test = true) // groovy-tests (GroovyJUnitDetectionTest, GroovyJUnit3NamingConventionInspectionTest)
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
     testFramework(TestFrameworkType.JUnit5, providers.gradleProperty("platformTestBuild"))
   }

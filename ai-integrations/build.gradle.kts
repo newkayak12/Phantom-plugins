@@ -16,7 +16,7 @@ dependencies {
     bundledPlugin("org.jetbrains.plugins.terminal")
     bundledPlugin("Git4Idea")
     bundledPlugin("org.jetbrains.plugins.github")
-    testBundledPlugin("com.intellij.java") // a real language for the IDE index queries
+    phantomPlugin(project, "com.intellij.java", test = true) // a real language for the IDE index queries
     // Phantom Database Console: the optional phantom.ai.db module uses its data sources (not bundled in the zip)
     localPlugin(project(":db"))
     // Support for Atlassian: the optional phantom.ai.atlassian module serves its agent tools (not bundled in the zip)

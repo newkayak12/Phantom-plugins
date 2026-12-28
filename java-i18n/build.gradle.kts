@@ -14,7 +14,7 @@ sourceSets {
 
 dependencies {
   intellijPlatform {
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     bundledPlugin("com.intellij.properties")
     bundledModule("intellij.platform.backend")
     bundledModule("intellij.properties.backend")

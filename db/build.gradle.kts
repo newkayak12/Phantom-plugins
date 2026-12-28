@@ -16,11 +16,11 @@ dependencies {
   implementation("org.mongodb:mongodb-driver-sync:5.2.1")
   intellijPlatform {
     bundledPlugin("intellij.grid.core.plugin")
-    bundledPlugin("com.intellij.java")
+    phantomPlugin(project, "com.intellij.java")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
     // Kotlin strings in tests; the plugin itself needs only Java. Only where the IDE bundles Kotlin: Phantom from
     // 26.11.13 publishes it in its plugin repository instead, and the tests that need it are left out then (below)
-    if (kotlinBundled) bundledPlugin("org.jetbrains.kotlin")
+    if (kotlinBundled) phantomPlugin(project, "org.jetbrains.kotlin")
     // PsiTreeElementBase (SqlStructure): the Kotlin plugin used to bring the Structure View plugin onto the classpath
     bundledPlugin("intellij.structureView.plugin")
     bundledModule("intellij.grid")
