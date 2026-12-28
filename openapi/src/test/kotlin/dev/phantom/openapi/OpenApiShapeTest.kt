@@ -7,7 +7,8 @@ import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase
 class OpenApiShapeTest : LightJavaCodeInsightFixtureTestCase() {
   companion object {
     init {
-      System.setProperty("idea.load.plugins.id", "dev.phantom.openapi,org.jetbrains.plugins.yaml,com.intellij.modules.json,com.intellij.java")
+      // dev.phantom.java: a Phantom that installs Java instead of bundling it loads it under that id, not com.intellij.java
+      System.setProperty("idea.load.plugins.id", "dev.phantom.openapi,org.jetbrains.plugins.yaml,com.intellij.modules.json,com.intellij.java,dev.phantom.java")
     }
   }
 

@@ -9,7 +9,9 @@ import com.intellij.testFramework.fixtures.LightJavaCodeInsightFixtureTestCase
 class KafkaChannelTest : LightJavaCodeInsightFixtureTestCase() {
   companion object {
     init {
-      System.setProperty("idea.load.plugins.id", "dev.phantom.asyncapi,org.jetbrains.plugins.yaml,com.intellij.modules.json,com.intellij.java")
+      // dev.phantom.java: a Phantom that installs Java instead of bundling it loads it under that id, not com.intellij.java;
+      // that copy does not pull in Test Runner (intellij.testRunner.plugin), whose testFramework EP RunLineMarkerProvider reads
+      System.setProperty("idea.load.plugins.id", "dev.phantom.asyncapi,org.jetbrains.plugins.yaml,com.intellij.modules.json,com.intellij.java,dev.phantom.java,intellij.testRunner.plugin")
     }
   }
 
