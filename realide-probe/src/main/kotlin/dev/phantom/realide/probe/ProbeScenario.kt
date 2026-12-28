@@ -57,6 +57,7 @@ object ProbeScenarios {
     all["workspaces-layout"] = WorkspacesLayoutScenario
     all["ai-integrations"] = AiIntegrationsScenario
     all["ai-visualization"] = AiVisualizationScenario
+    all["lsi"] = LsiScenario
   }
 
   fun find(name: String): ProbeScenario? = all[name]

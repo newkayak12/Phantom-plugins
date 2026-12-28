@@ -2,6 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:LsiScenario.kt:LsiScenario$!f.isDirectory &amp;&amp; (f.name.endsWith(".kt") || f.name.endsWith(".java")) &amp;&amp; inside(f.path) &amp;&amp; ProjectFileIndex.getInstance(project).isInSourceContent(f)</ID>
+    <ID>CyclomaticComplexMethod:LsiScenario.kt:LsiScenario$override suspend fun run</ID>
+    <ID>LongMethod:LsiScenario.kt:LsiScenario$override suspend fun run</ID>
     <ID>ComplexCondition:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$insertText.isNullOrBlank() || (selected != null &amp;&amp; (item.range != selected.range || !insertText.startsWith(selected.text)))</ID>
     <ID>CyclomaticComplexMethod:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$override suspend fun getSuggestionDebounced: InlineCompletionSuggestion</ID>
     <ID>LongMethod:LSPInlineCompletionProvider.kt:LSPInlineCompletionProvider$override suspend fun getSuggestionDebounced: InlineCompletionSuggestion</ID>
