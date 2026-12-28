@@ -18,9 +18,9 @@ sourceSets {
 val rtLibraries = listOf(
   "lib/idea_rt.jar",
   "lib/intellij.platform.coverage.agent.jar",
-  "plugins/testng/lib/testng-rt.jar",
-  "plugins/testng/lib/testng.jar",
 )
+// TestNG's jars come from wherever phantomPlugin() takes TestNG-J: the platform's plugins/testng or the installed copy
+val testngLibraries = listOf("lib/testng-rt.jar", "lib/testng.jar")
 
 val rtJar by tasks.registering(Jar::class) {
   archiveFileName = "java-coverage-rt.jar"
@@ -36,9 +36,15 @@ dependencies {
     phantomPlugin(project, "TestNG-J")
     bundledModule("intellij.platform.coverage")
     bundledModule("intellij.platform.coverage.agent")
+    // AbstractTestProxy; the bundled Java plugin brings it in, an installed one does not
+    bundledModule("intellij.platform.testRunner")
     testFramework(TestFrameworkType.Plugin.Java, providers.gradleProperty("platformTestBuild"))
   }
-  "rtCompileOnly"(files(provider { val ide = project.extensions.getByType<IntelliJPlatformExtension>().platformPath; rtLibraries.map { ide.resolve(it).toFile() } }))
+  "rtCompileOnly"(files(provider {
+    val ide = project.extensions.getByType<IntelliJPlatformExtension>().platformPath
+    val testng = phantomPluginDirectory(project, "TestNG-J", ide, "testng")
+    rtLibraries.map { ide.resolve(it).toFile() } + testngLibraries.map { testng.resolve(it) }
+  }))
   implementation(files(rtJar))
   // The bundled plugin's jacoco.jar and coverage-report.jar, from Maven
   implementation("org.jacoco:org.jacoco.ant:0.8.15")
