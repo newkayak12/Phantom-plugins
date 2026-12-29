@@ -55,6 +55,23 @@ class SwiftTestOutputParserTest : BasePlatformTestCase() {
     assertTrue(message, message.contains("STests.swift:5:39"))
   }
 
+  fun testSwiftTestingWithMacSymbolsAndDoubleSpacing() {
+    val start = String(Character.toChars(0x1007C8))
+    val error = String(Character.toChars(0x100884))
+    val detail = String(Character.toChars(0x100135))
+    val root = tree(
+      """
+      $start  Test wrong() started.
+      $error  Test wrong() recorded an issue at T.swift:4:22: Expectation failed
+      $detail    add(1, 2) → 3
+      $error  Test wrong() failed after 0.001 seconds with 1 issue.
+      """.trimIndent(),
+    )
+    val failed = root.find("wrong()")
+    assertTrue(failed.isDefect)
+    assertTrue(failed.errorMessage.orEmpty().contains("\n  add(1, 2) → 3"))
+  }
+
   fun testXcTestRecorded() {
     val root = tree(recorded("xctest.txt"))
     val suite = root.find("XTests")
