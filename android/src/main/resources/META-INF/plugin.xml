@@ -4,9 +4,8 @@
   <vendor>Phantom</vendor>
   <category>Mobile</category>
   <description><![CDATA[
-  Works with Android apps built with Gradle, using the Android SDK already on this machine: finds the SDK, lists
-  connected devices and emulators, starts and stops emulators, installs and runs or debugs an app, and shows its logcat. The SDK tools run only when you
-  press a button; the plugin makes no network requests and collects nothing.
+  Works with Android apps built with Gradle: finds or installs the Android SDK, manages connected devices and
+  emulators, runs or debugs an app, and shows its logcat. SDK downloads from Google start only when requested.
   ]]></description>
 
   <depends>com.intellij.modules.lang</depends>

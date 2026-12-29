@@ -38,9 +38,12 @@ class AndroidSettingsConfigurable : BoundConfigurable(AndroidBundle.message("set
   override fun createPanel() = panel {
     val state = AndroidSettings.getInstance().state
     row(AndroidBundle.message("settings.sdk")) {
-      textFieldWithBrowseButton(FileChooserDescriptorFactory.createSingleFolderDescriptor())
+      val path = textFieldWithBrowseButton(FileChooserDescriptorFactory.createSingleFolderDescriptor())
         .bindText({ state.sdkPath.orEmpty() }, { state.sdkPath = it.trim().ifEmpty { null } })
         .comment(AndroidBundle.message("settings.sdk.comment"))
+      button(AndroidBundle.message("sdk.install.action")) {
+        AndroidSdkInstaller.start(null, path.component.text)
+      }
     }
   }
 }

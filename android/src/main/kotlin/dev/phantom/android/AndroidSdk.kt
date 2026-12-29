@@ -20,7 +20,7 @@ object AndroidSdk {
       }
       env("ANDROID_HOME")?.let { yield(it) }
       env("ANDROID_SDK_ROOT")?.let { yield(it) }
-      home?.let { yield(it.resolve(defaultSdkFolder()).toString()) }
+      home?.let { yield(defaultPath(it).toString()) }
     }
     return candidates.map { Path.of(it.trim()) }.firstOrNull { Files.isDirectory(it) }
   }
@@ -32,6 +32,8 @@ object AndroidSdk {
   fun adb(sdk: Path): Path = sdk.resolve("platform-tools").resolve(executable("adb"))
 
   fun emulator(sdk: Path): Path = sdk.resolve("emulator").resolve(executable("emulator"))
+
+  fun defaultPath(home: Path): Path = home.resolve(defaultSdkFolder())
 
   private fun executable(name: String) = if (SystemInfo.isWindows) "$name.exe" else name
 

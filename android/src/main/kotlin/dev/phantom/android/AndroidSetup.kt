@@ -38,11 +38,10 @@ object AndroidSetup {
    */
   fun nextStep(sdk: Path?, gradleRoot: Path, moduleDir: Path, hasLibrary: Boolean, env: (String) -> String?): AndroidSetupStep? =
     when {
-      sdk == null -> AndroidSetupStep.NO_SDK
+      sdk == null || AndroidClasspath.androidJar(sdk, null) == null -> AndroidSetupStep.NO_SDK
       // The Android Gradle plugin finds the SDK only through sdk.dir or the environment; without them every build fails.
       !hasSdkDir(gradleRoot) && env("ANDROID_HOME") == null && env("ANDROID_SDK_ROOT") == null -> AndroidSetupStep.WRITE_SDK_DIR
-      // A module synced while no platform was installed has no library; another sync would not change that.
-      !hasLibrary && AndroidClasspath.androidJar(sdk, null) != null -> AndroidSetupStep.SYNC_CLASSPATH
+      !hasLibrary -> AndroidSetupStep.SYNC_CLASSPATH
       AndroidClasspath.rJars(moduleDir).isEmpty() -> AndroidSetupStep.GENERATE_R
       else -> null
     }
@@ -123,8 +122,15 @@ class AndroidSetupNotificationProvider : EditorNotificationProvider, DumbAware {
     return Function { editor ->
       val panel = EditorNotificationPanel(editor, EditorNotificationPanel.Status.Info)
       when (step) {
-        AndroidSetupStep.NO_SDK -> panel.text(AndroidBundle.message("setup.no.sdk")).createActionLabel(AndroidBundle.message("setup.no.sdk.action")) {
-          ShowSettingsUtil.getInstance().showSettingsDialog(project, AndroidSettingsConfigurable::class.java)
+        AndroidSetupStep.NO_SDK -> {
+          panel.text(AndroidBundle.message("setup.no.sdk")).createActionLabel(AndroidBundle.message("setup.no.sdk.action")) {
+            ShowSettingsUtil.getInstance().showSettingsDialog(project, AndroidSettingsConfigurable::class.java)
+          }
+          panel.createActionLabel(AndroidBundle.message("sdk.install.action")) {
+            val catalog = AndroidClasspath.catalog(moduleDir, root)?.toFile()?.readText()
+            val api = AndroidClasspath.androidBuildFile(moduleDir)?.let { AndroidClasspath.compileSdk(Files.readString(it), catalog) }
+            AndroidSdkInstaller.start(project, AndroidSettings.getInstance().state.sdkPath, api, root)
+          }
         }
         AndroidSetupStep.WRITE_SDK_DIR -> panel.text(AndroidBundle.message("setup.sdk.dir", sdk!!)).createActionLabel(AndroidBundle.message("setup.sdk.dir.action")) {
           AndroidSetup.writeSdkDir(root, sdk)
