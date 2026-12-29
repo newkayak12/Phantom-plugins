@@ -99,8 +99,18 @@ if [ -n "$device" ]; then
   exec "$lldb_dap" 1>&3 3>&-
 fi
 
-xcrun simctl boot "$udid" 2>/dev/null || true
+xcrun simctl bootstatus "$udid" -b
 install_app xcrun simctl install "$udid" "$app"
+# Device Hub opens the specific simulator by URL once it has booted. Older Xcode bundles Simulator.app.
+if developer=$(xcode-select -p) && [ -d "$developer/../Applications/DeviceHub.app" ]; then
+  open -a "$developer/../Applications/DeviceHub.app" "devices://device/open?id=$udid" ||
+    printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+elif [ -n "$developer" ] && [ -d "$developer/Applications/Simulator.app" ]; then
+  open -a "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$udid" ||
+    printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+else
+  printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+fi
 if [ "$mode" != debug ]; then
   exec xcrun simctl launch --console-pty --terminate-running-process "$udid" "$bundle"
 fi

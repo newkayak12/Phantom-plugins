@@ -1,0 +1,2 @@
+#!/bin/sh
+printf 'open %s\n' "$*" >> "$FAKE_XCODE_LOG"

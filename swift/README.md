@@ -27,6 +27,8 @@ Swift extension does. Requires the Phantom Language Server Client plugin (`lsp4i
 - **iOS Simulator** (macOS with Xcode): the *iOS Simulator* tool window (shown when the project or a subfolder up to three levels down has `Package.swift`, an `.xcodeproj` or an `.xcworkspace`) lists the simulators with Boot and Shut Down.
   The *iOS Simulator* run configuration builds a scheme with `xcodebuild` for the chosen simulator, installs the app
   with `simctl install` and launches it with `simctl launch --console-pty`, so its output shows in the run console.
+  Run and Debug open the selected device in Device Hub on Xcode 27 or Simulator.app on earlier versions, using the
+  active Xcode installation.
   Its editor detects an unambiguous project or workspace up to three levels down and lists the schemes from
   `xcodebuild -list`. Shared scheme files identify app schemes, which appear first. If exactly one is identified,
   the editor preselects it in an empty configuration. You can also type a scheme name.
