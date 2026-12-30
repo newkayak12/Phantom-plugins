@@ -103,6 +103,21 @@ class SwiftPreviewTest : BasePlatformTestCase() {
     assertNull(PreviewCommands.moduleOf("/elsewhere.swift", modules) { emptyList() })
   }
 
+  fun testFindsModuleWhenXcodeResolvesSourceSymlinks() {
+    if (SystemInfo.isWindows) return
+    val dir = Files.createTempDirectory("swift-source-path").toFile()
+    try {
+      val source = File(dir, "Card.swift").apply { createNewFile() }
+      val alias = Files.createSymbolicLink(dir.toPath().resolve("Alias.swift"), source.toPath())
+      val modules = PreviewCommands.parseDriverCommands(log)
+      val readFileList: (String) -> List<String> = { listOf(source.canonicalPath) }
+      assertEquals("Cards", PreviewCommands.moduleOf(alias.toString(), modules, readFileList)?.module)
+    }
+    finally {
+      dir.deleteRecursively()
+    }
+  }
+
   fun testXcodebuildCommands() {
     val pkg = PreviewProject("/p", null, "Cards")
     val build = PreviewCommands.xcodebuild(pkg, "Cards-Package", "UDID", "/p/.build/phantom-preview/DerivedData")

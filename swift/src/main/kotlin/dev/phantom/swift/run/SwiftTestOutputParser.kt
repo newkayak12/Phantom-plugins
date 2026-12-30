@@ -13,13 +13,15 @@ class SwiftTestOutputParser {
   private val startedTests = mutableSetOf<String>()
   private val failures = mutableMapOf<String, StringBuilder>()
 
-  // swift-testing's "↳" detail lines belong to the issue line above them
+  // Swift Testing's detail lines belong to the issue line above them.
   private var lastIssue: String? = null
 
   fun parse(rawLine: String): List<String> {
     val line = rawLine.replace(ANSI, "").trimEnd()
-    if (line.startsWith("↳ ")) {
-      lastIssue?.let { failures[it]?.append('\n')?.append(line.removePrefix("↳ ")) }
+    val detail = ST_DETAIL.find(line)
+    val issue = lastIssue
+    if (detail != null && issue != null) {
+      failures[issue]?.append('\n')?.append(line.drop(detail.value.length))
       return emptyList()
     }
     lastIssue = null
@@ -51,8 +53,8 @@ class SwiftTestOutputParser {
   }
 
   private fun parseSwiftTesting(line: String): List<String>? {
-    // The first word is the event symbol (◇ ✔ ✘ ➜, or SF Symbols in a terminal on macOS)
-    val text = line.substringAfter(' ', "").takeIf { line.isNotEmpty() && !line[0].isLetterOrDigit() } ?: return null
+    // Swift Testing uses two spaces after the SF Symbol on recent macOS toolchains.
+    val text = line.substringAfter(' ', "").trimStart().takeIf { line.isNotEmpty() && !line[0].isLetterOrDigit() } ?: return null
     if (text.startsWith("Test run ")) return null
     ST_ISSUE.matchEntire(text)?.let { match ->
       val id = "st:" + match.groupValues[1]
@@ -109,6 +111,7 @@ class SwiftTestOutputParser {
     private val XC_SUITE_END = Regex("""Test Suite '(.+)' (?:passed|failed) at .*""")
 
     private val ST_EVENT = Regex("""Test (.+) (started|passed|failed)(?: after (\d+(?:\.\d+)?) seconds)?(?: with .*)?\.""")
+    private val ST_DETAIL = Regex("""^(?:↳ |\x{100135} {1,2})""")
     private val ST_ISSUE = Regex("""Test (.+) recorded an issue at (\S+): (.*)""")
     private val ST_SKIPPED = Regex("""Test (.+) skipped(?:: "(.*)")?\.?""")
 

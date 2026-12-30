@@ -2,17 +2,20 @@
 // The empty iOS app that hosts SwiftUI previews of a Swift package; the inserted agent replaces its root view.
 import UIKit
 
-final class PhantomPreviewHostDelegate: UIResponder, UIApplicationDelegate {
+final class PhantomPreviewHostDelegate: UIResponder, UIApplicationDelegate {}
+
+@objc(PhantomPreviewSceneDelegate)
+final class PhantomPreviewSceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
 
-  func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    let window = UIWindow(frame: UIScreen.main.bounds)
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    let window = UIWindow(windowScene: windowScene)
     let root = UIViewController()
     root.view.backgroundColor = .systemBackground
     window.rootViewController = root
     window.makeKeyAndVisible()
     self.window = window
-    return true
   }
 }
 

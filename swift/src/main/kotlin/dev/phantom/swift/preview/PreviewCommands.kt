@@ -142,8 +142,16 @@ object PreviewCommands {
   }
 
   /** The module that compiled [file]: its sources inline, or in its file list read by [readFileList]. */
-  fun moduleOf(file: String, modules: List<SwiftModuleFlags>, readFileList: (String) -> List<String> = ::readLines): SwiftModuleFlags? =
-    modules.firstOrNull { file in it.files || it.fileList?.let(readFileList)?.contains(file) == true }
+  fun moduleOf(file: String, modules: List<SwiftModuleFlags>, readFileList: (String) -> List<String> = ::readLines): SwiftModuleFlags? {
+    // Xcode can resolve a symlink such as /var before writing the SwiftFileList, while the editor keeps the open path.
+    val canonical = canonicalPath(file)
+    return modules.firstOrNull { module ->
+      val sources = module.files.asSequence() + module.fileList?.let(readFileList).orEmpty().asSequence()
+      sources.any { it == file || canonical != null && canonicalPath(it) == canonical }
+    }
+  }
+
+  private fun canonicalPath(path: String): String? = runCatching { File(path).canonicalPath }.getOrNull()
 
   private fun readLines(path: String): List<String> = File(path).takeIf { it.isFile }?.readLines()?.map { it.trim() }.orEmpty()
 
@@ -190,6 +198,14 @@ object PreviewCommands {
     |  <key>CFBundleSupportedPlatforms</key><array><string>iPhoneSimulator</string></array>
     |  <key>MinimumOSVersion</key><string>$MIN_IOS</string>
     |  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+    |  <key>UIApplicationSceneManifest</key><dict>
+    |    <key>UIApplicationSupportsMultipleScenes</key><false/>
+    |    <key>UISceneConfigurations</key><dict>
+    |      <key>UIWindowSceneSessionRoleApplication</key><array><dict>
+    |        <key>UISceneDelegateClassName</key><string>PhantomPreviewSceneDelegate</string>
+    |      </dict></array>
+    |    </dict>
+    |  </dict>
     |  <key>UILaunchScreen</key><dict/>
     |</dict></plist>
     |""".trimMargin()
@@ -204,7 +220,11 @@ object PreviewCommands {
     GeneralCommandLine("xcrun", "simctl", "launch", "--terminate-running-process", udid, bundleId)
       .withEnvironment(mapOf("SIMCTL_CHILD_DYLD_INSERT_LIBRARIES" to agent, "SIMCTL_CHILD_PHANTOM_PREVIEW_DIR" to dir))
 
-  fun screenshot(udid: String, file: String) = GeneralCommandLine("xcrun", "simctl", "io", udid, "screenshot", "--type=png", file)
+  fun screenshot(udid: String, file: String, primaryDisplay: Boolean = true): GeneralCommandLine =
+    GeneralCommandLine("xcrun", "simctl", "io", udid, "screenshot", "--type=png").apply {
+      if (primaryDisplay) addParameter("--display=primary")
+      addParameter(file)
+    }
 
   /** A line of the agent's command file: a sequence number, then tab-separated words, so paths may hold spaces. */
   fun command(seq: Int, vararg words: String): String = (listOf(seq.toString()) + words).joinToString("\t")

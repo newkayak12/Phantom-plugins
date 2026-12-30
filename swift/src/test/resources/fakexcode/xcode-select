@@ -1,0 +1,2 @@
+#!/bin/sh
+printf '%s\n' "$(dirname "$0")/Xcode.app/Contents/Developer"
