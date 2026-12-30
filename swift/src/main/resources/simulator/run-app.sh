@@ -5,7 +5,7 @@
 # $5 "build-only" to stop after the build or "debug" to start the app waiting for a debugger and then exec lldb-dap ($6)
 # on stdout, after writing the LLDB commands that attach to the app into $7, or "test" to run xcodebuild test with the
 # -only-testing:<test> arguments from $6 on.
-# The working directory is the project. PHANTOM_SIGNING_HELP and PHANTOM_NO_CONSOLE carry the localized messages.
+# The working directory is the project. PHANTOM_* environment variables carry the localized messages.
 set -e
 derived="$PWD/.build/phantom-xcode"
 scheme="$1"
@@ -59,11 +59,27 @@ set -- "$@" -destination "$destination" -derivedDataPath "$derived"
 run_xcodebuild "$@" build
 if [ "$mode" = build-only ]; then exit 0; fi
 # The scheme's own .app, from its build settings: the derived data directory also keeps the apps of other schemes
-app=$(xcodebuild "$@" -showBuildSettings 2>/dev/null | sed -n 's/^ *CODESIGNING_FOLDER_PATH = \(.*\.app\)$/\1/p' | head -n 1)
-bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+settings=$(xcodebuild "$@" -showBuildSettings)
+app=$(printf '%s\n' "$settings" | sed -n 's/^ *CODESIGNING_FOLDER_PATH = \(.*\.app\)$/\1/p' | head -n 1)
+if [ -z "$app" ]; then
+  printf '%s\n' "$PHANTOM_NO_APP" >&2
+  exit 1
+fi
+if ! bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist"); then
+  printf '%s\n' "$PHANTOM_APP_METADATA_FAILED" >&2
+  exit 1
+fi
+
+install_app() {
+  "$@" || {
+    status=$?
+    printf '%s\n' "$PHANTOM_INSTALL_FAILED" >&2
+    exit "$status"
+  }
+}
 
 if [ -n "$device" ]; then
-  xcrun devicectl device install app --device "$udid" "$app"
+  install_app xcrun devicectl device install app --device "$udid" "$app"
   if [ "$mode" != debug ]; then
     # --console (Xcode 16) keeps the app's stdout and stderr in the run console until it exits; older devicectl only launches
     if xcrun devicectl device process launch --help 2>&1 | grep -q -- --console; then
@@ -83,8 +99,18 @@ if [ -n "$device" ]; then
   exec "$lldb_dap" 1>&3 3>&-
 fi
 
-xcrun simctl boot "$udid" 2>/dev/null || true
-xcrun simctl install "$udid" "$app"
+xcrun simctl bootstatus "$udid" -b
+install_app xcrun simctl install "$udid" "$app"
+# Device Hub opens the specific simulator by URL once it has booted. Older Xcode bundles Simulator.app.
+if developer=$(xcode-select -p) && [ -d "$developer/../Applications/DeviceHub.app" ]; then
+  open -a "$developer/../Applications/DeviceHub.app" "devices://device/open?id=$udid" ||
+    printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+elif [ -n "$developer" ] && [ -d "$developer/Applications/Simulator.app" ]; then
+  open -a "$developer/Applications/Simulator.app" --args -CurrentDeviceUDID "$udid" ||
+    printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+else
+  printf '%s\n' "$PHANTOM_SIMULATOR_WINDOW_FAILED" >&2
+fi
 if [ "$mode" != debug ]; then
   exec xcrun simctl launch --console-pty --terminate-running-process "$udid" "$bundle"
 fi

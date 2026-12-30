@@ -120,7 +120,12 @@ class SwiftPreviewSession {
   fun screenshot(): BufferedImage? {
     val host = host ?: return null
     val file = File(host.dir, "screen.png")
-    val output = runCatching { ExecUtil.execAndGetOutput(PreviewCommands.screenshot(host.udid, file.path), 10_000) }.getOrNull()
+    val output = runCatching {
+      val screenshot = ExecUtil.execAndGetOutput(PreviewCommands.screenshot(host.udid, file.path), 10_000)
+      // Older simctl versions can select the default display without the primary display name.
+      if (screenshot.exitCode == 0) screenshot
+      else ExecUtil.execAndGetOutput(PreviewCommands.screenshot(host.udid, file.path, primaryDisplay = false), 10_000)
+    }.getOrNull()
     return file.takeIf { output?.exitCode == 0 && it.isFile }?.let { runCatching { ImageIO.read(it) }.getOrNull() }
   }
 

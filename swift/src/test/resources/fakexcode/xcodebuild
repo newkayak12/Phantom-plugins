@@ -11,6 +11,12 @@ show=
 for a in "$@"; do if [ "$a" = -showBuildSettings ]; then show=1; fi; done
 while [ "$1" != "-derivedDataPath" ]; do shift; done
 app="$2/Build/Products/Debug-iphonesimulator/My App.app"
+if [ -n "$FAKE_XCODEBUILD_LIBRARY" ]; then
+  if [ -n "$show" ]; then
+    echo "    CODESIGNING_FOLDER_PATH = $2/Build/Products/Debug-iphoneos/My Library.framework"
+  fi
+  exit 0
+fi
 if [ -n "$show" ]; then
   echo "    CODESIGNING_FOLDER_PATH = $app"
   exit 0

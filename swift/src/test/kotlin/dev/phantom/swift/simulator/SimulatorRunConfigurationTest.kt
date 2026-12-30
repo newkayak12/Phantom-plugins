@@ -31,11 +31,8 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
   // ones): build for the simulator, boot, install the built .app and launch its bundle id with the console attached
   fun testBuildsInstallsAndLaunches() {
     if (!SystemInfo.isMac) return
-    val bin = Files.createTempDirectory("fakexcode").toFile()
+    val bin = fakeXcode()
     val log = File(bin, "log")
-    for (name in listOf("xcodebuild", "xcrun")) {
-      File(bin, name).apply { writeText(SimulatorRunConfigurationTest::class.java.getResource("/fakexcode/" + name)!!.readText()); setExecutable(true) }
-    }
 
     // Another scheme's app built earlier into the same derived data, listed before "My App.app"
     val projectDir = Files.createTempDirectory("iosproject")
@@ -50,16 +47,20 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     assertTrue(steps[0], steps[0].startsWith("xcodebuild -project /work/App.xcodeproj -scheme My App -destination platform=iOS Simulator,id=UDID-1"))
     assertTrue(steps[0], steps[0].endsWith(" build"))
     assertTrue(steps[1], steps[1].endsWith(" -showBuildSettings"))
-    assertEquals("xcrun simctl boot UDID-1", steps[2])
+    assertEquals("xcrun simctl bootstatus UDID-1 -b", steps[2])
     assertTrue(steps[3], steps[3].startsWith("xcrun simctl install UDID-1 ") && steps[3].endsWith("/My App.app"))
-    assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[4])
+    assertEquals("open -a ${bin.path}/Xcode.app/Contents/Developer/../Applications/DeviceHub.app devices://device/open?id=UDID-1", steps[4])
+    assertEquals("xcrun simctl launch --console-pty --terminate-running-process UDID-1 dev.example.app", steps[5])
   }
 
-  private fun fakeXcode(): File {
+  private fun fakeXcode(deviceHub: Boolean = true): File {
     val bin = Files.createTempDirectory("fakexcode").toFile()
-    for (name in listOf("xcodebuild", "xcrun", "lldb-dap")) {
+    for (name in listOf("xcodebuild", "xcrun", "lldb-dap", "xcode-select", "open")) {
       File(bin, name).apply { writeText(SimulatorRunConfigurationTest::class.java.getResource("/fakexcode/" + name)!!.readText()); setExecutable(true) }
     }
+    val developer = File(bin, "Xcode.app/Contents/Developer").apply { mkdirs() }
+    val viewer = if (deviceHub) File(developer.parentFile, "Applications/DeviceHub.app") else File(developer, "Applications/Simulator.app")
+    viewer.mkdirs()
     return bin
   }
 
@@ -91,7 +92,7 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
   // lldb-dap on stdout; the build and the app's console go to stderr, which the debug console shows
   fun testDebugLaunchesWaitingAndExecsLldbDap() {
     if (!SystemInfo.isMac) return
-    val bin = fakeXcode()
+    val bin = fakeXcode(deviceHub = false)
     val log = File(bin, "log")
     val commands = File(bin, "attach.lldb")
     val commandLine = configuration("/work/App.xcodeproj").commandLine(listOf(File(bin, "lldb-dap").path, commands.path))
@@ -103,6 +104,7 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
     assertTrue(output.stderr, output.stderr.contains("app console line"))
     assertEquals("process attach --pid 4321", commands.readText().trim())
     val steps = log.readLines()
+    assertEquals("open -a ${bin.path}/Xcode.app/Contents/Developer/Applications/Simulator.app --args -CurrentDeviceUDID UDID-1", steps[4])
     assertEquals("xcrun simctl launch --wait-for-debugger --console-pty --terminate-running-process UDID-1 dev.example.app", steps.last())
   }
 
@@ -153,6 +155,69 @@ class SimulatorRunConfigurationTest : BasePlatformTestCase() {
   private fun runOnDevice(debug: List<String> = emptyList()) =
     configuration("/work/App.xcodeproj").apply { options.physicalDevice = true }.commandLine(debug)
       .withWorkingDirectory(Files.createTempDirectory("iosproject"))
+
+  fun testLibrarySchemeReportsNoAppBeforeInstallingOnDevice() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_XCODEBUILD_LIBRARY" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(1, output.exitCode)
+    assertEquals(SwiftBundle.message("simulator.error.noApp", "My App"), output.stderr.trim())
+    val steps = log.readLines()
+    assertEquals(2, steps.size)
+    assertTrue(steps[0], steps[0].endsWith(" build -allowProvisioningUpdates"))
+    assertTrue(steps[1], steps[1].endsWith(" -showBuildSettings"))
+  }
+
+  fun testInstallFailureReportsStageAndStopsBeforeLaunch() {
+    if (!SystemInfo.isMac) return
+    val bin = fakeXcode()
+    val log = File(bin, "log")
+    val environment = mapOf("PATH" to bin.path + ":/usr/bin:/bin", "FAKE_XCODE_LOG" to log.path, "FAKE_XCRUN_INSTALL_ERROR" to "1")
+    val output = ExecUtil.execAndGetOutput(runOnDevice().withEnvironment(environment), 60_000)
+    assertEquals(42, output.exitCode)
+    assertEquals(listOf("installation rejected", SwiftBundle.message("simulator.error.install")), output.stderr.trim().lines())
+    assertTrue(log.readLines().last().startsWith("xcrun devicectl device install app "))
+  }
+
+  fun testFindsNestedContainerOnlyWhenUnambiguous() {
+    val root = Files.createTempDirectory("iosproject").toFile()
+    try {
+      val app = File(root, "ios/App.xcodeproj").apply { mkdirs() }
+      assertEquals(app, SimulatorSchemes.findContainer(root))
+      File(root, "ios/Other.xcodeproj").mkdirs()
+      assertNull(SimulatorSchemes.findContainer(root))
+      val workspace = File(root, "ios/Apps.xcworkspace").apply { mkdirs() }
+      assertEquals(workspace, SimulatorSchemes.findContainer(root))
+    }
+    finally {
+      root.deleteRecursively()
+    }
+  }
+
+  fun testOnlyAUniqueKnownAppSchemeIsSuggested() {
+    val container = Files.createTempDirectory("xcodeproject").toFile()
+    try {
+      val schemes = File(container, "xcshareddata/xcschemes").apply { mkdirs() }
+      for ((name, product) in mapOf("App" to "App.app", "Kit" to "Kit.framework")) {
+        File(schemes, "$name.xcscheme").writeText(
+          """<Scheme><BuildAction><BuildActionEntries><BuildActionEntry>
+            |<BuildableReference BuildableName="$product"/>
+            |</BuildActionEntry></BuildActionEntries></BuildAction></Scheme>""".trimMargin(),
+        )
+      }
+      val products = listOf("Kit", "App", "Generated").associateWith { SimulatorSchemes.product(container, it) }
+      assertEquals(SimulatorSchemes.Product.NON_APP, products["Kit"])
+      assertEquals(SimulatorSchemes.Product.UNKNOWN, products["Generated"])
+      assertEquals("App", SimulatorSchemes.defaultScheme(products))
+      assertNull(SimulatorSchemes.defaultScheme(products + ("Other" to SimulatorSchemes.Product.APP)))
+      assertNull(SimulatorSchemes.defaultScheme(products - "App"))
+    }
+    finally {
+      container.deleteRecursively()
+    }
+  }
 
   // A device is built for its id with automatic signing allowed to update profiles, installed and launched through
   // devicectl with its console in the run console; nothing touches the simulator
