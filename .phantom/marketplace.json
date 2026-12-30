@@ -1778,7 +1778,7 @@
     {
       "id": "dev.phantom.swift",
       "name": "Support for Swift",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "source": "swift",
       "description": "Swift with the toolchain on your machine, as VS Code's Swift extension does: .swift files highlighted and edited with SourceKit-LSP (completion, navigation, diagnostics, semantic highlighting) also in folders holding several projects; SwiftPM run configurations for swift build, run and test, with test results in the test tree; Xcode projects (also XcodeGen project.yml) set up for code insight on request, without extra tools; Debug of SwiftPM executables with lldb-dap; and on macOS with Xcode an iOS Simulator tool window (list, boot, shut down) and run configuration that builds a scheme picked from the project with xcodebuild (or only builds it), links build errors to the source, installs and launches the app with its console output.",
       "descriptionKo": "VS Code의 Swift 확장처럼 컴퓨터에 설치된 툴체인으로 Swift를 지원합니다. 여러 프로젝트가 든 폴더에서도 .swift 파일을 색으로 구분하고 SourceKit-LSP로 편집하고(자동 완성, 이동, 진단, 의미 기반 하이라이팅), SwiftPM 실행 구성으로 swift build, run, test를 실행하고 테스트 결과를 트리로 보여 주며, Xcode 프로젝트(XcodeGen project.yml 포함)는 요청하면 별도 도구 없이 코드 인사이트를 설정하고, SwiftPM 실행 파일을 lldb-dap으로 디버깅합니다. 에셋 카탈로그 미리보기, Info.plist 키 설명, XcodeGen project.yml 스키마, Swift 파일 템플릿, 코드 접기와 시그니처 도움말, @main 옆 실행 아이콘, XCTest와 swift-testing 테스트 옆의 실행 아이콘으로 swift test 또는 xcodebuild test를 실행하고, Xcode가 있는 macOS에서는 연결된 iOS 기기에서 실행·디버깅하고(서명은 Xcode 설정 사용), 시뮬레이터 앱을 lldb-dap으로 디버깅하고, iOS Simulator 도구 창(목록, 부팅, 종료)과, 프로젝트에서 고른 스킴을 xcodebuild로 빌드해(빌드만 할 수도 있음) 빌드 오류를 소스로 연결하고 앱을 설치·실행하고 콘솔 출력을 보여 주는 실행 구성을 제공합니다.",
@@ -1790,7 +1790,7 @@
         "com.intellij.modules.lang",
         "dev.phantom.lsp4ij"
       ],
-      "download": "swift-0.2.3/swift-0.2.3.zip"
+      "download": "swift-0.2.4/swift-0.2.4.zip"
     },
     {
       "id": "dev.phantom.rust",
@@ -1812,10 +1812,10 @@
     {
       "id": "dev.phantom.android",
       "name": "Support for Android",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "source": "android",
-      "description": "Android development without Android Studio: finds the Android SDK and Android Gradle projects and puts android.jar, R classes, generated sources and its resolved dependencies (AndroidX and other AARs and jars) on each Android module after Gradle import, so Kotlin and Java code completes Android APIs; an Android tool window lists devices and emulators, starts and stops emulators, connects devices over Wi-Fi and shows logcat filtered by app, level and text; an Android App run configuration installs a variant with Gradle and starts its launcher activity, and Debug attaches the Java debugger through adb (with the Java plugin). Calls to @Composable functions get their own color, as in Android Studio. SDK tools run only when you use them.",
-      "descriptionKo": "Android Studio 없이 Android 개발을 지원합니다. Android SDK와 Android Gradle 프로젝트를 찾고, Gradle import 뒤 각 Android 모듈에 android.jar, R 클래스, 생성된 소스와 AndroidX 등 해석된 의존성을 붙여 Kotlin·Java 코드에서 Android API를 자동 완성하며, Android 도구 창에서 기기·에뮬레이터 목록, 에뮬레이터 시작·종료, Wi-Fi 연결, 앱·수준·텍스트로 거른 logcat을 보여 줍니다. Android App 실행 구성은 Gradle로 변형을 설치하고 실행 액티비티를 시작하며, Debug는 adb로 Java 디버거를 붙입니다(Java 플러그인 필요). Android Studio처럼 @Composable 함수 호출에 별도 색을 칠합니다. SDK 도구는 사용할 때만 실행합니다.",
+      "description": "Android development without Android Studio: installs or finds the Android SDK and Android Gradle projects and puts android.jar, R classes, generated sources and its resolved dependencies (AndroidX and other AARs and jars) on each Android module after Gradle import, so Kotlin and Java code completes Android APIs; an Android tool window lists devices and emulators, starts and stops emulators, connects devices over Wi-Fi and shows logcat filtered by app, level and text; an Android App run configuration installs a variant with Gradle and starts its launcher activity, and Debug attaches the Java debugger through adb (with the Java plugin). Calls to @Composable functions get their own color, as in Android Studio. SDK tools run only when you use them.",
+      "descriptionKo": "Android Studio 없이 Android 개발을 지원합니다. Android SDK를 설치하거나 찾고 Android Gradle 프로젝트를 가져오며, Gradle import 뒤 각 Android 모듈에 android.jar, R 클래스, 생성된 소스와 AndroidX 등 해석된 의존성을 붙여 Kotlin·Java 코드에서 Android API를 자동 완성하며, Android 도구 창에서 기기·에뮬레이터 목록, 에뮬레이터 시작·종료, Wi-Fi 연결, 앱·수준·텍스트로 거른 logcat을 보여 줍니다. Android App 실행 구성은 Gradle로 변형을 설치하고 실행 액티비티를 시작하며, Debug는 adb로 Java 디버거를 붙입니다(Java 플러그인 필요). Android Studio처럼 @Composable 함수 호출에 별도 색을 칠합니다. SDK 도구는 사용할 때만 실행합니다.",
       "vendor": "Phantom",
       "category": "Frameworks",
       "since": "262",
@@ -1823,7 +1823,7 @@
       "depends": [
         "com.intellij.modules.lang"
       ],
-      "download": "android-0.1.6/android-0.1.6.zip"
+      "download": "android-0.1.7/android-0.1.7.zip"
     },
     {
       "id": "org.jetbrains.kotlin",
