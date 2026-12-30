@@ -1,7 +1,8 @@
 // Copyright 2026 Phantom contributors. Use of this source code is governed by the Apache 2.0 license.
 package dev.phantom.android.compose
 
-import com.intellij.openapi.application.PathManager
+import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.module.Module
 import com.intellij.openapi.projectRoots.Sdk
 import com.intellij.openapi.projectRoots.impl.JavaAwareProjectJdkTableImpl
@@ -71,6 +72,7 @@ object KotlinProject : DefaultLightProjectDescriptor() {
 
   override fun configureModule(module: Module, model: ModifiableRootModel, contentEntry: ContentEntry) {
     super.configureModule(module, model, contentEntry)
-    PsiTestUtil.addLibrary(model, "kotlin-stdlib", PathManager.getHomePath() + "/plugins/Kotlin/kotlinc/lib", "kotlin-stdlib.jar")
+    val plugin = requireNotNull(PluginManagerCore.getPlugin(PluginId.getId("org.jetbrains.kotlin")))
+    PsiTestUtil.addLibrary(model, "kotlin-stdlib", plugin.pluginPath.resolve("kotlinc/lib").toString(), "kotlin-stdlib.jar")
   }
 }

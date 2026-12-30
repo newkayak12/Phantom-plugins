@@ -42,9 +42,9 @@ class AndroidSetupTest : BasePlatformTestCase() {
     assertNull(AndroidSetup.nextStep(sdk, dir, app, true, noEnv))
   }
 
-  fun testSyncIsNotOfferedWithoutAnInstalledPlatform() {
+  fun testDownloadIsOfferedWhenTheSdkDirectoryHasNoPlatform() {
     val sdk = Files.createDirectories(dir.resolve("sdk"))
-    assertEquals(AndroidSetupStep.GENERATE_R, AndroidSetup.nextStep(sdk, dir, dir, false) { "set" })
+    assertEquals(AndroidSetupStep.NO_SDK, AndroidSetup.nextStep(sdk, dir, dir, false) { "set" })
   }
 
   fun testSdkDirIsEscapedAndReplacesTheOldLine() {

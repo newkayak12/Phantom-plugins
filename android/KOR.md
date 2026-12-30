@@ -15,7 +15,9 @@
 4. Android Studio 기본 폴더(macOS `~/Library/Android/sdk`, Linux `~/Android/Sdk`, Windows
    `%LOCALAPPDATA%\Android\Sdk`)
 
-SDK 패키지 설치와 업데이트는 Android Studio나 `sdkmanager`로 합니다. 플러그인은 아무것도 내려받지 않습니다.
+Android 설정 또는 편집기 배너의 **Android SDK 다운로드**에서 프로젝트의 `compileSdk`를 선택하고 Google SDK
+라이선스를 확인할 수 있습니다. 동의하면 해당 SDK 플랫폼, Platform Tools, 해당 API용 정식 Build Tools를 설치합니다.
+편집기 배너에서 설치하면 필요한 경우 Gradle의 `sdk.dir`도 설정하고 Android 클래스패스를 동기화합니다.
 
 ## 프로젝트 열기
 
@@ -69,7 +71,8 @@ Gradle 빌드는 각자의 `local.properties`와 버전 카탈로그를 씁니�
   줍니다(시작을 누를 때 찾으므로 앱이 다시 시작되면 시작을 다시 누르세요). **수준**과 **텍스트**는 이미 나온 줄과 이후
   줄을 거릅니다.
 
-SDK 도구는 도구 창을 열거나 버튼을 누를 때만 실행됩니다. 시작 작업, 네트워크 요청, 수집은 없습니다.
+SDK 도구는 도구 창을 열거나 버튼을 누를 때만 실행됩니다. SDK 설치를 요청하면 Google의 Android 저장소에 연결합니다.
+시작 작업이나 데이터 수집은 없습니다.
 
 ## Composable 함수 호출
 

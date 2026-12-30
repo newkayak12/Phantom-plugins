@@ -2,7 +2,7 @@
 
 `dev.phantom.android` · [한국어](./KOR.md)
 
-Works with Android apps built with Gradle, using the Android SDK already installed on this machine. It does not replace
+Works with Android apps built with Gradle, using the Android SDK. It does not replace
 Android Studio's Android plugin: there is no layout editor, resource intelligence, APK analyzer or profiler.
 
 ## Android SDK
@@ -15,7 +15,10 @@ The SDK is the first existing folder of:
 4. Android Studio's default folder (`~/Library/Android/sdk` on macOS, `~/Android/Sdk` on Linux,
    `%LOCALAPPDATA%\Android\Sdk` on Windows).
 
-Install or update SDK packages with Android Studio or `sdkmanager`; the plugin downloads nothing.
+Use **Download Android SDK** in Android settings or in an Android editor's setup banner. Choose your project's
+`compileSdk`, then review and accept Google's SDK license. Phantom downloads the selected SDK platform, Platform Tools
+and the latest available stable Build Tools for that API level. The editor action also configures the Gradle build when
+`sdk.dir` is missing and syncs the Android classpath.
 
 ## Opening a project
 
@@ -72,8 +75,8 @@ The **Android** tool window appears in projects whose root or first-level `build
   (found when you press Start; after the app restarts, press Start again). **Level** and **Text** filter the lines
   already shown and the ones that follow.
 
-The SDK tools run only when the tool window opens or a button is pressed. The plugin has no startup activity, makes no
-network requests and collects nothing.
+The SDK tools run only when the tool window opens or a button is pressed. The SDK installer contacts Google's Android
+repository when requested. The plugin has no startup activity and collects nothing.
 
 ## Composable function calls
 
